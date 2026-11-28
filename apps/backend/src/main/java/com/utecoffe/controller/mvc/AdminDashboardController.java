@@ -162,6 +162,15 @@ public class AdminDashboardController {
     private com.utecoffe.service.PageRankMenuInfluenceService pageRankMenuInfluenceService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.MultiEchelonSafetyStockService multiEchelonSafetyStockService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.KaplanMeierChurnSurvivalService kaplanMeierChurnSurvivalService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.QuadraticMarkowitzMenuService quadraticMarkowitzMenuService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -284,6 +293,15 @@ public class AdminDashboardController {
             }
             if (pageRankMenuInfluenceService != null) {
                 model.addAttribute("menuPageRank", pageRankMenuInfluenceService.rankMenuTrafficAnchors(6));
+            }
+            if (multiEchelonSafetyStockService != null) {
+                model.addAttribute("multiEchelonGsm", multiEchelonSafetyStockService.optimizeClarkScarfEchelon(1.96));
+            }
+            if (kaplanMeierChurnSurvivalService != null) {
+                model.addAttribute("kaplanMeierSurvival", kaplanMeierChurnSurvivalService.estimateRetentionSurvival());
+            }
+            if (quadraticMarkowitzMenuService != null) {
+                model.addAttribute("markowitzMenuMix", quadraticMarkowitzMenuService.optimizeMenuPortfolio(1.5));
             }
         } catch (Exception ignored) {}
 

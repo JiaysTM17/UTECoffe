@@ -156,6 +156,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.CusumShrinkageMonitorService cusumShrinkageMonitorService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.RoastCurvePidControlService roastCurvePidControlService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MultiEchelonSafetyStockService multiEchelonSafetyStockService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.KaplanMeierChurnSurvivalService kaplanMeierChurnSurvivalService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ColdBrewSteepDiffusionService coldBrewSteepDiffusionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.QuadraticMarkowitzMenuService quadraticMarkowitzMenuService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -680,5 +695,51 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 cusumShrinkageMonitorService.monitorShrinkageCusum(storeId),
                 "Giám sát trôi định lượng & hao hụt nguyên liệu tuần tự bằng Page CUSUM"));
+    }
+
+    @Operation(summary = "Closed-Loop Discrete PID Thermal Curve Controller for Drum Roasting")
+    @GetMapping("/roast-pid-curve")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.RoastCurvePidProfileDto>> getRoastPidCurve(
+            @RequestParam(required = false) String originLot,
+            @RequestParam(defaultValue = "12") int durationMin) {
+        return ResponseEntity.ok(ApiResponse.success(
+                roastCurvePidControlService.simulatePidRoastProfile(originLot, durationMin),
+                "Mô phỏng đường cong nhiệt rang PID vòng kín bảo toàn hương vị Micro-Lot"));
+    }
+
+    @Operation(summary = "Clark-Scarf Guaranteed Service Model Multi-Echelon Base-Stock")
+    @GetMapping("/multi-echelon-gsm")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MultiEchelonInventoryDto>> getMultiEchelonGsm(
+            @RequestParam(defaultValue = "1.96") double serviceZ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                multiEchelonSafetyStockService.optimizeClarkScarfEchelon(serviceZ),
+                "Tối ưu tồn kho an toàn đa tầng Clark-Scarf Guaranteed Service Model"));
+    }
+
+    @Operation(summary = "Kaplan-Meier Non-Parametric Retention Survival Curve + Greenwood CI")
+    @GetMapping("/kaplan-meier-survival")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CustomerSurvivalCurveDto>> getKaplanMeierSurvival() {
+        return ResponseEntity.ok(ApiResponse.success(
+                kaplanMeierChurnSurvivalService.estimateRetentionSurvival(),
+                "Ước lượng đường cong sống còn giữ chân khách hàng Kaplan-Meier"));
+    }
+
+    @Operation(summary = "Nernst-Brunner Cold Brew Extraction Diffusion & Golden-Section Search")
+    @GetMapping("/cold-brew-steep")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdBrewSteepPlanDto>> getColdBrewSteep(
+            @RequestParam(required = false) String beanProfile,
+            @RequestParam(defaultValue = "5.0") double steepTempCelsius) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coldBrewSteepDiffusionService.optimizeColdBrewSteep(beanProfile, steepTempCelsius),
+                "Tối ưu thời gian ủ Cold Brew theo động học khuếch tán & tìm kiếm Golden-Section"));
+    }
+
+    @Operation(summary = "Markowitz Mean-Variance Menu Mix Portfolio Simplex QP")
+    @GetMapping("/markowitz-menu-mix")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MarkowitzMenuFrontierDto>> getMarkowitzMenuMix(
+            @RequestParam(defaultValue = "1.5") double riskAversionLambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                quadraticMarkowitzMenuService.optimizeMenuPortfolio(riskAversionLambda),
+                "Phân bổ tỷ trọng danh mục món biên lợi nhuận Markowitz QP trên Simplex"));
     }
 }

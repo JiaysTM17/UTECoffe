@@ -66,6 +66,12 @@ public class ProductRestController {
     private com.utecoffe.service.PageRankMenuInfluenceService pageRankMenuInfluenceService;
 
     @Autowired
+    private com.utecoffe.service.ColdBrewSteepDiffusionService coldBrewSteepDiffusionService;
+
+    @Autowired
+    private com.utecoffe.service.QuadraticMarkowitzMenuService quadraticMarkowitzMenuService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -242,5 +248,22 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 pageRankMenuInfluenceService.rankMenuTrafficAnchors(topK),
                 "Xếp hạng món mỏ neo thực đơn theo thuật toán PageRank"));
+    }
+
+    @GetMapping("/cold-brew-steep")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdBrewSteepPlanDto>> getColdBrewSteep(
+            @RequestParam(value = "beanProfile", required = false) String beanProfile,
+            @RequestParam(value = "steepTempCelsius", defaultValue = "5.0") double steepTempCelsius) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coldBrewSteepDiffusionService.optimizeColdBrewSteep(beanProfile, steepTempCelsius),
+                "Tối ưu thời gian ủ Cold Brew Golden-Section theo nhiệt độ kho lạnh"));
+    }
+
+    @GetMapping("/markowitz-mix")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MarkowitzMenuFrontierDto>> getMarkowitzMenuMix(
+            @RequestParam(value = "riskAversionLambda", defaultValue = "1.5") double riskAversionLambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                quadraticMarkowitzMenuService.optimizeMenuPortfolio(riskAversionLambda),
+                "Tối ưu danh mục sản phẩm biên lợi nhuận theo Markowitz Simplex QP"));
     }
 }

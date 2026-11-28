@@ -43,6 +43,29 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.CusumShrinkageMonitorService cusumShrinkageMonitorService;
 
+    @Autowired
+    private com.utecoffe.service.RoastCurvePidControlService roastCurvePidControlService;
+
+    @Autowired
+    private com.utecoffe.service.MultiEchelonSafetyStockService multiEchelonSafetyStockService;
+
+    @GetMapping("/roast-pid-curve")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.RoastCurvePidProfileDto>> getRoastPidCurve(
+            @RequestParam(required = false) String originLot,
+            @RequestParam(defaultValue = "12") int durationMin) {
+        return ResponseEntity.ok(ApiResponse.success(
+                roastCurvePidControlService.simulatePidRoastProfile(originLot, durationMin),
+                "Mô phỏng đường cong nhiệt rang PID vòng kín bảo toàn hương vị Micro-Lot"));
+    }
+
+    @GetMapping("/multi-echelon-gsm")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MultiEchelonInventoryDto>> getMultiEchelonGsm(
+            @RequestParam(defaultValue = "1.96") double serviceZ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                multiEchelonSafetyStockService.optimizeClarkScarfEchelon(serviceZ),
+                "Tối ưu tồn kho an toàn đa tầng Clark-Scarf Guaranteed Service Model"));
+    }
+
     @GetMapping("/cusum-shrinkage/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.IngredientCusumAuditDto>> getCusumShrinkage(
             @PathVariable Long storeId) {

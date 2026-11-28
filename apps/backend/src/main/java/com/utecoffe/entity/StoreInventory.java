@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "store_inventories", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"store_id", "ingredient_id"})
+}, indexes = {
+    @Index(name = "idx_store_inv_stock", columnList = "store_id, currentStock")
 })
 @Getter
 @Setter
@@ -21,10 +23,12 @@ public class StoreInventory {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Store store;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ingredient_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Ingredient ingredient;
 
     @Column(nullable = false, precision = 12, scale = 2)

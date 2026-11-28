@@ -71,8 +71,19 @@ public class ReservationRestController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<TableReservation>> getReservation(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<TableReservation>> getReservation(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails) {
         TableReservation res = reservationService.getReservationById(id);
+        if (res.getUser() != null && !isStaffPrincipal(userDetails)) {
+            User caller = (userDetails != null) ? authService.getByEmail(userDetails.getUsername()) : null;
+            if (userDetails != null && (caller == null || !res.getUser().getId().equals(caller.getId()))) {
+                return ResponseEntity.status(403).body(ApiResponse.error("Bạn không có quyền xem lịch đặt bàn của người dùng khác"));
+            }
+            if (userDetails == null) {
+                res.setNote("Đã ẩn ghi chú bảo mật");
+            }
+        }
         return ResponseEntity.ok(ApiResponse.success(res, "Chi tiết thông tin đặt bàn"));
     }
 
@@ -81,20 +92,40 @@ public class ReservationRestController {
             @PathVariable Long id,
             @RequestBody(required = false) java.util.Map<String, String> body,
             @AuthenticationPrincipal UserDetails userDetails) {
-        Long userId = null;
-        if (userDetails != null) {
-            User user = authService.getByEmail(userDetails.getUsername());
-            if (user != null) userId = user.getId();
+        try {
+            Long userId = null;
+            if (userDetails != null) {
+                User user = authService.getByEmail(userDetails.getUsername());
+                if (user != null) userId = user.getId();
+            }
+            String reason = (body != null) ? body.get("reason") : "Khách hàng yêu cầu hủy đặt bàn";
+            TableReservation res = reservationService.cancelReservation(id, userId, reason);
+            return ResponseEntity.ok(ApiResponse.success(res, "Hủy lịch đặt bàn thành công"));
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
         }
-        String reason = (body != null) ? body.get("reason") : "Khách hàng yêu cầu hủy đặt bàn";
-        TableReservation res = reservationService.cancelReservation(id, userId, reason);
-        return ResponseEntity.ok(ApiResponse.success(res, "Hủy lịch đặt bàn thành công"));
     }
 
     @GetMapping("/store/{storeId}")
-    public ResponseEntity<ApiResponse<java.util.List<TableReservation>>> getStoreReservations(@PathVariable Long storeId) {
+    public ResponseEntity<ApiResponse<java.util.List<TableReservation>>> getStoreReservations(
+            @PathVariable Long storeId,
+            @AuthenticationPrincipal UserDetails userDetails) {
         java.util.List<TableReservation> list = reservationService.getStoreReservations(storeId);
+        if (!isStaffPrincipal(userDetails) && list != null) {
+            for (TableReservation r : list) {
+                if (r != null) {
+                    r.setNote(null);
+                }
+            }
+        }
         return ResponseEntity.ok(ApiResponse.success(list, "Danh sách đặt bàn tại chi nhánh"));
+    }
+
+    private static boolean isStaffPrincipal(UserDetails userDetails) {
+        return userDetails != null && userDetails.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())
+                        || "ROLE_STORE_MANAGER".equals(a.getAuthority())
+                        || "ROLE_BARISTA".equals(a.getAuthority()));
     }
 
     @GetMapping("/utilization/{storeId}")
