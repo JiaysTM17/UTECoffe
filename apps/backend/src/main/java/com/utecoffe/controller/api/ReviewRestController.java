@@ -27,6 +27,16 @@ public class ReviewRestController {
     @Autowired
     private AuthService authService;
 
+    @Autowired
+    private com.utecoffe.service.NaiveBayesReviewSentimentService naiveBayesReviewSentimentService;
+
+    @GetMapping("/sentiment-nb")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ReviewSentimentNbDto>> getReviewSentimentNb() {
+        return ResponseEntity.ok(ApiResponse.success(
+                naiveBayesReviewSentimentService.classifyCustomerReviews(),
+                "Phân loại cảm xúc đánh giá khách hàng tiếng Việt bằng Multinomial Naive Bayes"));
+    }
+
     @GetMapping("/product/{productId}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getProductReviews(@PathVariable Long productId) {
         List<Review> reviews = reviewService.getApprovedReviewsByProduct(productId);

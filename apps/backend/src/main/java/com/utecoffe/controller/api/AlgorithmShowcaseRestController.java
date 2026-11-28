@@ -216,6 +216,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.ParetoSkylineMenuService paretoSkylineMenuService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.EspressoEquipmentMdpService espressoEquipmentMdpService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.KMeansStoreClusterService kMeansStoreClusterService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.TopologicalPrepDagService topologicalPrepDagService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.NaiveBayesReviewSentimentService naiveBayesReviewSentimentService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ChebyshevBlendCenterService chebyshevBlendCenterService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -919,5 +934,49 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 paretoSkylineMenuService.computeParetoMenuFrontier(),
                 "Lọc sản phẩm không bị trội đa mục tiêu Pareto Skyline & NSGA-II Crowding Distance"));
+    }
+
+    @Operation(summary = "Infinite-Horizon Discounted MDP Value Iteration Equipment Maintenance")
+    @GetMapping("/equipment-maintenance-mdp")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EquipmentHealthMdpDto>> getEquipmentMaintenanceMdp(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "0.92") double gamma) {
+        return ResponseEntity.ok(ApiResponse.success(
+                espressoEquipmentMdpService.solveMaintenanceMdp(storeId, gamma),
+                "Tối ưu chính sách bảo trì máy pha bằng MDP Value Iteration"));
+    }
+
+    @Operation(summary = "K-Means++ Store Archetype Clustering & Silhouette Validation")
+    @GetMapping("/store-kmeans-clusters")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreTopologyClustersDto>> getStoreKMeansClusters(
+            @RequestParam(defaultValue = "3") int kClusters) {
+        return ResponseEntity.ok(ApiResponse.success(
+                kMeansStoreClusterService.clusterStoreArchetypes(kClusters),
+                "Phân cụm chi nhánh thông minh K-Means++ & kiểm định Silhouette"));
+    }
+
+    @Operation(summary = "Kahn Topological Sort & CPM Critical Path Recipe Assembly DAG")
+    @GetMapping("/recipe-cpm-dag")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PrepDagCriticalPathDto>> getRecipeCpmDag(
+            @RequestParam(required = false) String drinkName) {
+        return ResponseEntity.ok(ApiResponse.success(
+                topologicalPrepDagService.computeRecipeCriticalPath(drinkName),
+                "Tối ưu tiến độ pha chế song song Kahn Topological Sort & CPM"));
+    }
+
+    @Operation(summary = "Multinomial Naive Bayes Laplace-Smoothed Vietnamese Review Classifier")
+    @GetMapping("/review-sentiment-nb")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ReviewSentimentNbDto>> getReviewSentimentNb() {
+        return ResponseEntity.ok(ApiResponse.success(
+                naiveBayesReviewSentimentService.classifyCustomerReviews(),
+                "Phân loại cảm xúc đánh giá hương vị tiếng Việt theo Multinomial Naive Bayes"));
+    }
+
+    @Operation(summary = "Chebyshev Polytope Max-Min Sensory Tolerance Centering")
+    @GetMapping("/chebyshev-blend-center")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PolytopeBlendMarginDto>> getChebyshevBlendCenter() {
+        return ResponseEntity.ok(ApiResponse.success(
+                chebyshevBlendCenterService.solveRobustChebyshevBlend(),
+                "Tìm công thức phối trộn tâm Chebyshev tối đa hóa độ an toàn cảm quan"));
     }
 }

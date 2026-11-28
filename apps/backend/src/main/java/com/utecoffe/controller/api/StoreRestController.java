@@ -29,6 +29,17 @@ public class StoreRestController {
     @Autowired
     private com.utecoffe.service.BellmanFordTransferRelayService bellmanFordTransferRelayService;
 
+    @Autowired
+    private com.utecoffe.service.KMeansStoreClusterService kMeansStoreClusterService;
+
+    @GetMapping("/archetype-clusters")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreTopologyClustersDto>> getArchetypeClusters(
+            @RequestParam(defaultValue = "3") int kClusters) {
+        return ResponseEntity.ok(ApiResponse.success(
+                kMeansStoreClusterService.clusterStoreArchetypes(kClusters),
+                "Phân cụm chi nhánh theo mô hình vận hành bằng K-Means++ & Silhouette"));
+    }
+
     @GetMapping("/transfer-relays/{sourceStoreId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BranchTransferRelayDto>> getTransferRelays(
             @PathVariable Long sourceStoreId) {

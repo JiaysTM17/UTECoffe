@@ -204,6 +204,18 @@ public class AdminDashboardController {
     private com.utecoffe.service.AcousticRoastSpectralService acousticRoastSpectralService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.EspressoEquipmentMdpService espressoEquipmentMdpService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.KMeansStoreClusterService kMeansStoreClusterService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.NaiveBayesReviewSentimentService naiveBayesReviewSentimentService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.ChebyshevBlendCenterService chebyshevBlendCenterService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -368,6 +380,18 @@ public class AdminDashboardController {
             }
             if (acousticRoastSpectralService != null) {
                 model.addAttribute("acousticFirstCrackFft", acousticRoastSpectralService.analyzeFirstCrackSpectrum(64));
+            }
+            if (espressoEquipmentMdpService != null) {
+                model.addAttribute("equipmentHealthMdp", espressoEquipmentMdpService.solveMaintenanceMdp(1L, 0.92));
+            }
+            if (kMeansStoreClusterService != null) {
+                model.addAttribute("storeKMeansClusters", kMeansStoreClusterService.clusterStoreArchetypes(3));
+            }
+            if (naiveBayesReviewSentimentService != null) {
+                model.addAttribute("reviewSentimentNb", naiveBayesReviewSentimentService.classifyCustomerReviews());
+            }
+            if (chebyshevBlendCenterService != null) {
+                model.addAttribute("chebyshevBlendCenter", chebyshevBlendCenterService.solveRobustChebyshevBlend());
             }
         } catch (Exception ignored) {}
 

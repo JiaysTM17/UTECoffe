@@ -87,6 +87,9 @@ public class ProductRestController {
     private com.utecoffe.service.ParetoSkylineMenuService paretoSkylineMenuService;
 
     @Autowired
+    private com.utecoffe.service.ChebyshevBlendCenterService chebyshevBlendCenterService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -318,5 +321,12 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 paretoSkylineMenuService.computeParetoMenuFrontier(),
                 "Phân tích đường biên tối ưu đa mục tiêu Pareto Skyline & NSGA-II Crowding Distance"));
+    }
+
+    @GetMapping("/chebyshev-blend")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PolytopeBlendMarginDto>> getChebyshevBlend() {
+        return ResponseEntity.ok(ApiResponse.success(
+                chebyshevBlendCenterService.solveRobustChebyshevBlend(),
+                "Tối ưu phối trộn hương vị hạt nội vùng an toàn bằng Chebyshev Polytope Center"));
     }
 }

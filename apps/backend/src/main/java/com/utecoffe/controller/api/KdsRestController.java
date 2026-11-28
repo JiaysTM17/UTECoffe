@@ -65,6 +65,29 @@ public class KdsRestController {
     @Autowired
     private com.utecoffe.service.EdmondsKarpBarFlowService edmondsKarpBarFlowService;
 
+    @Autowired
+    private com.utecoffe.service.EspressoEquipmentMdpService espressoEquipmentMdpService;
+
+    @Autowired
+    private com.utecoffe.service.TopologicalPrepDagService topologicalPrepDagService;
+
+    @GetMapping("/equipment-mdp/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EquipmentHealthMdpDto>> getEquipmentMdp(
+            @PathVariable("storeId") Long storeId,
+            @RequestParam(value = "gamma", defaultValue = "0.92") double gamma) {
+        return ResponseEntity.ok(ApiResponse.success(
+                espressoEquipmentMdpService.solveMaintenanceMdp(storeId, gamma),
+                "Tối ưu chính sách bảo trì máy pha bằng Quy hoạch động Markov (MDP Value Iteration)"));
+    }
+
+    @GetMapping("/prep-critical-path")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PrepDagCriticalPathDto>> getPrepCriticalPath(
+            @RequestParam(value = "drinkName", required = false) String drinkName) {
+        return ResponseEntity.ok(ApiResponse.success(
+                topologicalPrepDagService.computeRecipeCriticalPath(drinkName),
+                "Phân tích đường găng pha chế song song Kahn Topological Sort & CPM"));
+    }
+
     @GetMapping("/bar-max-flow/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreFlowBottleneckDto>> getBarMaxFlow(
             @PathVariable("storeId") Long storeId) {
