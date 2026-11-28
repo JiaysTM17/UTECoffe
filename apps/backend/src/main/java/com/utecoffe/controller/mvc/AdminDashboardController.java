@@ -116,6 +116,18 @@ public class AdminDashboardController {
     @Autowired(required = false)
     private com.utecoffe.service.MerkleLedgerIntegrityService merkleLedgerIntegrityService;
 
+    @Autowired(required = false)
+    private com.utecoffe.service.RoasteryBatchSchedulingService roasteryBatchSchedulingService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.SpatialHuffGravityService spatialHuffGravityService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.GraphFraudRingDetectionService graphFraudRingDetectionService;
+
+    @Autowired(required = false)
+    private com.utecoffe.websocket.OrderNotificationService notificationService;
+
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         List<Order> allOrders = orderRepository.findAll();
@@ -192,6 +204,15 @@ public class AdminDashboardController {
         try {
             model.addAttribute("rfmSummary", customerIntelligenceService.analyzeCustomerSegments());
             model.addAttribute("demandForecast", predictiveSupplyChainService.forecastStoreDemand(1L));
+            if (roasteryBatchSchedulingService != null) {
+                model.addAttribute("roasteryPlan", roasteryBatchSchedulingService.optimizeRoasteryLotSizing(7, 85.0));
+            }
+            if (spatialHuffGravityService != null) {
+                model.addAttribute("spatialCatchment", spatialHuffGravityService.evaluateCatchmentAndOptimalExpansion(1.15, 1.75));
+            }
+            if (graphFraudRingDetectionService != null) {
+                model.addAttribute("fraudRingReport", graphFraudRingDetectionService.detectCollusionFraudRings(150));
+            }
         } catch (Exception ignored) {}
 
         return "admin/dashboard";
@@ -222,6 +243,9 @@ public class AdminDashboardController {
                                                                  @RequestParam OrderStatus status,
                                                                  @RequestParam(required = false) String note) {
         Order updated = orderService.updateOrderStatus(orderId, status, note);
+        if (notificationService != null) {
+            notificationService.notifyOrderStatusChanged(updated, note);
+        }
         Map<String, Object> resp = new HashMap<>();
         resp.put("success", true);
         resp.put("orderId", orderId);

@@ -45,6 +45,12 @@ public class ProductRestController {
     private com.utecoffe.service.BeverageThermodynamicsService beverageThermodynamicsService;
 
     @Autowired
+    private com.utecoffe.service.BayesianPriceElasticityService bayesianPriceElasticityService;
+
+    @Autowired
+    private com.utecoffe.service.CaffeinePharmacokineticsService caffeinePharmacokineticsService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -152,5 +158,30 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 beverageThermodynamicsService.simulateBeverageThermalAndTdsKinetics(id, transitMinutes, ambientTempC, thermalBag),
                 "Dự báo nhiệt độ thưởng thức & chỉ số TDS chuẩn SCA khi giao hàng"));
+    }
+
+    @GetMapping("/elasticity-markdown")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ElasticityMarkdownPlanDto>> getElasticityMarkdown(
+            @RequestParam(value = "storeId", defaultValue = "1") Long storeId,
+            @RequestParam(value = "hour", required = false) Integer hour) {
+        return ResponseEntity.ok(ApiResponse.success(
+                bayesianPriceElasticityService.optimizeStoreMarkdownAndElasticity(storeId, hour),
+                "Bảng giá linh hoạt theo độ co giãn cầu Lerner & quy hoạch động thanh lý cuối ngày Gallego-van Ryzin"));
+    }
+
+    @GetMapping("/caffeine-pharmacokinetics")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CaffeinePharmacokineticsDto>> getCaffeinePharmacokinetics(
+            @RequestParam(value = "hour", required = false) Integer hour,
+            @RequestParam(value = "bedtimeHour", defaultValue = "23") Integer bedtimeHour,
+            @RequestParam(value = "halfLifeHours", defaultValue = "5.0") Double halfLifeHours,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            var user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                caffeinePharmacokineticsService.analyzeCaffeineProfileAndRecommend(userId, hour, bedtimeHour, halfLifeHours),
+                "Hồ sơ dược động học Caffeine cá nhân hóa & gợi ý món bảo vệ giấc ngủ"));
     }
 }

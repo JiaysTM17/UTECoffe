@@ -49,13 +49,16 @@ public class InventoryOptimizationServiceImpl implements InventoryOptimizationSe
             List<Ingredient> ingredients = ingredientRepository.findAll();
             List<InventoryOptimizationDto> dtoList = new ArrayList<>();
             for (Ingredient ing : ingredients) {
-                dtoList.add(calculateForIngredient(ing, ing.getMinThreshold(), ing.getMinThreshold().multiply(BigDecimal.valueOf(1.5))));
+                if (ing == null) continue;
+                BigDecimal minTh = ing.getMinThreshold() != null ? ing.getMinThreshold() : BigDecimal.valueOf(1000);
+                dtoList.add(calculateForIngredient(ing, minTh, minTh.multiply(BigDecimal.valueOf(1.5))));
             }
             return dtoList;
         }
 
         List<InventoryOptimizationDto> results = new ArrayList<>();
         for (StoreInventory inv : inventories) {
+            if (inv == null || inv.getIngredient() == null) continue;
             Ingredient ing = inv.getIngredient();
             results.add(calculateForIngredient(ing, inv.getSafetyStock(), inv.getCurrentStock()));
         }
@@ -71,7 +74,8 @@ public class InventoryOptimizationServiceImpl implements InventoryOptimizationSe
         double annualDemand = Math.max(threshold * 24.0, 500.0);
         double dailyDemand = annualDemand / 365.0;
 
-        int leadTimeDays = ing.getUnit().equalsIgnoreCase("gram") ? 5 : (ing.getUnit().equalsIgnoreCase("ml") ? 2 : 3);
+        String unitStr = ing.getUnit() != null ? ing.getUnit().trim() : "unit";
+        int leadTimeDays = unitStr.equalsIgnoreCase("gram") ? 5 : (unitStr.equalsIgnoreCase("ml") ? 2 : 3);
         double holdingCostH = Math.max(cost * HOLDING_COST_RATIO, 1000.0);
 
         double eoq = Math.sqrt((2.0 * annualDemand * ORDER_FIXED_COST_S) / holdingCostH);

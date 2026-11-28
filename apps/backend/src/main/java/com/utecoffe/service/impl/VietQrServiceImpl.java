@@ -28,10 +28,14 @@ public class VietQrServiceImpl implements VietQrService {
 
     @Override
     public String generateVietQrUrl(Order order) {
-        String amountStr = order.getFinalAmount().toBigInteger().toString();
-        String description = "THANH TOAN DON " + order.getOrderCode();
+        java.math.BigDecimal finalAmt = (order != null && order.getFinalAmount() != null)
+                ? order.getFinalAmount().max(java.math.BigDecimal.ZERO)
+                : java.math.BigDecimal.ZERO;
+        String amountStr = finalAmt.setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger().toString();
+        String code = (order != null && order.getOrderCode() != null) ? order.getOrderCode() : "UTECOFFE";
+        String description = "THANH TOAN DON " + code;
         String encodedDesc = URLEncoder.encode(description, StandardCharsets.UTF_8);
-        String encodedAccountName = URLEncoder.encode(accountName, StandardCharsets.UTF_8);
+        String encodedAccountName = URLEncoder.encode(accountName != null ? accountName : "UTECOFFE SPECIALTY", StandardCharsets.UTF_8);
 
         return String.format(
                 "https://img.vietqr.io/image/%s-%s-%s.png?amount=%s&addInfo=%s&accountName=%s",
@@ -46,7 +50,7 @@ public class VietQrServiceImpl implements VietQrService {
 
     /**
      * Generates standard EMVCo Merchant-Presented Mode (MPM) QR payload.
-     * Includes Tag 00..62 and computes Tag 63 CRC-16 (CCITT-FALSE 0x1021).
+     * Includes Tag 00..62 (enforcing strict EMVCo ASCII & max field lengths) and computes Tag 63 CRC-16 (CCITT-FALSE 0x1021).
      */
     @Override
     public String generateEmvCoPayload(Order order) {
@@ -62,8 +66,8 @@ public class VietQrServiceImpl implements VietQrService {
         StringBuilder napas = new StringBuilder();
         appendTlv(napas, "00", "A000000727"); // NAPAS AID
         StringBuilder bankInfo = new StringBuilder();
-        appendTlv(bankInfo, "00", bankBin != null ? bankBin : "970415");
-        appendTlv(bankInfo, "01", accountNo);
+        appendTlv(bankInfo, "00", bankBin != null && !bankBin.isBlank() ? bankBin.trim() : "970415");
+        appendTlv(bankInfo, "01", accountNo != null && !accountNo.isBlank() ? accountNo.trim() : "108868686868");
         appendTlv(napas, "01", bankInfo.toString());
         appendTlv(napas, "02", "QRIBFTTA"); // Service Code: Transfer to Account
         appendTlv(sb, "38", napas.toString());
@@ -72,21 +76,28 @@ public class VietQrServiceImpl implements VietQrService {
         appendTlv(sb, "53", "704");
 
         // Tag 54: Transaction Amount
-        String amountStr = order.getFinalAmount().toBigInteger().toString();
-        appendTlv(sb, "54", amountStr);
+        java.math.BigDecimal finalAmt = (order != null && order.getFinalAmount() != null)
+                ? order.getFinalAmount().max(java.math.BigDecimal.ZERO)
+                : java.math.BigDecimal.ZERO;
+        if (finalAmt.signum() > 0) {
+            String amountStr = finalAmt.setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger().toString();
+            appendTlv(sb, "54", sanitizeEmvAscii(amountStr, 13));
+        }
 
         // Tag 58: Country Code (VN)
         appendTlv(sb, "58", "VN");
 
-        // Tag 59: Merchant Name
-        appendTlv(sb, "59", accountName != null ? accountName : "UTECOFFE");
+        // Tag 59: Merchant Name (EMVCo max 25 ASCII chars)
+        String safeMerchant = sanitizeEmvAscii(accountName != null && !accountName.isBlank() ? accountName : "UTECOFFE", 25);
+        appendTlv(sb, "59", safeMerchant.isEmpty() ? "UTECOFFE" : safeMerchant);
 
-        // Tag 60: Merchant City
+        // Tag 60: Merchant City (EMVCo max 15 ASCII chars)
         appendTlv(sb, "60", "HO CHI MINH");
 
-        // Tag 62: Additional Data Field (Purpose of transaction)
+        // Tag 62: Additional Data Field (Subtag 08 Purpose max 25 ASCII chars)
+        String code = (order != null && order.getOrderCode() != null) ? order.getOrderCode() : "UTECOFFE";
         StringBuilder addData = new StringBuilder();
-        appendTlv(addData, "08", "THANH TOAN " + order.getOrderCode());
+        appendTlv(addData, "08", sanitizeEmvAscii("TT " + code, 25));
         appendTlv(sb, "62", addData.toString());
 
         // Tag 63: CRC-16 (Tag + Length + 4-char CRC)
@@ -95,6 +106,17 @@ public class VietQrServiceImpl implements VietQrService {
         sb.append(crc);
 
         return sb.toString();
+    }
+
+    private static String sanitizeEmvAscii(String raw, int maxLen) {
+        if (raw == null) return "";
+        String decomposed = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .replace('đ', 'd')
+                .replace('Đ', 'D')
+                .replaceAll("[^A-Za-z0-9 \\-_.]", "")
+                .trim();
+        return decomposed.length() > maxLen ? decomposed.substring(0, maxLen).trim() : decomposed;
     }
 
     private void appendTlv(StringBuilder sb, String tag, String value) {

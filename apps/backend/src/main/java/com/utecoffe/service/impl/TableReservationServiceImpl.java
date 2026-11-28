@@ -34,11 +34,13 @@ public class TableReservationServiceImpl implements TableReservationService {
     private UserRepository userRepository;
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public TableReservation createReservation(ReservationRequest request, Long userId) {
-        return createReservationWithZone(request, userId, request.getZonePreference());
+        return createReservationWithZone(request, userId, request != null ? request.getZonePreference() : null);
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public TableReservation createReservationWithZone(ReservationRequest request, Long userId, String zonePreference) {
         if (request == null || request.getStoreId() == null) {
             throw new IllegalArgumentException("Vui lòng chọn chi nhánh đặt bàn");
@@ -55,6 +57,21 @@ public class TableReservationServiceImpl implements TableReservationService {
         LocalDateTime reqTime = request.getReservationTime();
         if (reqTime == null || reqTime.isBefore(LocalDateTime.now().minusMinutes(15))) {
             reqTime = LocalDateTime.now().plusHours(2);
+        }
+        if (store.getOpeningTime() != null && !store.getOpeningTime().isBlank()
+                && store.getClosingTime() != null && !store.getClosingTime().isBlank()) {
+            try {
+                java.time.LocalTime openTime = java.time.LocalTime.parse(store.getOpeningTime().trim());
+                java.time.LocalTime closeTime = java.time.LocalTime.parse(store.getClosingTime().trim());
+                java.time.LocalTime slotTime = reqTime.toLocalTime();
+                boolean withinHours = closeTime.isAfter(openTime)
+                        ? (!slotTime.isBefore(openTime) && !slotTime.isAfter(closeTime.minusMinutes(15)))
+                        : (!slotTime.isBefore(openTime) || !slotTime.isAfter(closeTime));
+                if (!withinHours) {
+                    throw new IllegalArgumentException("Khung giờ đặt bàn nằm ngoài giờ mở cửa chi nhánh ("
+                            + store.getOpeningTime() + " - " + store.getClosingTime() + ")");
+                }
+            } catch (java.time.format.DateTimeParseException ignored) {}
         }
         if (request.getGuestCount() != null && request.getGuestCount() > 30) {
             throw new IllegalArgumentException("Đoàn khách trên 30 người vui lòng liên hệ trực tiếp Quản lý chi nhánh để bố trí khu vực riêng.");
@@ -78,7 +95,8 @@ public class TableReservationServiceImpl implements TableReservationService {
 
         StoreTable table = null;
         if (request.getTableId() != null) {
-            StoreTable requestedTable = tableRepository.findById(request.getTableId())
+            StoreTable requestedTable = tableRepository.findWithLockById(request.getTableId())
+                    .or(() -> tableRepository.findById(request.getTableId()))
                     .orElseThrow(() -> new IllegalArgumentException("Bàn đã chọn không tồn tại: " + request.getTableId()));
             if (Boolean.FALSE.equals(requestedTable.getIsActive())) {
                 throw new IllegalStateException("Bàn " + requestedTable.getTableNumber() + " hiện đang tạm đóng để bảo trì.");

@@ -80,6 +80,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/kds/orders/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
                 .requestMatchers("/api/products/**", "/api/categories/**", "/api/stores/**", "/api/orders/**", "/api/payments/**", "/api/kds/**", "/api/inventory/**", "/api/reservations/**", "/api/v1/algorithms/**", "/api/reviews/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/barista/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
@@ -105,7 +106,7 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/static/**", "/assets/**", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/robots.txt", "/sitemap.xml").permitAll()
                 // Public storefront pages
-                .requestMatchers("/", "/ping", "/menu/**", "/stores/**", "/story/**", "/reservation/**", "/cart/**", "/checkout/**", "/orders/tracking/**", "/profile/**").permitAll()
+                .requestMatchers("/", "/ping", "/menu/**", "/stores/**", "/story/**", "/reservation/**", "/cart/**", "/checkout/**", "/orders/tracking/**").permitAll()
                 .requestMatchers("/diag", "/threads", "/sync-catalog").hasRole("ADMIN")
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers("/ws-utecoffe/**").permitAll()

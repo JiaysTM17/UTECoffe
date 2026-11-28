@@ -34,6 +34,9 @@ public class ReviewServiceImpl implements ReviewService {
     @Autowired
     private OrderRepository orderRepository;
 
+    @Autowired(required = false)
+    private com.utecoffe.repository.OrderItemRepository orderItemRepository;
+
     @Autowired
     private UserRepository userRepository;
 
@@ -64,6 +67,16 @@ public class ReviewServiceImpl implements ReviewService {
                 if (order.getStatus() == OrderStatus.CANCELLED) {
                     throw new IllegalStateException("Đơn hàng đã hủy không thể dùng để xác thực đánh giá mua hàng");
                 }
+                if (orderItemRepository != null && order.getId() != null) {
+                    List<com.utecoffe.entity.OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
+                    if (orderItems != null && !orderItems.isEmpty()) {
+                        boolean boughtThisProduct = orderItems.stream()
+                                .anyMatch(oi -> oi.getProduct() != null && Objects.equals(oi.getProduct().getId(), product.getId()));
+                        if (!boughtThisProduct) {
+                            throw new IllegalArgumentException("Đơn hàng này không chứa món '" + product.getName() + "' nên không thể gắn nhãn Đã mua hàng");
+                        }
+                    }
+                }
             }
         }
 
@@ -80,7 +93,12 @@ public class ReviewServiceImpl implements ReviewService {
             }
         }
 
-        String sanitizedComment = request.getComment() != null ? request.getComment().trim() : "";
+        String sanitizedComment = request.getComment() != null
+                ? request.getComment().replaceAll("<[^>]*>", "").trim()
+                : "";
+        if (sanitizedComment.length() > 1000) {
+            sanitizedComment = sanitizedComment.substring(0, 1000);
+        }
 
         Review review = Review.builder()
                 .user(user)

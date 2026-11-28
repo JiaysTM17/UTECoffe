@@ -77,18 +77,28 @@ public class AuditLogAspect {
             }
 
             try {
-                AuditLog auditLog = AuditLog.builder()
-                        .user(currentUser)
-                        .action(action)
-                        .entityName(entityName)
-                        .ipAddress(ipAddress)
-                        .userAgent(userAgent)
-                        .details(details)
-                        .timestamp(LocalDateTime.now())
-                        .build();
+                boolean txMarkedRollback = false;
+                try {
+                    if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+                        txMarkedRollback = org.springframework.transaction.interceptor.TransactionAspectSupport
+                                .currentTransactionStatus().isRollbackOnly();
+                    }
+                } catch (Exception ignored) {}
 
-                auditLogRepository.save(auditLog);
-                log.info("[AUDIT] Action: {} | Entity: {} | IP: {} | Duration: {}ms", action, entityName, ipAddress, duration);
+                if (success && !txMarkedRollback) {
+                    AuditLog auditLog = AuditLog.builder()
+                            .user(currentUser)
+                            .action(action)
+                            .entityName(entityName)
+                            .ipAddress(ipAddress)
+                            .userAgent(userAgent)
+                            .details(details)
+                            .timestamp(LocalDateTime.now())
+                            .build();
+
+                    auditLogRepository.save(auditLog);
+                }
+                log.info("[AUDIT] Action: {} | Entity: {} | Success: {} | IP: {} | Duration: {}ms", action, entityName, success, ipAddress, duration);
             } catch (Exception logEx) {
                 log.warn("[AUDIT FAILED] Could not record audit log: {}", logEx.getMessage());
             }

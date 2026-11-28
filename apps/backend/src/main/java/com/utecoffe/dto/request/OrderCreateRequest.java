@@ -39,6 +39,8 @@ public class OrderCreateRequest {
         private Long productId;
         private Long productSizeId;
         private Integer quantity;
+        private Integer sugarLevel;
+        private Integer iceLevel;
         private List<Long> toppingIds;
         private String note;
     }

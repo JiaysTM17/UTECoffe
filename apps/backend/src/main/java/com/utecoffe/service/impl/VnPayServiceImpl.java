@@ -30,12 +30,20 @@ public class VnPayServiceImpl implements VnPayService {
 
     @Override
     public String createPaymentUrl(Order order, HttpServletRequest request) {
+        if (order == null || order.getOrderCode() == null) {
+            throw new IllegalArgumentException("Thông tin đơn hàng thanh toán VNPAY không hợp lệ");
+        }
         Map<String, String> vnpParams = new HashMap<>();
         vnpParams.put("vnp_Version", "2.1.0");
         vnpParams.put("vnp_Command", "pay");
         vnpParams.put("vnp_TmnCode", tmnCode);
 
-        long amount = order.getFinalAmount().multiply(java.math.BigDecimal.valueOf(100)).longValue();
+        java.math.BigDecimal finalAmt = order.getFinalAmount() != null
+                ? order.getFinalAmount().max(java.math.BigDecimal.ZERO)
+                : java.math.BigDecimal.ZERO;
+        long amount = finalAmt.multiply(java.math.BigDecimal.valueOf(100))
+                .setScale(0, java.math.RoundingMode.HALF_UP)
+                .longValue();
         vnpParams.put("vnp_Amount", String.valueOf(amount));
         vnpParams.put("vnp_CurrCode", "VND");
         vnpParams.put("vnp_TxnRef", order.getOrderCode());
@@ -44,49 +52,51 @@ public class VnPayServiceImpl implements VnPayService {
         vnpParams.put("vnp_Locale", "vn");
         vnpParams.put("vnp_ReturnUrl", returnUrl);
 
-        String ip = request.getHeader("X-Forwarded-For");
-        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+        String ip = request != null ? request.getHeader("X-Forwarded-For") : null;
+        if (ip != null && !ip.isBlank() && !"unknown".equalsIgnoreCase(ip)) {
+            ip = ip.split(",")[0].trim();
+        } else if (request != null) {
             ip = request.getRemoteAddr();
         }
-        vnpParams.put("vnp_IpAddr", ip != null ? ip : "127.0.0.1");
+        vnpParams.put("vnp_IpAddr", (ip != null && !ip.isBlank()) ? ip : "127.0.0.1");
 
-        Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
+        // Asia/Ho_Chi_Minh = UTC+07:00 (Note: POSIX Etc/GMT+7 is UTC-07:00 and would expire links immediately!)
+        TimeZone vnTz = TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
+        Calendar cld = Calendar.getInstance(vnTz);
         SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
+        formatter.setTimeZone(vnTz);
         vnpParams.put("vnp_CreateDate", formatter.format(cld.getTime()));
 
         cld.add(Calendar.MINUTE, 15);
         vnpParams.put("vnp_ExpireDate", formatter.format(cld.getTime()));
 
-        // Sort params
+        // Sort non-empty params deterministically without trailing '&'
         List<String> fieldNames = new ArrayList<>(vnpParams.keySet());
         Collections.sort(fieldNames);
 
-        StringBuilder hashData = new StringBuilder();
-        StringBuilder query = new StringBuilder();
-        Iterator<String> itr = fieldNames.iterator();
-        while (itr.hasNext()) {
-            String fieldName = itr.next();
+        List<String> hashPairs = new ArrayList<>();
+        List<String> queryPairs = new ArrayList<>();
+        for (String fieldName : fieldNames) {
             String fieldValue = vnpParams.get(fieldName);
             if (fieldValue != null && !fieldValue.isEmpty()) {
-                hashData.append(fieldName).append('=').append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
-                query.append(URLEncoder.encode(fieldName, StandardCharsets.US_ASCII)).append('=').append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
-                if (itr.hasNext()) {
-                    query.append('&');
-                    hashData.append('&');
-                }
+                String encValue = URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII);
+                String encName = URLEncoder.encode(fieldName, StandardCharsets.US_ASCII);
+                hashPairs.add(fieldName + '=' + encValue);
+                queryPairs.add(encName + '=' + encValue);
             }
         }
 
-        String secureHash = hmacSHA512(hashSecret, hashData.toString());
-        query.append("&vnp_SecureHash=").append(secureHash);
-
-        return payUrl + "?" + query.toString();
+        String hashData = String.join("&", hashPairs);
+        String query = String.join("&", queryPairs);
+        String secureHash = hmacSHA512(hashSecret, hashData);
+        return payUrl + "?" + query + "&vnp_SecureHash=" + secureHash;
     }
 
     @Override
     public boolean verifyCallback(Map<String, String> queryParams) {
+        if (queryParams == null || queryParams.isEmpty()) return false;
         String vnpSecureHash = queryParams.get("vnp_SecureHash");
-        if (vnpSecureHash == null) return false;
+        if (vnpSecureHash == null || vnpSecureHash.isBlank()) return false;
 
         Map<String, String> fields = new HashMap<>(queryParams);
         fields.remove("vnp_SecureHash");
@@ -95,21 +105,20 @@ public class VnPayServiceImpl implements VnPayService {
         List<String> fieldNames = new ArrayList<>(fields.keySet());
         Collections.sort(fieldNames);
 
-        StringBuilder hashData = new StringBuilder();
-        Iterator<String> itr = fieldNames.iterator();
-        while (itr.hasNext()) {
-            String fieldName = itr.next();
+        List<String> hashPairs = new ArrayList<>();
+        for (String fieldName : fieldNames) {
             String fieldValue = fields.get(fieldName);
             if (fieldValue != null && !fieldValue.isEmpty()) {
-                hashData.append(fieldName).append('=').append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
-                if (itr.hasNext()) {
-                    hashData.append('&');
-                }
+                hashPairs.add(fieldName + '=' + URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
             }
         }
 
-        String calculatedHash = hmacSHA512(hashSecret, hashData.toString());
-        return calculatedHash.equalsIgnoreCase(vnpSecureHash);
+        String calculatedHash = hmacSHA512(hashSecret, String.join("&", hashPairs));
+        if (calculatedHash.isEmpty()) return false;
+        return java.security.MessageDigest.isEqual(
+                calculatedHash.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.US_ASCII),
+                vnpSecureHash.trim().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.US_ASCII)
+        );
     }
 
     private String hmacSHA512(String key, String data) {
