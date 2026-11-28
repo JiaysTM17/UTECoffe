@@ -74,7 +74,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product getProductById(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("San pham khong ton tai voi id: " + id));
+                .orElseThrow(() -> new NoSuchElementException("San pham khong ton tai voi id: " + id));
     }
 
     @Override

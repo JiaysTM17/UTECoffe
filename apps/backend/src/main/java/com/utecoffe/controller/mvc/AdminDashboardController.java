@@ -192,6 +192,18 @@ public class AdminDashboardController {
     private com.utecoffe.service.PrincipalComponentMenuPcaService principalComponentMenuPcaService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.EdmondsKarpBarFlowService edmondsKarpBarFlowService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.ShapleyBundleAttributionService shapleyBundleAttributionService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.ParetoSkylineMenuService paretoSkylineMenuService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.AcousticRoastSpectralService acousticRoastSpectralService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -344,6 +356,18 @@ public class AdminDashboardController {
             }
             if (principalComponentMenuPcaService != null) {
                 model.addAttribute("menuPcaBiplot", principalComponentMenuPcaService.projectMenuOntoPrincipalComponents());
+            }
+            if (edmondsKarpBarFlowService != null) {
+                model.addAttribute("barMaxFlowMinCut", edmondsKarpBarFlowService.analyzeBarMaxFlowMinCut(1L));
+            }
+            if (shapleyBundleAttributionService != null) {
+                model.addAttribute("shapleyBundleFairness", shapleyBundleAttributionService.computeShapleyComboFairness());
+            }
+            if (paretoSkylineMenuService != null) {
+                model.addAttribute("paretoMenuSkyline", paretoSkylineMenuService.computeParetoMenuFrontier());
+            }
+            if (acousticRoastSpectralService != null) {
+                model.addAttribute("acousticFirstCrackFft", acousticRoastSpectralService.analyzeFirstCrackSpectrum(64));
             }
         } catch (Exception ignored) {}
 

@@ -78,6 +78,15 @@ public class ProductRestController {
     private com.utecoffe.service.PrincipalComponentMenuPcaService principalComponentMenuPcaService;
 
     @Autowired
+    private com.utecoffe.service.ContextualLinUcbPairingService contextualLinUcbPairingService;
+
+    @Autowired
+    private com.utecoffe.service.ShapleyBundleAttributionService shapleyBundleAttributionService;
+
+    @Autowired
+    private com.utecoffe.service.ParetoSkylineMenuService paretoSkylineMenuService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -285,5 +294,29 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 principalComponentMenuPcaService.projectMenuOntoPrincipalComponents(),
                 "Giảm chiều dữ liệu 4D sản phẩm về không gian thành phần chính PCA"));
+    }
+
+    @GetMapping("/linucb-contextual")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LinUcbDaypartSlateDto>> getLinUcbContextual(
+            @RequestParam(value = "hour", defaultValue = "9") int hour,
+            @RequestParam(value = "rainy", defaultValue = "false") boolean rainy,
+            @RequestParam(value = "alpha", defaultValue = "0.45") double alpha) {
+        return ResponseEntity.ok(ApiResponse.success(
+                contextualLinUcbPairingService.recommendContextualLinUcb(hour, rainy, alpha),
+                "Đề xuất đồ uống theo ngữ cảnh với LinUCB Disjoint Ridge Bandit"));
+    }
+
+    @GetMapping("/shapley-fairness")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ShapleyMarginFairnessDto>> getShapleyFairness() {
+        return ResponseEntity.ok(ApiResponse.success(
+                shapleyBundleAttributionService.computeShapleyComboFairness(),
+                "Phân bổ giá trị đóng góp công bằng của từng thành phần Combo bằng Shapley Value"));
+    }
+
+    @GetMapping("/pareto-skyline")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ParetoSkylineMenuDto>> getParetoSkyline() {
+        return ResponseEntity.ok(ApiResponse.success(
+                paretoSkylineMenuService.computeParetoMenuFrontier(),
+                "Phân tích đường biên tối ưu đa mục tiêu Pareto Skyline & NSGA-II Crowding Distance"));
     }
 }

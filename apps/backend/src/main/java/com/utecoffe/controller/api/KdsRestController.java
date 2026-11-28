@@ -62,6 +62,17 @@ public class KdsRestController {
     @Autowired
     private com.utecoffe.service.WsptQueueAdmissionPacingService wsptQueueAdmissionPacingService;
 
+    @Autowired
+    private com.utecoffe.service.EdmondsKarpBarFlowService edmondsKarpBarFlowService;
+
+    @GetMapping("/bar-max-flow/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreFlowBottleneckDto>> getBarMaxFlow(
+            @PathVariable("storeId") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                edmondsKarpBarFlowService.analyzeBarMaxFlowMinCut(storeId),
+                "Phân tích luồng cực đại & điểm nghẽn Min-Cut quầy pha chế bằng Edmonds-Karp"));
+    }
+
     @GetMapping("/intraday-dayparts/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HoltWintersIntradayDto>> getIntradayDayparts(
             @PathVariable("storeId") Long storeId) {

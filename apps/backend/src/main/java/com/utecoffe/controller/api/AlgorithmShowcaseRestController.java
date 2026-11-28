@@ -201,6 +201,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.WsptQueueAdmissionPacingService wsptQueueAdmissionPacingService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.EdmondsKarpBarFlowService edmondsKarpBarFlowService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ContextualLinUcbPairingService contextualLinUcbPairingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ShapleyBundleAttributionService shapleyBundleAttributionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.AcousticRoastSpectralService acousticRoastSpectralService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ParetoSkylineMenuService paretoSkylineMenuService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -859,5 +874,50 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 wsptQueueAdmissionPacingService.scheduleWsptAdmission(storeId),
                 "Điều phối hàng đợi KDS tối ưu tổng thời gian chờ có trọng số Smith WSPT"));
+    }
+
+    @Operation(summary = "Edmonds-Karp Maximum Flow / Min-Cut Bar Fulfillment Bottleneck Analyzer")
+    @GetMapping("/bar-max-flow-mincut")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreFlowBottleneckDto>> getBarMaxFlowMinCut(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                edmondsKarpBarFlowService.analyzeBarMaxFlowMinCut(storeId),
+                "Tìm luồng cực đại & điểm nghẽn Min-Cut tại quầy pha chế theo Edmonds-Karp"));
+    }
+
+    @Operation(summary = "LinUCB Ridge Matrix Inversion Contextual Bandit Beverage Recommender")
+    @GetMapping("/linucb-contextual-slate")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LinUcbDaypartSlateDto>> getLinUcbContextualSlate(
+            @RequestParam(defaultValue = "9") int hour,
+            @RequestParam(defaultValue = "false") boolean rainy,
+            @RequestParam(defaultValue = "0.45") double alpha) {
+        return ResponseEntity.ok(ApiResponse.success(
+                contextualLinUcbPairingService.recommendContextualLinUcb(hour, rainy, alpha),
+                "Gợi ý ngữ cảnh Explore-Exploit với LinUCB Ridge Contextual Bandit"));
+    }
+
+    @Operation(summary = "Exact 2^N Cooperative Game Shapley Value Bundle Attribution")
+    @GetMapping("/shapley-bundle-attribution")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ShapleyMarginFairnessDto>> getShapleyBundleAttribution() {
+        return ResponseEntity.ok(ApiResponse.success(
+                shapleyBundleAttributionService.computeShapleyComboFairness(),
+                "Phân bổ giá trị thặng dư liên kết Combo công bằng theo Shapley Value"));
+    }
+
+    @Operation(summary = "Hann-Windowed DFT Spectral Acoustic First-Crack Roaster Detector")
+    @GetMapping("/acoustic-first-crack-fft")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.AcousticFirstCrackDto>> getAcousticFirstCrackFft(
+            @RequestParam(defaultValue = "64") int windowSamples) {
+        return ResponseEntity.ok(ApiResponse.success(
+                acousticRoastSpectralService.analyzeFirstCrackSpectrum(windowSamples),
+                "Phát hiện tín hiệu nứt hạt rang (First Crack) trong miền tần số DFT/FFT"));
+    }
+
+    @Operation(summary = "3D Multi-Objective Pareto Skyline Menu Frontier & Crowding Distance")
+    @GetMapping("/pareto-menu-skyline")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ParetoSkylineMenuDto>> getParetoMenuSkyline() {
+        return ResponseEntity.ok(ApiResponse.success(
+                paretoSkylineMenuService.computeParetoMenuFrontier(),
+                "Lọc sản phẩm không bị trội đa mục tiêu Pareto Skyline & NSGA-II Crowding Distance"));
     }
 }

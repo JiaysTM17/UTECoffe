@@ -52,6 +52,17 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.BoundedProcurementKnapsackService boundedProcurementKnapsackService;
 
+    @Autowired
+    private com.utecoffe.service.AcousticRoastSpectralService acousticRoastSpectralService;
+
+    @GetMapping("/roast-acoustic-fft")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.AcousticFirstCrackDto>> getRoastAcousticFft(
+            @RequestParam(defaultValue = "64") int windowSamples) {
+        return ResponseEntity.ok(ApiResponse.success(
+                acousticRoastSpectralService.analyzeFirstCrackSpectrum(windowSamples),
+                "Phân tích phổ âm thanh FFT/DFT phát hiện tiếng nứt đầu mẻ rang (First Crack)"));
+    }
+
     @GetMapping("/budgeted-restock/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ProcurementKnapsackPlanDto>> getBudgetedRestock(
             @PathVariable Long storeId,
