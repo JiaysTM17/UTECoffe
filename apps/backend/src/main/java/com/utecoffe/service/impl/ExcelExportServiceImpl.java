@@ -45,16 +45,16 @@ public class ExcelExportServiceImpl implements ExcelExportService {
                 cell.setCellStyle(headerStyle);
             }
 
-            // Data Rows
+            // Data Rows (with Formula Injection sanitization)
             int rowIdx = 1;
             for (Order order : orders) {
                 Row row = sheet.createRow(rowIdx++);
                 row.createCell(0).setCellValue(rowIdx - 1);
-                row.createCell(1).setCellValue(order.getOrderCode() != null ? order.getOrderCode() : "N/A");
-                row.createCell(2).setCellValue(order.getRecipientName() != null ? order.getRecipientName() : (order.getUser() != null ? order.getUser().getFullName() : "Khach vang lai"));
-                row.createCell(3).setCellValue(order.getRecipientPhone() != null ? order.getRecipientPhone() : "N/A");
+                row.createCell(1).setCellValue(sanitizeExcelCell(order.getOrderCode() != null ? order.getOrderCode() : "N/A"));
+                row.createCell(2).setCellValue(sanitizeExcelCell(order.getRecipientName() != null ? order.getRecipientName() : (order.getUser() != null ? order.getUser().getFullName() : "Khach vang lai")));
+                row.createCell(3).setCellValue(sanitizeExcelCell(order.getRecipientPhone() != null ? order.getRecipientPhone() : "N/A"));
                 row.createCell(4).setCellValue(order.getOrderType() != null ? order.getOrderType().name() : "N/A");
-                row.createCell(5).setCellValue(order.getStore() != null ? order.getStore().getName() : "N/A");
+                row.createCell(5).setCellValue(sanitizeExcelCell(order.getStore() != null ? order.getStore().getName() : "N/A"));
                 row.createCell(6).setCellValue(order.getStatus() != null ? order.getStatus().name() : "N/A");
 
                 Cell amountCell = row.createCell(7);
@@ -71,5 +71,14 @@ public class ExcelExportServiceImpl implements ExcelExportService {
 
             workbook.write(outputStream);
         }
+    }
+
+    public static String sanitizeExcelCell(String raw) {
+        if (raw == null || raw.isEmpty()) return "";
+        char first = raw.charAt(0);
+        if (first == '=' || first == '+' || first == '-' || first == '@') {
+            return "'" + raw;
+        }
+        return raw;
     }
 }

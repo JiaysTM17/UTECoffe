@@ -543,6 +543,35 @@ public class OrderServiceImpl implements OrderService {
         return updateOrderStatus(orderId, OrderStatus.CANCELLED, cancelReason);
     }
 
+    @Override
+    @Transactional
+    public int autoExpireStaleUnpaidOrders(int maxAgeMinutes) {
+        int safeMinutes = Math.max(15, maxAgeMinutes);
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(safeMinutes);
+        List<Order> allOrders = orderRepository.findAll();
+        if (allOrders == null || allOrders.isEmpty() || paymentRepository == null) {
+            return 0;
+        }
+        int expired = 0;
+        for (Order o : allOrders) {
+            if (o == null || o.getId() == null || o.getStatus() != OrderStatus.PENDING) continue;
+            if (o.getCreatedAt() == null || !o.getCreatedAt().isBefore(cutoff)) continue;
+
+            Optional<Payment> payOpt = paymentRepository.findByOrderId(o.getId());
+            if (payOpt.isPresent()) {
+                Payment p = payOpt.get();
+                boolean isElectronicGateway = p.getPaymentMethod() != null
+                        && p.getPaymentMethod() != com.utecoffe.enums.PaymentMethod.COD;
+                if (isElectronicGateway && p.getStatus() == PaymentStatus.UNPAID) {
+                    updateOrderStatus(o.getId(), OrderStatus.CANCELLED,
+                            "Tự động hủy đơn thanh toán trực tuyến quá hạn " + safeMinutes + " phút chưa tất toán (giải phóng voucher)");
+                    expired++;
+                }
+            }
+        }
+        return expired;
+    }
+
     private boolean isValidStatusTransition(OrderStatus from, OrderStatus to) {
         if (from == null || to == null) return false;
 

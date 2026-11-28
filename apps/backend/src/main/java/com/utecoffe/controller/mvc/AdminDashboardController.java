@@ -104,6 +104,12 @@ public class AdminDashboardController {
     @Autowired
     private com.utecoffe.service.PredictiveSupplyChainService predictiveSupplyChainService;
 
+    @Autowired(required = false)
+    private com.utecoffe.service.OperationalAnomalyDetectionService operationalAnomalyDetectionService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.CustomerLifetimeValueService customerLifetimeValueService;
+
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         List<Order> allOrders = orderRepository.findAll();
@@ -644,6 +650,20 @@ public class AdminDashboardController {
     @ResponseBody
     public ResponseEntity<com.utecoffe.dto.response.SupplyChainForecastSummaryDto> getDemandForecastApi(@PathVariable Long storeId) {
         return ResponseEntity.ok(predictiveSupplyChainService.forecastStoreDemand(storeId));
+    }
+
+    @GetMapping("/api/analytics/anomalies")
+    @ResponseBody
+    public ResponseEntity<com.utecoffe.dto.response.OperationalAnomalyReportDto> getOperationalAnomaliesApi(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(operationalAnomalyDetectionService.detectOperationalAnomalies(storeId));
+    }
+
+    @GetMapping("/api/analytics/markov-clv")
+    @ResponseBody
+    public ResponseEntity<com.utecoffe.dto.response.MarkovClvSummaryDto> getMarkovClvApi(
+            @RequestParam(defaultValue = "12") int horizonMonths) {
+        return ResponseEntity.ok(customerLifetimeValueService.evaluatePortfolioMarkovClv(horizonMonths));
     }
 
     @GetMapping("/audit-logs")

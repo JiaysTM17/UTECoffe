@@ -8,32 +8,41 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Enterprise Idempotency & Token Bucket Rate Limiting Engine.
- * Formulated to guarantee exact-once execution for financial checkout,
- * loyalty point redemption, and stock deduction.
+ * Guarantees exact-once execution with TTL expiration (24h committed) and automatic
+ * recovery from crashed in-flight locks (>120s stale lock timeout).
  */
 @Service
 public class IdempotencyServiceImpl implements IdempotencyService {
 
     private static final Logger log = LoggerFactory.getLogger(IdempotencyServiceImpl.class);
+    private static final Duration COMMITTED_TTL = Duration.ofHours(24);
+    private static final Duration STALE_IN_FLIGHT_TIMEOUT = Duration.ofSeconds(120);
 
     private static class IdempotencyRecord {
         final String payloadHash;
         final Instant createdAt;
-        int httpStatus = 200;
-        String responsePayload;
-        boolean committed;
+        volatile int httpStatus = 200;
+        volatile String responsePayload;
+        volatile boolean committed;
 
         IdempotencyRecord(String payloadHash) {
-            this.payloadHash = payloadHash;
+            this.payloadHash = payloadHash != null ? payloadHash : "";
             this.createdAt = Instant.now();
             this.committed = false;
+        }
+
+        boolean isExpired(Instant now) {
+            Duration age = Duration.between(createdAt, now);
+            return committed ? age.compareTo(COMMITTED_TTL) > 0 : age.compareTo(STALE_IN_FLIGHT_TIMEOUT) > 0;
         }
     }
 
@@ -59,6 +68,10 @@ public class IdempotencyServiceImpl implements IdempotencyService {
             return false;
         }
 
+        synchronized boolean isIdleSince(long nowMs, long maxIdleMs) {
+            return (nowMs - lastRefillTimestamp) > maxIdleMs;
+        }
+
         private void refill() {
             long now = System.currentTimeMillis();
             double secondsElapsed = (now - lastRefillTimestamp) / 1000.0;
@@ -69,11 +82,9 @@ public class IdempotencyServiceImpl implements IdempotencyService {
         }
     }
 
-    // In-memory concurrent state (Can be swapped with Redis in distributed cluster)
     private final Map<String, IdempotencyRecord> idempotencyStore = new ConcurrentHashMap<>();
     private final Map<String, TokenBucket> rateLimiters = new ConcurrentHashMap<>();
 
-    // Default rate limit: 60 tokens capacity, replenishing 1 token/sec (60 req/min)
     private static final long DEFAULT_BUCKET_CAPACITY = 60;
     private static final double DEFAULT_REFILL_RATE = 1.0;
 
@@ -83,27 +94,38 @@ public class IdempotencyServiceImpl implements IdempotencyService {
             return IdempotencyCheckResult.acquired();
         }
 
-        IdempotencyRecord newRecord = new IdempotencyRecord(requestHash);
-        IdempotencyRecord existing = idempotencyStore.putIfAbsent(idempotencyKey, newRecord);
+        String safeHash = requestHash != null ? requestHash : "";
+        Instant now = Instant.now();
 
-        if (existing == null) {
-            log.info("Idempotency lock acquired for key: {}", idempotencyKey);
-            return IdempotencyCheckResult.acquired();
+        while (true) {
+            IdempotencyRecord newRecord = new IdempotencyRecord(safeHash);
+            IdempotencyRecord existing = idempotencyStore.putIfAbsent(idempotencyKey, newRecord);
+
+            if (existing == null) {
+                log.info("Idempotency lock acquired for key: {}", idempotencyKey);
+                return IdempotencyCheckResult.acquired();
+            }
+
+            // Evict expired committed record or stale crashed in-flight lock atomically
+            if (existing.isExpired(now)) {
+                if (idempotencyStore.remove(idempotencyKey, existing)) {
+                    continue;
+                }
+            }
+
+            if (!existing.payloadHash.equals(safeHash)) {
+                log.warn("Idempotency conflict detected for key: {}", idempotencyKey);
+                return IdempotencyCheckResult.conflict("IDEMPOTENCY_CONFLICT: Key was previously submitted with different payload parameters.");
+            }
+
+            if (existing.committed) {
+                log.info("Returning cached idempotent response for key: {}", idempotencyKey);
+                return IdempotencyCheckResult.cached(existing.httpStatus, existing.responsePayload);
+            }
+
+            log.warn("Concurrent in-flight duplicate request detected for key: {}", idempotencyKey);
+            return IdempotencyCheckResult.conflict("IDEMPOTENCY_IN_FLIGHT: A request with this key is currently being processed.");
         }
-
-        // Check if hash matches
-        if (!existing.payloadHash.equals(requestHash)) {
-            log.warn("Idempotency conflict detected for key: {}", idempotencyKey);
-            return IdempotencyCheckResult.conflict("IDEMPOTENCY_CONFLICT: Key was previously submitted with different payload parameters.");
-        }
-
-        if (existing.committed) {
-            log.info("Returning cached idempotent response for key: {}", idempotencyKey);
-            return IdempotencyCheckResult.cached(existing.httpStatus, existing.responsePayload);
-        }
-
-        log.warn("Concurrent in-flight duplicate request detected for key: {}", idempotencyKey);
-        return IdempotencyCheckResult.conflict("IDEMPOTENCY_IN_FLIGHT: A request with this key is currently being processed.");
     }
 
     @Override
@@ -133,19 +155,20 @@ public class IdempotencyServiceImpl implements IdempotencyService {
         }
 
         String hash = computeSha256(requestPayload);
-        IdempotencyRecord existing = idempotencyStore.putIfAbsent(key, new IdempotencyRecord(hash));
+        Instant now = Instant.now();
+        IdempotencyRecord existing = idempotencyStore.get(key);
+        if (existing != null && existing.isExpired(now)) {
+            idempotencyStore.remove(key, existing);
+        }
 
+        existing = idempotencyStore.putIfAbsent(key, new IdempotencyRecord(hash));
         if (existing == null) {
-            log.info("Idempotency lock acquired successfully for key: {}", key);
             return true;
         }
 
         if (!existing.payloadHash.equals(hash)) {
-            log.warn("Idempotency conflict! Key {} reused with different payload hash.", key);
             throw new IllegalStateException("IDEMPOTENCY_CONFLICT: Key was previously submitted with different request parameters.");
         }
-
-        log.info("Duplicate idempotent request detected for key: {}. Committed: {}", key, existing.committed);
         return false;
     }
 
@@ -157,7 +180,6 @@ public class IdempotencyServiceImpl implements IdempotencyService {
         if (record != null) {
             record.responsePayload = responsePayload;
             record.committed = true;
-            log.info("Idempotency response committed for key: {}", key);
         }
     }
 
@@ -165,7 +187,10 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     public String getCachedResponse(String key) {
         if (key == null) return null;
         IdempotencyRecord record = idempotencyStore.get(key);
-        return (record != null && record.committed) ? record.responsePayload : null;
+        if (record == null || record.isExpired(Instant.now())) {
+            return null;
+        }
+        return record.committed ? record.responsePayload : null;
     }
 
     @Override
@@ -174,7 +199,7 @@ public class IdempotencyServiceImpl implements IdempotencyService {
             clientId = "anonymous";
         }
 
-        TokenBucket bucket = rateLimiters.computeIfAbsent(clientId, 
+        TokenBucket bucket = rateLimiters.computeIfAbsent(clientId,
                 id -> new TokenBucket(DEFAULT_BUCKET_CAPACITY, DEFAULT_REFILL_RATE));
 
         boolean allowed = bucket.tryConsume(1);
@@ -182,6 +207,23 @@ public class IdempotencyServiceImpl implements IdempotencyService {
             log.warn("Token Bucket rate limit exceeded for client: {}", clientId);
         }
         return allowed;
+    }
+
+    @Override
+    public int cleanupExpiredRecords() {
+        Instant now = Instant.now();
+        int removed = 0;
+        Iterator<Map.Entry<String, IdempotencyRecord>> it = idempotencyStore.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, IdempotencyRecord> e = it.next();
+            if (e.getValue().isExpired(now)) {
+                it.remove();
+                removed++;
+            }
+        }
+        long nowMs = System.currentTimeMillis();
+        rateLimiters.entrySet().removeIf(e -> e.getValue().isIdleSince(nowMs, 30 * 60 * 1000L));
+        return removed;
     }
 
     @Override

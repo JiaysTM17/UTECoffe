@@ -77,36 +77,54 @@ public class LoyaltyServiceImpl implements LoyaltyService {
             return;
         }
 
+        LoyaltyCard card = null;
+
+        // 1. Reverse accumulated EARN points if order had previously completed
         var earnTxOpt = transactionRepository.findByOrderIdAndTransactionType(order.getId(), "EARN");
-        if (earnTxOpt.isEmpty()) {
-            return; // Order never earned points, nothing to reverse
+        if (earnTxOpt.isPresent() && !transactionRepository.existsByOrderIdAndTransactionType(order.getId(), "REVERSE")) {
+            card = getCardByUserId(order.getUser().getId());
+            if (card != null) {
+                int pointsToReverse = Math.max(0, earnTxOpt.get().getPointsChange());
+                card.setPointsBalance(Math.max(0, card.getPointsBalance() - pointsToReverse));
+                card.setLifetimePoints(Math.max(0, card.getLifetimePoints() - pointsToReverse));
+                updateCardTier(card);
+                loyaltyCardRepository.save(card);
+
+                LoyaltyTransaction reverseTx = LoyaltyTransaction.builder()
+                        .loyaltyCard(card)
+                        .order(order)
+                        .pointsChange(-pointsToReverse)
+                        .transactionType("REVERSE")
+                        .description("Thu hồi hạt vàng do đơn hàng #" + order.getOrderCode() + " bị hủy (-" + pointsToReverse + " hạt vàng)")
+                        .build();
+                transactionRepository.save(reverseTx);
+                log.info("Reversed {} loyalty points for user {} on cancelled order #{}", pointsToReverse, order.getUser().getId(), order.getOrderCode());
+            }
         }
 
-        if (transactionRepository.existsByOrderIdAndTransactionType(order.getId(), "REVERSE")) {
-            log.info("Loyalty points already reversed for order #{}, skipping.", order.getOrderCode());
-            return;
+        // 2. Refund any REDEEM points spent on this order when order is cancelled
+        var redeemTxOpt = transactionRepository.findByOrderIdAndTransactionType(order.getId(), "REDEEM");
+        if (redeemTxOpt.isPresent() && !transactionRepository.existsByOrderIdAndTransactionType(order.getId(), "REFUND_REDEEM")) {
+            if (card == null) {
+                card = getCardByUserId(order.getUser().getId());
+            }
+            if (card != null) {
+                int pointsToRefund = Math.abs(redeemTxOpt.get().getPointsChange());
+                if (pointsToRefund > 0) {
+                    card.setPointsBalance(card.getPointsBalance() + pointsToRefund);
+                    loyaltyCardRepository.save(card);
+
+                    LoyaltyTransaction refundRedeemTx = LoyaltyTransaction.builder()
+                            .loyaltyCard(card)
+                            .order(order)
+                            .pointsChange(pointsToRefund)
+                            .transactionType("REFUND_REDEEM")
+                            .description("Hoàn lại hạt vàng đã đổi do đơn hàng #" + order.getOrderCode() + " bị hủy (+" + pointsToRefund + " hạt vàng)")
+                            .build();
+                    transactionRepository.save(refundRedeemTx);
+                }
+            }
         }
-
-        LoyaltyCard card = getCardByUserId(order.getUser().getId());
-        if (card == null) {
-            return;
-        }
-
-        int pointsToReverse = earnTxOpt.get().getPointsChange();
-        card.setPointsBalance(Math.max(0, card.getPointsBalance() - pointsToReverse));
-        card.setLifetimePoints(Math.max(0, card.getLifetimePoints() - pointsToReverse));
-        updateCardTier(card);
-        loyaltyCardRepository.save(card);
-
-        LoyaltyTransaction reverseTx = LoyaltyTransaction.builder()
-                .loyaltyCard(card)
-                .order(order)
-                .pointsChange(-pointsToReverse)
-                .transactionType("REVERSE")
-                .description("Thu hồi hạt vàng do đơn hàng #" + order.getOrderCode() + " bị hủy (-" + pointsToReverse + " hạt vàng)")
-                .build();
-        transactionRepository.save(reverseTx);
-        log.info("Reversed {} loyalty points for user {} on cancelled order #{}", pointsToReverse, order.getUser().getId(), order.getOrderCode());
     }
 
     private void updateCardTier(LoyaltyCard card) {
@@ -172,6 +190,13 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     @Override
     @Transactional
     public boolean redeemPoints(Long userId, int points, Order order) {
+        if (userId == null || points <= 0) {
+            return false;
+        }
+        if (order != null && order.getId() != null
+                && transactionRepository.existsByOrderIdAndTransactionType(order.getId(), "REDEEM")) {
+            return false; // Prevent duplicate point deduction on the same order
+        }
         LoyaltyCard card = getCardByUserId(userId);
         if (card == null || card.getPointsBalance() < points) {
             return false;

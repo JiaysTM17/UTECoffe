@@ -14,5 +14,9 @@ public interface OrderService {
     List<Order> getKdsOrdersForStore(Long storeId);
     Order updateOrderStatus(Long orderId, OrderStatus newStatus, String note);
     Order cancelOrder(Long orderId, Long userId, String reason);
+
+    default int autoExpireStaleUnpaidOrders(int maxAgeMinutes) {
+        return 0;
+    }
 }
 

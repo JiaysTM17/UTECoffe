@@ -78,4 +78,8 @@ public interface IdempotencyService {
      * @return true if request allowed, false if rate limited (HTTP 429).
      */
     boolean tryAcquireRateLimitToken(String clientId);
+
+    default int cleanupExpiredRecords() {
+        return 0;
+    }
 }

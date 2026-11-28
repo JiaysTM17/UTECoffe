@@ -35,7 +35,9 @@ public class BaristaController {
         List<Store> allStores = storeService.getAllActiveStores();
         List<Order> activeOrders = orderService.getKdsOrdersForStore(storeId);
 
-        long pendingCount = activeOrders.stream().filter(o -> o.getStatus() == OrderStatus.PENDING).count();
+        long pendingCount = activeOrders.stream()
+                .filter(o -> o.getStatus() == OrderStatus.PENDING || o.getStatus() == OrderStatus.CONFIRMED)
+                .count();
         long preparingCount = activeOrders.stream().filter(o -> o.getStatus() == OrderStatus.PREPARING).count();
         long dineInCount = activeOrders.stream().filter(o -> o.getOrderType() == OrderType.DINE_IN).count();
         long takeAwayCount = activeOrders.stream().filter(o -> o.getOrderType() == OrderType.TAKE_AWAY).count();

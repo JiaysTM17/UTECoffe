@@ -96,7 +96,13 @@ public class StoreMvcController {
         }
         req.setNote(noteBuilder.toString());
 
-        TableReservation saved = reservationService.createReservationWithZone(req, userId, zonePreference);
+        TableReservation saved;
+        try {
+            saved = reservationService.createReservationWithZone(req, userId, zonePreference);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/reservation?error=true";
+        }
         redirectAttributes.addFlashAttribute("confirmedReservation", saved);
         redirectAttributes.addFlashAttribute("customerName", customerName != null && !customerName.isBlank() ? customerName : "Quý Khách");
         redirectAttributes.addFlashAttribute("phoneNumber", phoneNumber != null ? phoneNumber : "");

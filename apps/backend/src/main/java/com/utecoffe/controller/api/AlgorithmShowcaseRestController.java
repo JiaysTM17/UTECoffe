@@ -54,6 +54,18 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.ReservationYieldService reservationYieldService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.CoffeeBlendOptimizationService coffeeBlendOptimizationService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MultiStoreTransshipmentService multiStoreTransshipmentService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.OperationalAnomalyDetectionService operationalAnomalyDetectionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.CustomerLifetimeValueService customerLifetimeValueService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -253,5 +265,46 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 reservationYieldService.optimizeReservationSlots(storeId, guestCount, parsedTime, userId),
                 "Tối ưu khung giờ đặt bàn bằng tô màu đồ thị khoảng và mô hình xác suất vắng mặt Beta-Binomial hoàn tất"));
+    }
+
+    @Operation(summary = "Specialty Coffee Blend Simplex Optimizer (FISTA Accelerated Projected Gradient + Duchi Simplex Projection)")
+    @GetMapping("/coffee-blend-optimizer")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CoffeeBlendFormulaDto>> optimizeCoffeeBlend(
+            @RequestParam(defaultValue = "4.2") double acidity,
+            @RequestParam(defaultValue = "3.6") double body,
+            @RequestParam(defaultValue = "4.4") double sweetness,
+            @RequestParam(defaultValue = "2.0") double bitterness,
+            @RequestParam(defaultValue = "4.7") double aroma,
+            @RequestParam(defaultValue = "225.0") double caffeineMg,
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coffeeBlendOptimizationService.optimizeSpecialtyBlend(acidity, body, sweetness, bitterness, aroma, caffeineMg, storeId),
+                "Tối ưu tỷ lệ phối trộn hạt cà phê đặc sản trên đơn hình xác suất hoàn tất"));
+    }
+
+    @Operation(summary = "Multi-Store Lateral Inventory Transshipment Network Flow (Vogel's Approximation Method VAM)")
+    @GetMapping("/lateral-transshipment")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MultiStoreTransshipmentPlanDto>> optimizeLateralTransshipment() {
+        return ResponseEntity.ok(ApiResponse.success(
+                multiStoreTransshipmentService.optimizeLateralTransshipments(),
+                "Cân bằng điều chuyển nguyên liệu ngang hàng giữa các chi nhánh theo thuật toán VAM hoàn tất"));
+    }
+
+    @Operation(summary = "Operational & Revenue Anomaly Detection (Page's Two-Sided CUSUM + MAD + Wald's SPRT)")
+    @GetMapping("/operational-anomalies")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.OperationalAnomalyReportDto>> detectOperationalAnomalies(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                operationalAnomalyDetectionService.detectOperationalAnomalies(storeId),
+                "Giám sát bất thường vận hành bằng biểu đồ CUSUM, MAD Z-Score và kiểm định tuần tự SPRT hoàn tất"));
+    }
+
+    @Operation(summary = "Markov Chain Customer Lifecycle Transition Matrix & Discounted 12-Month CLV")
+    @GetMapping("/markov-clv")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MarkovClvSummaryDto>> analyzeMarkovClv(
+            @RequestParam(defaultValue = "12") int horizonMonths) {
+        return ResponseEntity.ok(ApiResponse.success(
+                customerLifetimeValueService.evaluatePortfolioMarkovClv(horizonMonths),
+                "Dự báo giá trị vòng đời khách hàng (CLV) theo chuỗi Markov rời rạc hoàn tất"));
     }
 }
