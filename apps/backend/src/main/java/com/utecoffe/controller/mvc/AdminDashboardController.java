@@ -141,6 +141,15 @@ public class AdminDashboardController {
     private com.utecoffe.service.ColdChainBinPackingService coldChainBinPackingService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.StreamingSketchAnalyticsService streamingSketchAnalyticsService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.NewsvendorRiskPoolingService newsvendorRiskPoolingService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.LaborEfficiencyFrontierService laborEfficiencyFrontierService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -242,6 +251,15 @@ public class AdminDashboardController {
             }
             if (coldChainBinPackingService != null) {
                 model.addAttribute("coldChainPacking", coldChainBinPackingService.optimizeColdStorageAndShowcase(1L));
+            }
+            if (streamingSketchAnalyticsService != null) {
+                model.addAttribute("streamingSketches", streamingSketchAnalyticsService.computeStreamSketches(6));
+            }
+            if (newsvendorRiskPoolingService != null) {
+                model.addAttribute("newsvendorPooling", newsvendorRiskPoolingService.optimizeNewsvendorRiskPooling());
+            }
+            if (laborEfficiencyFrontierService != null) {
+                model.addAttribute("deaBenchmark", laborEfficiencyFrontierService.evaluateDeaStoreFrontier());
             }
         } catch (Exception ignored) {}
 

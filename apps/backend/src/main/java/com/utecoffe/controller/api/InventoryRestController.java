@@ -34,12 +34,34 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.ColdChainBinPackingService coldChainBinPackingService;
 
+    @Autowired
+    private com.utecoffe.service.BeanHopperSlottingService beanHopperSlottingService;
+
+    @Autowired
+    private com.utecoffe.service.NewsvendorRiskPoolingService newsvendorRiskPoolingService;
+
     @GetMapping("/cold-chain-packing/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdChainPackingPlanDto>> getColdChainPacking(
             @PathVariable Long storeId) {
         return ResponseEntity.ok(ApiResponse.success(
                 coldChainBinPackingService.optimizeColdStorageAndShowcase(storeId),
                 "Tối ưu kho lạnh phân tầng nhiệt độ theo Best-Fit Decreasing Bin Packing"));
+    }
+
+    @GetMapping("/hopper-plan/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.GrinderHopperPlanDto>> getHopperPlan(
+            @PathVariable Long storeId,
+            @RequestParam(defaultValue = "3") int hopperCount) {
+        return ResponseEntity.ok(ApiResponse.success(
+                beanHopperSlottingService.optimizeGrinderHoppers(storeId, hopperCount),
+                "Tối ưu phân bổ phễu xay hạt cà phê (Teitz-Bart p-Median Swap)"));
+    }
+
+    @GetMapping("/newsvendor-pooling")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.NewsvendorPoolingDto>> getNewsvendorPooling() {
+        return ResponseEntity.ok(ApiResponse.success(
+                newsvendorRiskPoolingService.optimizeNewsvendorRiskPooling(),
+                "Tối ưu lượng đặt hàng báo mới Newsvendor & phân tích hiệu ứng Square-Root Risk Pooling"));
     }
 
     @GetMapping("/roastery-lot-sizing")

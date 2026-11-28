@@ -20,6 +20,9 @@ public class StoreRestController {
     @Autowired
     private com.utecoffe.service.SpatialHuffGravityService spatialHuffGravityService;
 
+    @Autowired
+    private com.utecoffe.service.LaborEfficiencyFrontierService laborEfficiencyFrontierService;
+
     @GetMapping("/catchment-gravity")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpatialHuffCatchmentDto>> getCatchmentGravity(
             @RequestParam(defaultValue = "1.15") double alpha,
@@ -27,6 +30,13 @@ public class StoreRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 spatialHuffGravityService.evaluateCatchmentAndOptimalExpansion(alpha, lambda),
                 "Phân tích thị phần vùng phủ sóng trọng lực Huff & đề xuất tọa độ mở chi nhánh mới tối ưu"));
+    }
+
+    @GetMapping("/dea-benchmark")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreDeaBenchmarkDto>> getDeaBenchmark() {
+        return ResponseEntity.ok(ApiResponse.success(
+                laborEfficiencyFrontierService.evaluateDeaStoreFrontier(),
+                "Đánh giá đường biên hiệu quả chi nhánh theo Data Envelopment Analysis (DEA CCR)"));
     }
 
     @GetMapping

@@ -57,6 +57,9 @@ public class ProductRestController {
     private com.utecoffe.service.SvdLatentFactorRecommenderService svdLatentFactorRecommenderService;
 
     @Autowired
+    private com.utecoffe.service.ProductAffinitiesCommunityService productAffinitiesCommunityService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -211,5 +214,12 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 svdLatentFactorRecommenderService.recommendViaAlsMatrixFactorization(userId, limit),
                 "Gợi ý cá nhân hóa theo phân rã ma trận nhân tử ẩn Biased SVD"));
+    }
+
+    @GetMapping("/tasting-communities")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuCommunityGraphDto>> getTastingCommunities() {
+        return ResponseEntity.ok(ApiResponse.success(
+                productAffinitiesCommunityService.detectMenuCommunities(),
+                "Phân cụm cộng đồng hương vị thực đơn theo thuật toán Louvain"));
     }
 }

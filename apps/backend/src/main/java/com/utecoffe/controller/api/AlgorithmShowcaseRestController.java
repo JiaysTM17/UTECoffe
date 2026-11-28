@@ -126,6 +126,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.ConformalRevenueForecastService conformalRevenueForecastService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BeanHopperSlottingService beanHopperSlottingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.LaborEfficiencyFrontierService laborEfficiencyFrontierService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.StreamingSketchAnalyticsService streamingSketchAnalyticsService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.NewsvendorRiskPoolingService newsvendorRiskPoolingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ProductAffinitiesCommunityService productAffinitiesCommunityService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -561,5 +576,48 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 conformalRevenueForecastService.forecastRevenueWithConformalBounds(storeId, alpha),
                 "Dự báo doanh thu & sản lượng 7 ngày kèm khoảng tin cậy phi tham số Split Conformal 90% hoàn tất"));
+    }
+
+    @Operation(summary = "Teitz-Bart p-Median Submodular Greedy + Swap Grinder Hopper Optimization")
+    @GetMapping("/grinder-hopper-plan")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.GrinderHopperPlanDto>> getGrinderHopperPlan(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "3") int hopperCount) {
+        return ResponseEntity.ok(ApiResponse.success(
+                beanHopperSlottingService.optimizeGrinderHoppers(storeId, hopperCount),
+                "Tối ưu phân bổ hạt vào phễu máy xay theo thuật toán Teitz-Bart p-Median Swap"));
+    }
+
+    @Operation(summary = "Data Envelopment Analysis (DEA CCR) Store Labor & Asset Efficiency Frontier")
+    @GetMapping("/store-dea-efficiency")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreDeaBenchmarkDto>> getStoreDeaEfficiency() {
+        return ResponseEntity.ok(ApiResponse.success(
+                laborEfficiencyFrontierService.evaluateDeaStoreFrontier(),
+                "Đánh giá đường biên hiệu quả chi nhánh theo Data Envelopment Analysis (DEA CCR)"));
+    }
+
+    @Operation(summary = "HyperLogLog Distinct Customer Estimation & Count-Min Sketch Heavy-Hitter Pairs")
+    @GetMapping("/streaming-sketches")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StreamingSketchReportDto>> getStreamingSketches(
+            @RequestParam(defaultValue = "8") int topK) {
+        return ResponseEntity.ok(ApiResponse.success(
+                streamingSketchAnalyticsService.computeStreamSketches(topK),
+                "Phân tích luồng đơn hàng O(1) bộ nhớ bằng HyperLogLog & Count-Min Sketch"));
+    }
+
+    @Operation(summary = "Newsvendor Critical Fractile & Square-Root Hub Risk-Pooling Perishable Supply")
+    @GetMapping("/newsvendor-risk-pooling")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.NewsvendorPoolingDto>> getNewsvendorRiskPooling() {
+        return ResponseEntity.ok(ApiResponse.success(
+                newsvendorRiskPoolingService.optimizeNewsvendorRiskPooling(),
+                "Tối ưu nhập nguyên liệu tươi sống Newsvendor & phân tích gộp rủi ro Square-Root Risk Pooling"));
+    }
+
+    @Operation(summary = "Louvain Greedy Modularity Community Detection over Menu Co-Purchase Graph")
+    @GetMapping("/menu-communities")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuCommunityGraphDto>> getMenuCommunities() {
+        return ResponseEntity.ok(ApiResponse.success(
+                productAffinitiesCommunityService.detectMenuCommunities(),
+                "Phân cụm cộng đồng thực đơn theo thuật toán Louvain Modularity Maximization"));
     }
 }

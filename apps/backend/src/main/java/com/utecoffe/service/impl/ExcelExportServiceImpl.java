@@ -75,8 +75,12 @@ public class ExcelExportServiceImpl implements ExcelExportService {
 
     public static String sanitizeExcelCell(String raw) {
         if (raw == null || raw.isEmpty()) return "";
+        String trimmed = raw.stripLeading();
+        if (trimmed.isEmpty()) return raw;
         char first = raw.charAt(0);
-        if (first == '=' || first == '+' || first == '-' || first == '@') {
+        char firstNonWs = trimmed.charAt(0);
+        if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r'
+                || firstNonWs == '=' || firstNonWs == '+' || firstNonWs == '-' || firstNonWs == '@') {
             return "'" + raw;
         }
         return raw;
