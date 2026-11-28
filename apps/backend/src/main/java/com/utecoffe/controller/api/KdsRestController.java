@@ -38,6 +38,28 @@ public class KdsRestController {
     @Autowired
     private com.utecoffe.service.ClarkeWrightFleetService clarkeWrightFleetService;
 
+    @Autowired
+    private com.utecoffe.service.JohnsonFlowShopKdsService johnsonFlowShopKdsService;
+
+    @Autowired
+    private com.utecoffe.service.HungarianDispatchService hungarianDispatchService;
+
+    @GetMapping("/flow-shop/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.FlowShopMakespanPlanDto>> getFlowShopPlan(
+            @PathVariable("storeId") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                johnsonFlowShopKdsService.optimizeBaristaFlowShop(storeId),
+                "Chuỗi pha chế 2 công đoạn tối ưu makespan theo định lý Johnson"));
+    }
+
+    @GetMapping("/hungarian-dispatch/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HungarianAssignmentPlanDto>> getHungarianDispatch(
+            @PathVariable("storeId") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                hungarianDispatchService.solveOptimalRiderOrderAssignment(storeId),
+                "Phân bổ cặp shipper-đơn hàng tối ưu Hungarian O(N^3)"));
+    }
+
     @GetMapping("/fleet-dispatch/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ClarkeWrightFleetPlanDto>> getFleetDispatchPlan(
             @PathVariable("storeId") Long storeId,

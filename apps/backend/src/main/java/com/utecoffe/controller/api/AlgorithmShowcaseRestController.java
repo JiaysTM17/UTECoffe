@@ -111,6 +111,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.MenuDemandShiftService menuDemandShiftService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.JohnsonFlowShopKdsService johnsonFlowShopKdsService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.HungarianDispatchService hungarianDispatchService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SvdLatentFactorRecommenderService svdLatentFactorRecommenderService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ColdChainBinPackingService coldChainBinPackingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ConformalRevenueForecastService conformalRevenueForecastService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -499,5 +514,52 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 menuDemandShiftService.analyzeDemandShiftAndTrends(limit),
                 "Phân tích dịch chuyển cơ cấu nhu cầu thực đơn bằng Jensen-Shannon & Mann-Kendall hoàn tất"));
+    }
+
+    @Operation(summary = "Johnson's Exact O(N log N) Two-Stage Barista Flow-Shop Makespan Scheduling")
+    @GetMapping("/kds-flow-shop")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.FlowShopMakespanPlanDto>> optimizeKdsFlowShop(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                johnsonFlowShopKdsService.optimizeBaristaFlowShop(storeId),
+                "Lập lịch 2 công đoạn Barista tối thiểu hóa tổng thời gian hoàn thành theo định lý Johnson hoàn tất"));
+    }
+
+    @Operation(summary = "Kuhn-Munkres (Hungarian) O(N^3) Minimum-Weight Bipartite Courier-Order Assignment")
+    @GetMapping("/hungarian-dispatch")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HungarianAssignmentPlanDto>> solveHungarianDispatch(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                hungarianDispatchService.solveOptimalRiderOrderAssignment(storeId),
+                "Phân công ghép cặp shipper-đơn hàng chi phí nhỏ nhất bằng thuật toán Hungarian O(N^3) hoàn tất"));
+    }
+
+    @Operation(summary = "L2-Regularized Biased SVD Matrix Factorization (Coordinate ALS Latent Taste Recommender)")
+    @GetMapping("/latent-factor-svd")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LatentFactorRecommendationDto>> recommendViaSvd(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(defaultValue = "6") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                svdLatentFactorRecommenderService.recommendViaAlsMatrixFactorization(userId, limit),
+                "Khuyến nghị đồ uống từ phân rã ma trận nhân tử ẩn Biased SVD hoàn tất"));
+    }
+
+    @Operation(summary = "Thermal-Zone Segregated Best-Fit Decreasing (BFD) Cold-Chain Storage Bin Packing")
+    @GetMapping("/cold-chain-packing")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdChainPackingPlanDto>> optimizeColdChainPacking(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coldChainBinPackingService.optimizeColdStorageAndShowcase(storeId),
+                "Tối ưu sắp xếp kho lạnh & tủ bánh theo phân vùng nhiệt độ bằng Best-Fit Decreasing hoàn tất"));
+    }
+
+    @Operation(summary = "Holt Trend Smoothing + Distribution-Free Split Conformal Revenue Prediction Intervals")
+    @GetMapping("/conformal-revenue-forecast")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ConformalForecastReportDto>> forecastConformalRevenue(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "0.10") double alpha) {
+        return ResponseEntity.ok(ApiResponse.success(
+                conformalRevenueForecastService.forecastRevenueWithConformalBounds(storeId, alpha),
+                "Dự báo doanh thu & sản lượng 7 ngày kèm khoảng tin cậy phi tham số Split Conformal 90% hoàn tất"));
     }
 }

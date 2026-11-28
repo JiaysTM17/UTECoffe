@@ -135,6 +135,12 @@ public class AdminDashboardController {
     private com.utecoffe.service.HmmCustomerStateService hmmCustomerStateService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.ConformalRevenueForecastService conformalRevenueForecastService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.ColdChainBinPackingService coldChainBinPackingService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -231,6 +237,12 @@ public class AdminDashboardController {
             if (hmmCustomerStateService != null) {
                 model.addAttribute("hmmCustomerStates", hmmCustomerStateService.decodeCustomerCadenceStates(10));
             }
+            if (conformalRevenueForecastService != null) {
+                model.addAttribute("conformalForecast", conformalRevenueForecastService.forecastRevenueWithConformalBounds(null, 0.10));
+            }
+            if (coldChainBinPackingService != null) {
+                model.addAttribute("coldChainPacking", coldChainBinPackingService.optimizeColdStorageAndShowcase(1L));
+            }
         } catch (Exception ignored) {}
 
         return "admin/dashboard";
@@ -317,6 +329,13 @@ public class AdminDashboardController {
                                                             @RequestParam BigDecimal discountValue,
                                                             @RequestParam(required = false, defaultValue = "0") BigDecimal minOrderValue,
                                                             @RequestParam(required = false, defaultValue = "1000") Integer usageLimit) {
+        String normalizedCode = code != null ? code.toUpperCase().trim() : "";
+        if (normalizedCode.isEmpty() || title == null || title.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Mã và tiêu đề voucher không được để trống"));
+        }
+        if (couponRepository.findByCode(normalizedCode).isPresent()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Mã ưu đãi '" + normalizedCode + "' đã tồn tại"));
+        }
         if (discountValue == null || discountValue.signum() <= 0) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Giá trị giảm phải lớn hơn 0"));
         }
@@ -324,8 +343,8 @@ public class AdminDashboardController {
                 ? BigDecimal.valueOf(50000)
                 : discountValue;
         Coupon c = Coupon.builder()
-                .code(code.toUpperCase().trim())
-                .title(title)
+                .code(normalizedCode)
+                .title(title.trim())
                 .discountType(discountType)
                 .discountValue(discountType == DiscountType.PERCENTAGE ? discountValue.min(BigDecimal.valueOf(100)) : discountValue)
                 .minOrderValue(minOrderValue != null ? minOrderValue.max(BigDecimal.ZERO) : BigDecimal.ZERO)
@@ -371,6 +390,9 @@ public class AdminDashboardController {
             @RequestParam(value = "isFeatured", defaultValue = "false") Boolean isFeatured,
             @RequestParam(value = "isAvailable", defaultValue = "true") Boolean isAvailable) {
 
+        if (name == null || name.isBlank() || basePrice == null || basePrice.signum() <= 0) {
+            throw new IllegalArgumentException("Tên món phải hợp lệ và giá niêm yết phải lớn hơn 0");
+        }
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new IllegalArgumentException("Danh mục không tồn tại: " + categoryId));
 
@@ -424,6 +446,9 @@ public class AdminDashboardController {
         Product p = productRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Sản phẩm không tồn tại: " + id));
 
+        if (name == null || name.isBlank() || basePrice == null || basePrice.signum() <= 0) {
+            throw new IllegalArgumentException("Tên món phải hợp lệ và giá niêm yết phải lớn hơn 0");
+        }
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new IllegalArgumentException("Danh mục không tồn tại: " + categoryId));
 
@@ -596,6 +621,9 @@ public class AdminDashboardController {
     public ResponseEntity<Map<String, Object>> createPurchaseOrder(@RequestParam Long storeId,
                                                                    @RequestParam Long supplierId,
                                                                    @RequestParam BigDecimal totalAmount) {
+        if (totalAmount == null || totalAmount.signum() <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Tổng giá trị đơn PO phải lớn hơn 0"));
+        }
         Store store = storeRepository.findById(storeId).orElse(null);
         Supplier supplier = supplierRepository.findById(supplierId).orElse(null);
         if (store != null && supplier != null) {
@@ -648,7 +676,8 @@ public class AdminDashboardController {
                     BigDecimal inUnitCost = item.getUnitCost() != null ? item.getUnitCost() : BigDecimal.ZERO;
 
                     StoreInventory inv = storeInventoryRepository
-                            .findByStoreIdAndIngredientId(po.getStore().getId(), ing.getId())
+                            .findWithLockByStoreIdAndIngredientId(po.getStore().getId(), ing.getId())
+                            .or(() -> storeInventoryRepository.findByStoreIdAndIngredientId(po.getStore().getId(), ing.getId()))
                             .orElseGet(() -> StoreInventory.builder()
                                     .store(po.getStore())
                                     .ingredient(ing)
@@ -711,17 +740,29 @@ public class AdminDashboardController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> updateRefundStatus(@PathVariable Long id, @RequestParam String status) {
         Optional<Refund> opt = refundRepository.findById(id);
-        if (opt.isPresent()) {
-            Refund ref = opt.get();
-            String normalized = status != null ? status.trim().toUpperCase() : "PENDING";
-            ref.setStatus(normalized);
-            if ("REFUNDED".equals(normalized) || "APPROVED".equals(normalized) || "REJECTED".equals(normalized)) {
-                ref.setProcessedAt(LocalDateTime.now());
-            }
-            refundRepository.save(ref);
-            return ResponseEntity.ok(Map.of("success", true, "status", normalized));
+        if (opt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Không tìm thấy yêu cầu hoàn tiền"));
         }
-        return ResponseEntity.badRequest().body(Map.of("success", false));
+        Refund ref = opt.get();
+        String current = ref.getStatus() != null ? ref.getStatus().trim().toUpperCase() : "PENDING";
+        String normalized = status != null ? status.trim().toUpperCase() : "";
+        if (!Set.of("PENDING", "APPROVED", "REFUNDED", "REJECTED").contains(normalized)) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Trạng thái hoàn tiền không hợp lệ: " + status));
+        }
+        if (current.equals(normalized)) {
+            return ResponseEntity.ok(Map.of("success", true, "status", current, "idempotent", true));
+        }
+        if ("REFUNDED".equals(current) || "REJECTED".equals(current)) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Yêu cầu hoàn tiền đã kết thúc ở trạng thái " + current + ", không thể thay đổi"));
+        }
+        ref.setStatus(normalized);
+        if ("REFUNDED".equals(normalized) || "APPROVED".equals(normalized) || "REJECTED".equals(normalized)) {
+            ref.setProcessedAt(LocalDateTime.now());
+        }
+        refundRepository.save(ref);
+        return ResponseEntity.ok(Map.of("success", true, "status", normalized));
     }
 
     @PostMapping("/reservations/auto-expire")

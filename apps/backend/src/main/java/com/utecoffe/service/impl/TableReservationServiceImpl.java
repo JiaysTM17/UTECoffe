@@ -247,7 +247,11 @@ public class TableReservationServiceImpl implements TableReservationService {
     public TableReservation cancelReservation(Long id, Long userId, String reason) {
         TableReservation res = getReservationById(id);
 
-        if (userId != null && (res.getUser() == null || !res.getUser().getId().equals(userId))) {
+        if (res.getUser() != null) {
+            if (userId == null || !res.getUser().getId().equals(userId)) {
+                throw new IllegalArgumentException("Bạn không có quyền hủy lịch đặt bàn này");
+            }
+        } else if (userId != null) {
             throw new IllegalArgumentException("Bạn không có quyền hủy lịch đặt bàn này");
         }
 

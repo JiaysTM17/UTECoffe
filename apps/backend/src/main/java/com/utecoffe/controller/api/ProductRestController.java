@@ -54,6 +54,9 @@ public class ProductRestController {
     private com.utecoffe.service.MenuDemandShiftService menuDemandShiftService;
 
     @Autowired
+    private com.utecoffe.service.SvdLatentFactorRecommenderService svdLatentFactorRecommenderService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -194,5 +197,19 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 menuDemandShiftService.analyzeDemandShiftAndTrends(limit),
                 "Cảnh báo dịch chuyển xu hướng thực đơn Jensen-Shannon & Mann-Kendall"));
+    }
+
+    @GetMapping("/svd-recommendations")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LatentFactorRecommendationDto>> getSvdRecommendations(
+            @RequestParam(value = "limit", defaultValue = "6") int limit,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            var user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                svdLatentFactorRecommenderService.recommendViaAlsMatrixFactorization(userId, limit),
+                "Gợi ý cá nhân hóa theo phân rã ma trận nhân tử ẩn Biased SVD"));
     }
 }

@@ -85,8 +85,34 @@ public class OrderRestController {
     }
 
     @GetMapping("/{orderCode}")
-    public ResponseEntity<ApiResponse<Order>> getOrderByCode(@PathVariable String orderCode) {
-        return ResponseEntity.ok(ApiResponse.success(orderService.getOrderByCode(orderCode), "Thong tin don hang"));
+    public ResponseEntity<ApiResponse<Order>> getOrderByCode(
+            @PathVariable String orderCode,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        Order order = orderService.getOrderByCode(orderCode);
+        if (order.getUser() != null) {
+            boolean isStaff = userDetails != null && userDetails.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())
+                            || "ROLE_STORE_MANAGER".equals(a.getAuthority())
+                            || "ROLE_BARISTA".equals(a.getAuthority()));
+            if (!isStaff) {
+                User caller = userDetails != null ? authService.getByEmail(userDetails.getUsername()) : null;
+                if (caller == null || !order.getUser().getId().equals(caller.getId())) {
+                    if (userDetails != null) {
+                        return ResponseEntity.status(403).body(ApiResponse.error("Bạn không có quyền xem chi tiết đơn hàng của người dùng khác"));
+                    }
+                    // Mask customer PII when viewed unauthenticated over public REST tracking
+                    order.setRecipientName("Thành viên UTECoffe");
+                    order.setRecipientPhone(maskPhone(order.getRecipientPhone()));
+                    order.setDeliveryAddress("Đã ẩn địa chỉ bảo mật");
+                }
+            }
+        }
+        return ResponseEntity.ok(ApiResponse.success(order, "Thong tin don hang"));
+    }
+
+    private static String maskPhone(String phone) {
+        if (phone == null || phone.length() < 4) return "****";
+        return "******" + phone.substring(phone.length() - 4);
     }
 
     @PostMapping("/{orderCode}/cancel")

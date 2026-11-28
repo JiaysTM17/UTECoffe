@@ -31,6 +31,17 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.RoasteryBatchSchedulingService roasteryBatchSchedulingService;
 
+    @Autowired
+    private com.utecoffe.service.ColdChainBinPackingService coldChainBinPackingService;
+
+    @GetMapping("/cold-chain-packing/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdChainPackingPlanDto>> getColdChainPacking(
+            @PathVariable Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coldChainBinPackingService.optimizeColdStorageAndShowcase(storeId),
+                "Tối ưu kho lạnh phân tầng nhiệt độ theo Best-Fit Decreasing Bin Packing"));
+    }
+
     @GetMapping("/roastery-lot-sizing")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.RoasteryLotSizingPlanDto>> getRoasteryLotSizingPlan(
             @RequestParam(defaultValue = "10") int horizonDays,
