@@ -23,6 +23,29 @@ public class ReservationRestController {
     @Autowired
     private AuthService authService;
 
+    @Autowired
+    private com.utecoffe.service.ReservationYieldService reservationYieldService;
+
+    @GetMapping("/smart-slots/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ReservationYieldPlanDto>> getSmartSlots(
+            @PathVariable Long storeId,
+            @RequestParam(value = "guestCount", defaultValue = "2") int guestCount,
+            @RequestParam(value = "desiredTime", required = false) String desiredTime,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            User user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        java.time.LocalDateTime parsed = null;
+        if (desiredTime != null && !desiredTime.isBlank()) {
+            try { parsed = java.time.LocalDateTime.parse(desiredTime); } catch (Exception ignored) {}
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                reservationYieldService.optimizeReservationSlots(storeId, guestCount, parsed, userId),
+                "Đề xuất khung giờ bàn trống tối ưu theo đồ thị khoảng"));
+    }
+
     @PostMapping
     public ResponseEntity<ApiResponse<TableReservation>> createReservation(
             @Valid @RequestBody ReservationRequest request,

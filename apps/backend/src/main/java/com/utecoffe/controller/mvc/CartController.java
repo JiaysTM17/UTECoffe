@@ -209,6 +209,14 @@ public class CartController {
         }
     }
 
+    private boolean hasCompletedOrActiveOrders(Long userId) {
+        if (userId == null) return false;
+        List<Order> orders = orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        return orders != null && orders.stream()
+                .anyMatch(o -> o.getStatus() != com.utecoffe.enums.OrderStatus.CANCELLED
+                        && o.getSubtotal() != null && o.getSubtotal().signum() > 0);
+    }
+
     @GetMapping("/cart")
     public String cart(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -225,8 +233,7 @@ public class CartController {
             User user = authService.getByEmail(userDetails.getUsername());
             if (user != null) {
                 userCoupons = userCouponRepository.findByUserIdAndIsUsedFalse(user.getId());
-                List<Order> orders = orderRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
-                if (orders != null && !orders.isEmpty()) {
+                if (hasCompletedOrActiveOrders(user.getId())) {
                     isNewUser = false;
                 }
             }
@@ -250,6 +257,11 @@ public class CartController {
 
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại: " + productId));
+        if (Boolean.FALSE.equals(product.getIsAvailable())) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Món '" + product.getName() + "' hiện đang tạm hết hàng"));
+        }
 
         CartViewDto cart = getOrCreateCart(session);
         if (cart.getItems() == null) {
@@ -277,26 +289,54 @@ public class CartController {
             }
         }
 
-        int finalQty = (quantity != null && quantity > 0) ? quantity : 1;
+        int finalQty = (quantity != null && quantity > 0) ? Math.min(quantity, 50) : 1;
 
-        BigDecimal extraSize = "L".equalsIgnoreCase(size) ? BigDecimal.valueOf(18000)
-                : "M".equalsIgnoreCase(size) ? BigDecimal.valueOf(10000) : BigDecimal.ZERO;
+        String normalizedSizeKey = (size != null && !size.isBlank()) ? size.trim().toUpperCase() : "M";
+        ProductSize matchedDbSize = null;
+        if (productSizeRepository != null) {
+            List<ProductSize> dbSizes = productSizeRepository.findByProductId(productId);
+            if (dbSizes != null) {
+                for (ProductSize ps : dbSizes) {
+                    if (ps.getSizeName() != null && ps.getSizeName().trim().toUpperCase().startsWith(normalizedSizeKey)) {
+                        matchedDbSize = ps;
+                        break;
+                    }
+                }
+            }
+        }
 
-        ProductSize productSize = ProductSize.builder()
+        BigDecimal extraSize = matchedDbSize != null && matchedDbSize.getExtraPrice() != null
+                ? matchedDbSize.getExtraPrice()
+                : ("L".equalsIgnoreCase(normalizedSizeKey) ? BigDecimal.valueOf(18000)
+                : "M".equalsIgnoreCase(normalizedSizeKey) ? BigDecimal.valueOf(10000) : BigDecimal.ZERO);
+
+        ProductSize productSize = matchedDbSize != null ? matchedDbSize : ProductSize.builder()
                 .product(product)
-                .sizeName("Size " + size)
+                .sizeName("Size " + normalizedSizeKey)
                 .extraPrice(extraSize)
                 .build();
 
         BigDecimal unitPrice = product.getBasePrice().add(extraSize);
+        List<Long> cleanToppingIds = new ArrayList<>();
         List<String> toppingNames = new ArrayList<>();
         if (toppingIds != null) {
-            for (Long tid : toppingIds) {
+            for (Long tid : new LinkedHashSet<>(toppingIds)) {
+                if (tid == null) continue;
                 toppingRepository.findById(tid).ifPresent(t -> {
-                    toppingNames.add(t.getName());
+                    if (!Boolean.FALSE.equals(t.getIsAvailable())) {
+                        cleanToppingIds.add(t.getId());
+                        toppingNames.add(t.getName());
+                    }
                 });
             }
+            for (Long tid : cleanToppingIds) {
+                Topping t = toppingRepository.findById(tid).orElse(null);
+                if (t != null && t.getPrice() != null) {
+                    unitPrice = unitPrice.add(t.getPrice().max(BigDecimal.ZERO));
+                }
+            }
         }
+        Collections.sort(cleanToppingIds);
 
         CartItemViewDto newItem = CartItemViewDto.builder()
                 .id(itemIdGenerator.incrementAndGet())
@@ -305,7 +345,7 @@ public class CartController {
                 .quantity(finalQty)
                 .sugarLevel(sugar)
                 .iceLevel(ice)
-                .toppingIds(toppingIds)
+                .toppingIds(cleanToppingIds)
                 .toppingNames(toppingNames)
                 .unitPrice(unitPrice)
                 .subtotal(unitPrice.multiply(BigDecimal.valueOf(finalQty)))
@@ -315,11 +355,16 @@ public class CartController {
         boolean merged = false;
         if (cart.getItems() != null) {
             for (CartItemViewDto existing : cart.getItems()) {
+                List<Long> existingToppings = existing.getToppingIds() != null
+                        ? new ArrayList<>(existing.getToppingIds()) : Collections.emptyList();
+                if (!existingToppings.isEmpty()) Collections.sort(existingToppings);
                 if (existing.getProduct() != null && Objects.equals(existing.getProduct().getId(), product.getId())
                         && Objects.equals(existing.getSugarLevel(), sugar)
                         && Objects.equals(existing.getIceLevel(), ice)
-                        && existing.getProductSize() != null && Objects.equals(existing.getProductSize().getSizeName(), productSize.getSizeName())) {
-                    existing.setQuantity(existing.getQuantity() + finalQty);
+                        && existing.getProductSize() != null
+                        && Objects.equals(existing.getProductSize().getSizeName(), productSize.getSizeName())
+                        && Objects.equals(existingToppings, cleanToppingIds)) {
+                    existing.setQuantity(Math.min(50, existing.getQuantity() + finalQty));
                     existing.setSubtotal(existing.getUnitPrice().multiply(BigDecimal.valueOf(existing.getQuantity())));
                     merged = true;
                     break;
@@ -398,18 +443,15 @@ public class CartController {
             return ResponseEntity.ok(err);
         }
 
-        // Validate UTE2026: only for new customers (0 past orders)
+        // Validate UTE2026: only for new customers (0 non-cancelled past orders)
         if ("UTE2026".equals(cleanCode)) {
             if (userDetails != null) {
                 User user = authService.getByEmail(userDetails.getUsername());
-                if (user != null) {
-                    List<Order> orders = orderRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
-                    if (orders != null && !orders.isEmpty()) {
-                        Map<String, Object> err = new HashMap<>();
-                        err.put("success", false);
-                        err.put("message", "Mã UTE2026 chỉ áp dụng cho đơn hàng đầu tiên của thành viên mới!");
-                        return ResponseEntity.ok(err);
-                    }
+                if (user != null && hasCompletedOrActiveOrders(user.getId())) {
+                    Map<String, Object> err = new HashMap<>();
+                    err.put("success", false);
+                    err.put("message", "Mã UTE2026 chỉ áp dụng cho đơn hàng đầu tiên của thành viên mới!");
+                    return ResponseEntity.ok(err);
                 }
             }
         }
@@ -452,8 +494,7 @@ public class CartController {
             User user = authService.getByEmail(userDetails.getUsername());
             if (user != null) {
                 userCoupons = userCouponRepository.findByUserIdAndIsUsedFalse(user.getId());
-                List<Order> orders = orderRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
-                if (orders != null && !orders.isEmpty()) {
+                if (hasCompletedOrActiveOrders(user.getId())) {
                     isNewUser = false;
                 }
             }
@@ -503,6 +544,9 @@ public class CartController {
             for (CartItemViewDto it : cart.getItems()) {
                 OrderCreateRequest.OrderItemRequest reqItem = new OrderCreateRequest.OrderItemRequest();
                 reqItem.setProductId(it.getProduct().getId());
+                if (it.getProductSize() != null && it.getProductSize().getId() != null) {
+                    reqItem.setProductSizeId(it.getProductSize().getId());
+                }
                 reqItem.setQuantity(it.getQuantity());
                 reqItem.setToppingIds(it.getToppingIds());
                 reqItem.setNote(it.getNote());

@@ -22,6 +22,9 @@ public class RecommendationServiceImpl implements RecommendationService {
     @Autowired
     private OrderItemRepository orderItemRepository;
 
+    @Autowired(required = false)
+    private com.utecoffe.service.ContextualRecommendationService contextualRecommendationService;
+
     @Override
     public List<FlavorPairingDto> getPairingsForProduct(Long productId) {
         Product target = productRepository.findById(productId).orElse(null);
@@ -105,10 +108,21 @@ public class RecommendationServiceImpl implements RecommendationService {
 
     @Override
     public List<Product> getTrendingOrPersonalized(Long userId, int limit) {
-        List<Product> featured = productRepository.findByIsFeaturedTrueAndIsAvailableTrue();
-        if (featured.size() >= limit) {
-            return featured.subList(0, limit);
+        int safeLimit = Math.max(1, limit);
+        if (contextualRecommendationService != null) {
+            List<com.utecoffe.dto.response.ContextualRecommendationDto> contextual =
+                    contextualRecommendationService.recommendForContext(userId, null, safeLimit);
+            if (contextual != null && !contextual.isEmpty()) {
+                return contextual.stream()
+                        .map(com.utecoffe.dto.response.ContextualRecommendationDto::getProduct)
+                        .filter(java.util.Objects::nonNull)
+                        .collect(Collectors.toList());
+            }
         }
-        return productRepository.findByIsAvailableTrue().stream().limit(limit).collect(Collectors.toList());
+        List<Product> featured = productRepository.findByIsFeaturedTrueAndIsAvailableTrue();
+        if (featured.size() >= safeLimit) {
+            return featured.subList(0, safeLimit);
+        }
+        return productRepository.findByIsAvailableTrue().stream().limit(safeLimit).collect(Collectors.toList());
     }
 }

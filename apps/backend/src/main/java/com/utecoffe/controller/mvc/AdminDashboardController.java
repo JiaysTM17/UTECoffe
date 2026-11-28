@@ -239,23 +239,12 @@ public class AdminDashboardController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> updateReservationStatus(@PathVariable Long id,
                                                                        @RequestParam ReservationStatus status) {
-        Optional<TableReservation> opt = tableReservationRepository.findById(id);
-        if (opt.isPresent()) {
-            TableReservation res = opt.get();
-            res.setStatus(status);
-            if (res.getStoreTable() != null) {
-                if (status == ReservationStatus.SEATED) {
-                    res.getStoreTable().setIsOccupied(true);
-                    storeTableRepository.save(res.getStoreTable());
-                } else if (status == ReservationStatus.COMPLETED || status == ReservationStatus.CANCELLED) {
-                    res.getStoreTable().setIsOccupied(false);
-                    storeTableRepository.save(res.getStoreTable());
-                }
-            }
-            tableReservationRepository.save(res);
-            return ResponseEntity.ok(Map.of("success", true, "id", id, "status", status.name()));
+        try {
+            TableReservation updated = tableReservationService.updateStatus(id, status);
+            return ResponseEntity.ok(Map.of("success", true, "id", id, "status", updated.getStatus().name()));
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", ex.getMessage()));
         }
-        return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Không tìm thấy lượt đặt bàn"));
     }
 
     @GetMapping("/coupons")
@@ -274,14 +263,20 @@ public class AdminDashboardController {
                                                             @RequestParam BigDecimal discountValue,
                                                             @RequestParam(required = false, defaultValue = "0") BigDecimal minOrderValue,
                                                             @RequestParam(required = false, defaultValue = "1000") Integer usageLimit) {
+        if (discountValue == null || discountValue.signum() <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Giá trị giảm phải lớn hơn 0"));
+        }
+        BigDecimal maxDiscount = (discountType == DiscountType.PERCENTAGE)
+                ? BigDecimal.valueOf(50000)
+                : discountValue;
         Coupon c = Coupon.builder()
                 .code(code.toUpperCase().trim())
                 .title(title)
                 .discountType(discountType)
-                .discountValue(discountValue)
-                .minOrderValue(minOrderValue)
-                .maxDiscountAmount(discountValue.multiply(BigDecimal.valueOf(2)))
-                .usageLimit(usageLimit)
+                .discountValue(discountType == DiscountType.PERCENTAGE ? discountValue.min(BigDecimal.valueOf(100)) : discountValue)
+                .minOrderValue(minOrderValue != null ? minOrderValue.max(BigDecimal.ZERO) : BigDecimal.ZERO)
+                .maxDiscountAmount(maxDiscount)
+                .usageLimit(usageLimit != null && usageLimit > 0 ? usageLimit : 1000)
                 .usedCount(0)
                 .isActive(true)
                 .startDate(LocalDateTime.now())
@@ -488,12 +483,25 @@ public class AdminDashboardController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> restockInventory(@PathVariable Long id,
                                                                 @RequestParam BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Số lượng nhập kho phải lớn hơn 0"));
+        }
         Optional<StoreInventory> opt = storeInventoryRepository.findById(id);
         if (opt.isPresent()) {
             StoreInventory inv = opt.get();
-            inv.setCurrentStock(inv.getCurrentStock().add(amount));
+            BigDecimal current = inv.getCurrentStock() != null ? inv.getCurrentStock() : BigDecimal.ZERO;
+            inv.setCurrentStock(current.add(amount));
             inv.setLastRestockedAt(LocalDateTime.now());
             storeInventoryRepository.save(inv);
+            if (inventoryLogRepository != null) {
+                inventoryLogRepository.save(InventoryLog.builder()
+                        .store(inv.getStore())
+                        .ingredient(inv.getIngredient())
+                        .quantityChange(amount)
+                        .transactionType(com.utecoffe.enums.InventoryTransactionType.IMPORT)
+                        .note("Nhập bổ sung kho trực tiếp từ Bảng điều khiển Quản trị")
+                        .build());
+            }
             return ResponseEntity.ok(Map.of("success", true, "newStock", inv.getCurrentStock()));
         }
         return ResponseEntity.badRequest().body(Map.of("success", false));
@@ -586,9 +594,13 @@ public class AdminDashboardController {
         Optional<Refund> opt = refundRepository.findById(id);
         if (opt.isPresent()) {
             Refund ref = opt.get();
-            ref.setStatus(status);
+            String normalized = status != null ? status.trim().toUpperCase() : "PENDING";
+            ref.setStatus(normalized);
+            if ("REFUNDED".equals(normalized) || "APPROVED".equals(normalized) || "REJECTED".equals(normalized)) {
+                ref.setProcessedAt(LocalDateTime.now());
+            }
             refundRepository.save(ref);
-            return ResponseEntity.ok(Map.of("success", true, "status", status));
+            return ResponseEntity.ok(Map.of("success", true, "status", normalized));
         }
         return ResponseEntity.badRequest().body(Map.of("success", false));
     }

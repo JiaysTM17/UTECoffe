@@ -68,6 +68,9 @@ public class OrderServiceImpl implements OrderService {
     @Autowired(required = false)
     private com.utecoffe.service.EmailService emailService;
 
+    @Autowired(required = false)
+    private RefundRepository refundRepository;
+
     private static final int MAX_QTY_PER_LINE = 50;
     private static final java.security.SecureRandom CODE_RANDOM = new java.security.SecureRandom();
 
@@ -124,7 +127,14 @@ public class OrderServiceImpl implements OrderService {
                 throw new IllegalArgumentException("Số lượng mỗi món phải từ 1 đến " + MAX_QTY_PER_LINE);
             }
         }
-        if (request.getOrderType() == com.utecoffe.enums.OrderType.DELIVERY
+        com.utecoffe.enums.OrderType resolvedOrderType = request.getOrderType() != null
+                ? request.getOrderType()
+                : com.utecoffe.enums.OrderType.TAKE_AWAY;
+        com.utecoffe.enums.PaymentMethod resolvedPaymentMethod = request.getPaymentMethod() != null
+                ? request.getPaymentMethod()
+                : com.utecoffe.enums.PaymentMethod.COD;
+
+        if (resolvedOrderType == com.utecoffe.enums.OrderType.DELIVERY
                 && (request.getDeliveryAddress() == null || request.getDeliveryAddress().isBlank())) {
             throw new IllegalArgumentException("Đơn giao hàng bắt buộc phải có địa chỉ nhận");
         }
@@ -145,7 +155,7 @@ public class OrderServiceImpl implements OrderService {
                 .orderCode(orderCode)
                 .user(user)
                 .store(store)
-                .orderType(request.getOrderType())
+                .orderType(resolvedOrderType)
                 .status(OrderStatus.PENDING)
                 .deliveryAddress(request.getDeliveryAddress())
                 .recipientName(request.getRecipientName())
@@ -153,27 +163,57 @@ public class OrderServiceImpl implements OrderService {
                 .note(request.getNote())
                 .subtotal(BigDecimal.ZERO)
                 .discountAmount(BigDecimal.ZERO)
-                .shippingFee(request.getOrderType() == com.utecoffe.enums.OrderType.DELIVERY ? BigDecimal.valueOf(20000) : BigDecimal.ZERO)
+                .shippingFee(resolvedOrderType == com.utecoffe.enums.OrderType.DELIVERY ? BigDecimal.valueOf(20000) : BigDecimal.ZERO)
                 .finalAmount(BigDecimal.ZERO)
                 .build();
 
         Order savedOrder = orderRepository.save(order);
 
-        // Process items
+        // Process items with strict product, size, and topping integrity checks
         for (OrderCreateRequest.OrderItemRequest itemReq : request.getItems()) {
             Product product = productRepository.findById(itemReq.getProductId())
                     .orElseThrow(() -> new RuntimeException("San pham khong ton tai: " + itemReq.getProductId()));
 
-            ProductSize size = (itemReq.getProductSizeId() != null)
-                    ? productSizeRepository.findById(itemReq.getProductSizeId()).orElse(null)
-                    : null;
+            if (Boolean.FALSE.equals(product.getIsAvailable())) {
+                throw new IllegalStateException("Món '" + product.getName() + "' hiện đang tạm ngưng phục vụ");
+            }
+            if (product.getCategory() != null && Boolean.FALSE.equals(product.getCategory().getIsActive())) {
+                throw new IllegalStateException("Danh mục của món '" + product.getName() + "' hiện đang tạm đóng");
+            }
 
-            BigDecimal unitPrice = product.getBasePrice();
-            if (size != null) {
-                unitPrice = unitPrice.add(size.getExtraPrice());
+            ProductSize size = null;
+            if (itemReq.getProductSizeId() != null) {
+                size = productSizeRepository.findById(itemReq.getProductSizeId())
+                        .orElseThrow(() -> new IllegalArgumentException("Kích cỡ ly không tồn tại: " + itemReq.getProductSizeId()));
+                if (size.getProduct() != null && size.getProduct().getId() != null
+                        && !size.getProduct().getId().equals(product.getId())) {
+                    throw new IllegalArgumentException("Kích cỡ ly '" + size.getSizeName() + "' không thuộc sản phẩm '" + product.getName() + "'");
+                }
+            }
+
+            BigDecimal unitPrice = product.getBasePrice() != null ? product.getBasePrice() : BigDecimal.ZERO;
+            if (size != null && size.getExtraPrice() != null) {
+                unitPrice = unitPrice.add(size.getExtraPrice().max(BigDecimal.ZERO));
             }
 
             BigDecimal itemSubtotal = unitPrice.multiply(BigDecimal.valueOf(itemReq.getQuantity()));
+
+            // Pre-validate and deduplicate toppings so OrderItem.subtotal is persisted accurately
+            java.util.List<Topping> resolvedToppings = new java.util.ArrayList<>();
+            if (itemReq.getToppingIds() != null && !itemReq.getToppingIds().isEmpty()) {
+                java.util.Set<Long> uniqueToppingIds = new java.util.LinkedHashSet<>(itemReq.getToppingIds());
+                for (Long toppingId : uniqueToppingIds) {
+                    if (toppingId == null) continue;
+                    Topping topping = toppingRepository.findById(toppingId)
+                            .orElseThrow(() -> new IllegalArgumentException("Topping không tồn tại: " + toppingId));
+                    if (Boolean.FALSE.equals(topping.getIsAvailable())) {
+                        throw new IllegalStateException("Topping '" + topping.getName() + "' hiện đã tạm hết");
+                    }
+                    BigDecimal tPrice = topping.getPrice() != null ? topping.getPrice().max(BigDecimal.ZERO) : BigDecimal.ZERO;
+                    itemSubtotal = itemSubtotal.add(tPrice.multiply(BigDecimal.valueOf(itemReq.getQuantity())));
+                    resolvedToppings.add(topping);
+                }
+            }
 
             OrderItem orderItem = OrderItem.builder()
                     .order(savedOrder)
@@ -187,33 +227,31 @@ public class OrderServiceImpl implements OrderService {
 
             OrderItem savedItem = orderItemRepository.save(orderItem);
 
-            // Toppings
-            if (itemReq.getToppingIds() != null) {
-                for (Long toppingId : itemReq.getToppingIds()) {
-                    Topping topping = toppingRepository.findById(toppingId).orElse(null);
-                    if (topping != null) {
-                        BigDecimal toppingSubtotal = topping.getPrice().multiply(BigDecimal.valueOf(itemReq.getQuantity()));
-                        OrderItemTopping itemTopping = OrderItemTopping.builder()
-                                .orderItem(savedItem)
-                                .topping(topping)
-                                .unitPrice(topping.getPrice())
-                                .quantity(itemReq.getQuantity())
-                                .subtotal(toppingSubtotal)
-                                .build();
-                        orderItemToppingRepository.save(itemTopping);
-                        itemSubtotal = itemSubtotal.add(toppingSubtotal);
-                    }
-                }
+            for (Topping topping : resolvedToppings) {
+                BigDecimal tPrice = topping.getPrice() != null ? topping.getPrice().max(BigDecimal.ZERO) : BigDecimal.ZERO;
+                BigDecimal toppingSubtotal = tPrice.multiply(BigDecimal.valueOf(itemReq.getQuantity()));
+                OrderItemTopping itemTopping = OrderItemTopping.builder()
+                        .orderItem(savedItem)
+                        .topping(topping)
+                        .unitPrice(tPrice)
+                        .quantity(itemReq.getQuantity())
+                        .subtotal(toppingSubtotal)
+                        .build();
+                orderItemToppingRepository.save(itemTopping);
             }
 
             subtotal = subtotal.add(itemSubtotal);
         }
 
-        // Coupon calculation
+        // Coupon calculation & shipping privilege
         BigDecimal discount = BigDecimal.ZERO;
         if (request.getCouponCode() != null && !request.getCouponCode().isBlank()) {
-            Coupon coupon = couponRepository.findByCodeAndIsActiveTrue(request.getCouponCode().trim().toUpperCase()).orElse(null);
+            String cleanCode = request.getCouponCode().trim().toUpperCase();
+            Coupon coupon = couponRepository.findByCodeAndIsActiveTrue(cleanCode).orElse(null);
             if (isCouponEligible(coupon, subtotal, LocalDateTime.now(), user != null ? user.getId() : null)) {
+                if (cleanCode.startsWith("FREESHIP")) {
+                    savedOrder.setShippingFee(BigDecimal.ZERO);
+                }
                 discount = computeCouponDiscount(coupon, subtotal);
                 coupon.setUsedCount((coupon.getUsedCount() != null ? coupon.getUsedCount() : 0) + 1);
                 couponRepository.save(coupon);
@@ -237,6 +275,8 @@ public class OrderServiceImpl implements OrderService {
                         userCouponRepository.save(userCoupon);
                     }
                 }
+            } else if ("FREESHIP".equals(cleanCode) && subtotal.compareTo(BigDecimal.valueOf(50000)) >= 0) {
+                savedOrder.setShippingFee(BigDecimal.ZERO);
             }
         }
 
@@ -253,7 +293,7 @@ public class OrderServiceImpl implements OrderService {
         // Initial Payment record
         Payment payment = Payment.builder()
                 .order(savedOrder)
-                .paymentMethod(request.getPaymentMethod())
+                .paymentMethod(resolvedPaymentMethod)
                 .status(PaymentStatus.UNPAID)
                 .amount(finalAmount)
                 .build();
@@ -344,6 +384,27 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
+        // Loyalty tier gate for VIP/Tier-exclusive vouchers (DIAMOND_*, GOLD_*, VIP_*, SILVER_*)
+        String upperCode = coupon.getCode() != null ? coupon.getCode().toUpperCase() : "";
+        if (upperCode.startsWith("DIAMOND") || upperCode.startsWith("GOLD") || upperCode.startsWith("VIP_") || upperCode.startsWith("SILVER")) {
+            if (userId == null || loyaltyService == null) {
+                return false;
+            }
+            LoyaltyCard card = loyaltyService.getCardByUserId(userId);
+            com.utecoffe.enums.LoyaltyTier tier = (card != null && card.getTier() != null)
+                    ? card.getTier()
+                    : com.utecoffe.enums.LoyaltyTier.BRONZE;
+            int rank = switch (tier) {
+                case DIAMOND -> 4;
+                case GOLD -> 3;
+                case SILVER -> 2;
+                default -> 1;
+            };
+            if (upperCode.startsWith("DIAMOND") && rank < 4) return false;
+            if ((upperCode.startsWith("GOLD") || upperCode.startsWith("VIP_")) && rank < 3) return false;
+            if (upperCode.startsWith("SILVER") && rank < 2) return false;
+        }
+
         // Per-user limit enforcement (default: 1 use per customer account)
         if (userId != null && coupon.getId() != null) {
             long usedByUser = userCouponRepository.countByUserIdAndCouponIdAndIsUsedTrue(userId, coupon.getId());
@@ -365,9 +426,14 @@ public class OrderServiceImpl implements OrderService {
             return order; // No-op if status is unchanged
         }
 
-        // Validate state transitions
+        // Validate state transitions and channel-specific rules
         if (!isValidStatusTransition(currentStatus, newStatus)) {
             throw new IllegalStateException("Không thể chuyển trạng thái đơn hàng từ " + currentStatus + " sang " + newStatus);
+        }
+        if (newStatus == OrderStatus.DELIVERING
+                && order.getOrderType() != null
+                && order.getOrderType() != com.utecoffe.enums.OrderType.DELIVERY) {
+            throw new IllegalStateException("Đơn hàng " + order.getOrderType() + " phục vụ tại quầy/tại bàn không thể chuyển sang trạng thái Đang giao hàng");
         }
 
         order.setStatus(newStatus);
@@ -378,15 +444,46 @@ public class OrderServiceImpl implements OrderService {
             inventoryService.deductStockForOrder(order);
         }
 
-        // If order is COMPLETED, automatically accumulate UTEClub loyalty points
+        // If order is COMPLETED, mark COD/counter payment as PAID & accumulate UTEClub loyalty points
         if (newStatus == OrderStatus.COMPLETED) {
+            if (paymentRepository != null && order.getId() != null) {
+                paymentRepository.findByOrderId(order.getId()).ifPresent(p -> {
+                    if (p.getStatus() == PaymentStatus.UNPAID) {
+                        p.setStatus(PaymentStatus.PAID);
+                        p.setPaymentTime(LocalDateTime.now());
+                        paymentRepository.save(p);
+                    }
+                });
+            }
             loyaltyService.accumulatePointsForOrder(order);
         }
 
-        // If order is CANCELLED, restore ingredients, reverse loyalty points, and restore coupon
+        // If order is CANCELLED, restore ingredients, reverse loyalty points, restore coupon, and reconcile Payment/Refund
         if (newStatus == OrderStatus.CANCELLED) {
             inventoryService.restoreStockForOrder(order);
             loyaltyService.reversePointsForOrder(order);
+
+            if (paymentRepository != null && order.getId() != null) {
+                paymentRepository.findByOrderId(order.getId()).ifPresent(p -> {
+                    if (p.getStatus() == PaymentStatus.PAID) {
+                        p.setStatus(PaymentStatus.REFUNDED);
+                        paymentRepository.save(p);
+                        if (refundRepository != null && (p.getId() == null || !refundRepository.existsByPaymentId(p.getId()))) {
+                            Refund refund = Refund.builder()
+                                    .payment(p)
+                                    .refundCode("REF-" + (order.getOrderCode() != null ? order.getOrderCode() : order.getId()))
+                                    .amount(p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO)
+                                    .reason(note != null && !note.isBlank() ? note : "Hoàn tiền tự động do hủy đơn đã thanh toán")
+                                    .status("PENDING")
+                                    .build();
+                            refundRepository.save(refund);
+                        }
+                    } else if (p.getStatus() == PaymentStatus.UNPAID) {
+                        p.setStatus(PaymentStatus.FAILED);
+                        paymentRepository.save(p);
+                    }
+                });
+            }
 
             if (order.getUser() != null) {
                 List<UserCoupon> userCoupons = userCouponRepository.findByUserId(order.getUser().getId());

@@ -32,6 +32,15 @@ public class ProductRestController {
     @Autowired
     private FuzzySearchService fuzzySearchService;
 
+    @Autowired
+    private com.utecoffe.service.ContextualRecommendationService contextualRecommendationService;
+
+    @Autowired
+    private com.utecoffe.service.MenuEngineeringService menuEngineeringService;
+
+    @Autowired
+    private com.utecoffe.service.AuthService authService;
+
     @GetMapping
     public ResponseEntity<ApiResponse<List<Product>>> getAll() {
         return ResponseEntity.ok(ApiResponse.success(productService.getAllAvailable(), "Danh sach thuc don"));
@@ -86,7 +95,37 @@ public class ProductRestController {
     }
 
     @GetMapping("/trending")
-    public ResponseEntity<ApiResponse<List<Product>>> getTrending(@RequestParam(value = "limit", defaultValue = "4") int limit) {
-        return ResponseEntity.ok(ApiResponse.success(recommendationService.getTrendingOrPersonalized(null, limit), "Thuc don thinh hanh"));
+    public ResponseEntity<ApiResponse<List<Product>>> getTrending(
+            @RequestParam(value = "limit", defaultValue = "4") int limit,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            var user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        return ResponseEntity.ok(ApiResponse.success(recommendationService.getTrendingOrPersonalized(userId, limit), "Thuc don thinh hanh"));
+    }
+
+    @GetMapping("/contextual-recommendations")
+    public ResponseEntity<ApiResponse<List<com.utecoffe.dto.response.ContextualRecommendationDto>>> getContextualRecommendations(
+            @RequestParam(value = "hour", required = false) Integer hour,
+            @RequestParam(value = "limit", defaultValue = "6") int limit,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            var user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                contextualRecommendationService.recommendForContext(userId, hour, limit),
+                "Gợi ý cá nhân hóa theo nhịp sinh học và hồ sơ vị giác"));
+    }
+
+    @GetMapping("/menu-engineering")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuEngineeringReportDto>> getMenuEngineering(
+            @RequestParam(value = "storeId", required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuEngineeringService.analyzeMenuPortfolio(storeId),
+                "Ma trận kỹ thuật thực đơn Kasavana-Smith & tối ưu lợi nhuận"));
     }
 }

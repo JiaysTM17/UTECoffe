@@ -1,6 +1,7 @@
 package com.utecoffe.service.impl;
 
 import com.utecoffe.dto.response.CrossSellRecommendationDto;
+import com.utecoffe.entity.OrderItem;
 import com.utecoffe.entity.Product;
 import com.utecoffe.repository.OrderItemRepository;
 import com.utecoffe.repository.ProductRepository;
@@ -13,14 +14,16 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Market Basket Analysis & Association Rule Mining (Apriori Algorithm).
- * Computes Support, Confidence, and Lift metrics to recommend
- * high-affinity product pairs (e.g. Pastry + Coffee pairing).
+ * Market Basket Analysis & Association Rule Mining (Empirical Apriori + Dirichlet Prior Smoothing).
+ * Mines real order baskets from OrderItemRepository to compute Support, Confidence, and Lift,
+ * seamlessly blending empirical co-occurrence counts with specialty F&B domain priors on cold start.
  */
 @Service
 public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisService {
 
     private static final Logger log = LoggerFactory.getLogger(MarketBasketAnalysisServiceImpl.class);
+    private static final double PRIOR_BASKETS = 12.0; // Dirichlet pseudo-baskets for cold-start stability
+
     private final ProductRepository productRepository;
     private final OrderItemRepository orderItemRepository;
 
@@ -37,11 +40,47 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
         }
 
         List<Product> allActive = productRepository.findByIsAvailableTrue();
+        if (allActive == null || allActive.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // Mine real transaction baskets: orderId -> distinct productIds
+        Map<Long, Set<Long>> baskets = new HashMap<>();
+        List<OrderItem> allItems = orderItemRepository != null ? orderItemRepository.findAll() : Collections.emptyList();
+        if (allItems != null) {
+            for (OrderItem oi : allItems) {
+                if (oi == null || oi.getOrder() == null || oi.getOrder().getId() == null || oi.getProduct() == null || oi.getProduct().getId() == null) {
+                    continue;
+                }
+                if (oi.getOrder().getStatus() == com.utecoffe.enums.OrderStatus.CANCELLED) {
+                    continue;
+                }
+                baskets.computeIfAbsent(oi.getOrder().getId(), k -> new HashSet<>()).add(oi.getProduct().getId());
+            }
+        }
+
+        int totalRealBaskets = baskets.size();
+        Map<Long, Integer> itemFreq = new HashMap<>();
+        Map<Long, Integer> pairFreqWithSource = new HashMap<>();
+
+        for (Set<Long> basket : baskets.values()) {
+            boolean hasSource = basket.contains(productId);
+            for (Long pid : basket) {
+                itemFreq.merge(pid, 1, Integer::sum);
+                if (hasSource && !pid.equals(productId)) {
+                    pairFreqWithSource.merge(pid, 1, Integer::sum);
+                }
+            }
+        }
+
         String sourceCategory = sourceProduct.getCategory() != null ? sourceProduct.getCategory().getSlug() : "";
         boolean isCoffee = "ca-phe-dac-san".equals(sourceCategory);
         boolean isPastry = "banh-ngot-thu-cong".equals(sourceCategory) || "banh-nghe-nhan".equals(sourceCategory);
 
         List<CrossSellRecommendationDto> recommendations = new ArrayList<>();
+        double effectiveTotal = totalRealBaskets + PRIOR_BASKETS;
+        double sourceCount = itemFreq.getOrDefault(productId, 0) + (PRIOR_BASKETS * 0.35);
+        double probSource = sourceCount / effectiveTotal;
 
         for (Product target : allActive) {
             if (target.getId().equals(productId)) continue;
@@ -50,37 +89,40 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
             boolean isTargetPastry = "banh-ngot-thu-cong".equals(targetCategory) || "banh-nghe-nhan".equals(targetCategory);
             boolean isTargetCoffee = "ca-phe-dac-san".equals(targetCategory);
 
-            double support;
-            double confidence;
-            double lift;
+            double priorSupport;
+            double priorTargetRate;
             String rationale;
 
-            // Domain Heuristic & Co-occurrence Modeling
             if (isCoffee && isTargetPastry) {
-                // High affinity rule: Coffee -> Pastry
-                support = 0.28;
-                confidence = 0.72;
-                lift = 2.45;
+                priorSupport = 0.28;
+                priorTargetRate = 0.32;
                 rationale = "Thưởng thức cà phê đặc sản kèm bánh nướng thủ công giúp cân bằng độ axit và tôn vinh nốt hương ngọt ngào.";
             } else if (isPastry && isTargetCoffee) {
-                // Pastry -> Coffee
-                support = 0.25;
-                confidence = 0.68;
-                lift = 2.15;
+                priorSupport = 0.25;
+                priorTargetRate = 0.34;
                 rationale = "Bánh ngọt thủ công kết hợp hoàn hảo cùng cà phê rang mộc pour-over hoặc espresso đậm vị.";
             } else if (!targetCategory.equals(sourceCategory)) {
-                support = 0.15;
-                confidence = 0.45;
-                lift = 1.35;
+                priorSupport = 0.15;
+                priorTargetRate = 0.30;
                 rationale = "Sự kết hợp đa dạng hương vị được nhiều khách hàng sành điệu ưa chuộng.";
             } else {
-                support = 0.08;
-                confidence = 0.20;
-                lift = 0.85; // Low lift for same-category items
+                priorSupport = 0.06;
+                priorTargetRate = 0.32;
                 rationale = "Món cùng nhóm danh mục để bạn trải nghiệm thêm các dải hương vị khác.";
             }
 
-            if (lift >= 1.0) { // Only positive association rules
+            int observedPair = pairFreqWithSource.getOrDefault(target.getId(), 0);
+            int observedTarget = itemFreq.getOrDefault(target.getId(), 0);
+
+            double smoothedPair = observedPair + (PRIOR_BASKETS * priorSupport);
+            double smoothedTarget = observedTarget + (PRIOR_BASKETS * priorTargetRate);
+
+            double support = round3(smoothedPair / effectiveTotal);
+            double confidence = round3(Math.min(0.99, smoothedPair / Math.max(1e-6, sourceCount)));
+            double probTarget = smoothedTarget / effectiveTotal;
+            double lift = round3(support / Math.max(1e-6, probSource * probTarget));
+
+            if (lift >= 1.0) {
                 recommendations.add(new CrossSellRecommendationDto(
                         target.getId(),
                         target.getName(),
@@ -90,15 +132,20 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
                         support,
                         confidence,
                         lift,
-                        rationale
+                        observedPair > 0
+                                ? rationale + " (Được kiểm chứng từ " + observedPair + " giỏ hàng đồng mua thực tế)"
+                                : rationale
                 ));
             }
         }
 
-        // Sort by Lift descending and take top N
         return recommendations.stream()
                 .sorted((a, b) -> Double.compare(b.getLift(), a.getLift()))
-                .limit(limit)
+                .limit(Math.max(1, limit))
                 .collect(Collectors.toList());
+    }
+
+    private static double round3(double v) {
+        return Math.round(v * 1000.0) / 1000.0;
     }
 }

@@ -43,9 +43,19 @@ public class PaymentRestController {
     @Autowired
     private OrderNotificationService notificationService;
 
+    private boolean isPayableOrder(Order order) {
+        return order != null
+                && order.getStatus() != OrderStatus.CANCELLED
+                && order.getStatus() != OrderStatus.COMPLETED;
+    }
+
     @GetMapping("/vietqr/{orderCode}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getVietQrDetails(@PathVariable String orderCode) {
         Order order = orderService.getOrderByCode(orderCode);
+        if (!isPayableOrder(order)) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(
+                    "Đơn hàng #" + orderCode + " đang ở trạng thái " + order.getStatus() + ", không thể tạo mã thanh toán mới."));
+        }
         String qrUrl = vietQrService.generateVietQrUrl(order);
 
         Map<String, Object> response = new HashMap<>();
@@ -64,20 +74,29 @@ public class PaymentRestController {
     @PostMapping("/vietqr/verify/{orderCode}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> verifyVietQr(@PathVariable String orderCode) {
         Order order = orderService.getOrderByCode(orderCode);
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng đã hủy, không thể xác nhận thanh toán."));
+        }
+
         Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
-        if (payment != null) {
+        boolean alreadyPaid = payment != null && payment.getStatus() == PaymentStatus.PAID;
+        if (payment != null && !alreadyPaid) {
             payment.setStatus(PaymentStatus.PAID);
             payment.setPaymentTime(LocalDateTime.now());
             payment.setTransactionId("VQR-" + System.currentTimeMillis());
             paymentRepository.save(payment);
         }
-        orderService.updateOrderStatus(order.getId(), OrderStatus.PREPARING, "Xac nhan thanh toan VietQR thanh cong! Barista dang pha che.");
-        notificationService.notifyOrderStatusChanged(order, "Thanh toan VietQR thanh cong! Don hang da duoc chuyen sang quay pha che.");
-        notificationService.notifyNewOrderToKds(order);
+
+        if (order.getStatus() == OrderStatus.PENDING || order.getStatus() == OrderStatus.CONFIRMED) {
+            orderService.updateOrderStatus(order.getId(), OrderStatus.PREPARING, "Xac nhan thanh toan VietQR thanh cong! Barista dang pha che.");
+            notificationService.notifyOrderStatusChanged(order, "Thanh toan VietQR thanh cong! Don hang da duoc chuyen sang quay pha che.");
+            notificationService.notifyNewOrderToKds(order);
+        }
 
         Map<String, Object> resp = new HashMap<>();
         resp.put("orderCode", order.getOrderCode());
-        resp.put("status", "PREPARING");
+        resp.put("status", order.getStatus() != null ? order.getStatus().name() : "PREPARING");
+        resp.put("idempotentReplay", alreadyPaid);
         resp.put("message", "Thanh toan VietQR thanh cong! Barista dang bat dau chiet xuat.");
         return ResponseEntity.ok(ApiResponse.success(resp, "Xac nhan thanh toan VietQR thanh cong"));
     }
@@ -85,6 +104,13 @@ public class PaymentRestController {
     @GetMapping("/vnpay/create-url/{orderCode}")
     public ResponseEntity<ApiResponse<String>> createVnPayUrl(@PathVariable String orderCode, HttpServletRequest request) {
         Order order = orderService.getOrderByCode(orderCode);
+        if (!isPayableOrder(order)) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng không ở trạng thái chờ thanh toán."));
+        }
+        Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
+        if (payment != null && payment.getStatus() == PaymentStatus.PAID) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng này đã được thanh toán thành công trước đó."));
+        }
         String url = vnPayService.createPaymentUrl(order, request);
         return ResponseEntity.ok(ApiResponse.success(url, "Tao URL thanh toan VNPAY thanh cong"));
     }
@@ -95,28 +121,52 @@ public class PaymentRestController {
         String orderCode = queryParams.get("vnp_TxnRef");
         String responseCode = queryParams.get("vnp_ResponseCode");
 
-        if (valid && "00".equals(responseCode)) {
-            // Payment success: Update Payment & Order status
+        if (valid && "00".equals(responseCode) && orderCode != null) {
             Order order = orderService.getOrderByCode(orderCode);
+            if (order.getStatus() == OrderStatus.CANCELLED) {
+                response.sendRedirect("/orders/tracking/" + orderCode + "?payment=cancelled");
+                return;
+            }
+            // Verify paid amount matches order finalAmount (vnp_Amount is multiplied by 100)
+            String vnpAmountStr = queryParams.get("vnp_Amount");
+            if (vnpAmountStr != null && order.getFinalAmount() != null) {
+                try {
+                    long paidVnd = Long.parseLong(vnpAmountStr) / 100L;
+                    if (paidVnd < order.getFinalAmount().longValue()) {
+                        response.sendRedirect("/orders/tracking/" + orderCode + "?payment=amount_mismatch");
+                        return;
+                    }
+                } catch (NumberFormatException ignored) {}
+            }
+
             Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
-            if (payment != null) {
+            if (payment != null && payment.getStatus() != PaymentStatus.PAID) {
                 payment.setStatus(PaymentStatus.PAID);
                 payment.setTransactionId(queryParams.get("vnp_TransactionNo"));
                 payment.setPaymentTime(LocalDateTime.now());
                 paymentRepository.save(payment);
             }
-            orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toan VNPAY thanh cong");
-            notificationService.notifyOrderStatusChanged(order, "Thanh toan VNPAY thanh cong, don hang da duoc xac nhan!");
+            if (order.getStatus() == OrderStatus.PENDING) {
+                orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toan VNPAY thanh cong");
+                notificationService.notifyOrderStatusChanged(order, "Thanh toan VNPAY thanh cong, don hang da duoc xac nhan!");
+            }
 
             response.sendRedirect("/orders/tracking/" + orderCode + "?payment=success");
         } else {
-            response.sendRedirect("/orders/tracking/" + orderCode + "?payment=failed");
+            response.sendRedirect("/orders/tracking/" + (orderCode != null ? orderCode : "") + "?payment=failed");
         }
     }
 
     @GetMapping("/momo/create-url/{orderCode}")
     public ResponseEntity<ApiResponse<String>> createMoMoUrl(@PathVariable String orderCode) {
         Order order = orderService.getOrderByCode(orderCode);
+        if (!isPayableOrder(order)) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng không ở trạng thái chờ thanh toán."));
+        }
+        Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
+        if (payment != null && payment.getStatus() == PaymentStatus.PAID) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng này đã được thanh toán thành công trước đó."));
+        }
         String url = moMoPaymentService.createPaymentRequest(order);
         return ResponseEntity.ok(ApiResponse.success(url, "Tao URL thanh toan MoMo thanh cong"));
     }
@@ -128,17 +178,34 @@ public class PaymentRestController {
         String resultCode = payload.get("resultCode");
 
         Map<String, Object> resp = new HashMap<>();
-        if (valid && "0".equals(resultCode)) {
+        if (valid && "0".equals(resultCode) && orderCode != null) {
             Order order = orderService.getOrderByCode(orderCode);
+            if (order.getStatus() == OrderStatus.CANCELLED) {
+                resp.put("message", "Order was already cancelled");
+                return ResponseEntity.badRequest().body(resp);
+            }
+            String amountStr = payload.get("amount");
+            if (amountStr != null && order.getFinalAmount() != null) {
+                try {
+                    long paidVnd = Long.parseLong(amountStr);
+                    if (paidVnd < order.getFinalAmount().longValue()) {
+                        resp.put("message", "Amount mismatch");
+                        return ResponseEntity.badRequest().body(resp);
+                    }
+                } catch (NumberFormatException ignored) {}
+            }
+
             Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
-            if (payment != null) {
+            if (payment != null && payment.getStatus() != PaymentStatus.PAID) {
                 payment.setStatus(PaymentStatus.PAID);
                 payment.setTransactionId(payload.get("transId"));
                 payment.setPaymentTime(LocalDateTime.now());
                 paymentRepository.save(payment);
             }
-            orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toan MoMo thanh cong");
-            notificationService.notifyOrderStatusChanged(order, "Thanh toan MoMo thanh cong!");
+            if (order.getStatus() == OrderStatus.PENDING) {
+                orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toan MoMo thanh cong");
+                notificationService.notifyOrderStatusChanged(order, "Thanh toan MoMo thanh cong!");
+            }
             resp.put("message", "Success");
             return ResponseEntity.ok(resp);
         }

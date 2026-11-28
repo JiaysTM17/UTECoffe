@@ -26,6 +26,18 @@ public class KdsRestController {
     @Autowired
     private OrderNotificationService notificationService;
 
+    @Autowired
+    private com.utecoffe.service.WorkforceSchedulingService workforceSchedulingService;
+
+    @GetMapping("/staffing/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.WorkforceSchedulePlanDto>> getShiftStaffing(
+            @PathVariable("storeId") Long storeId,
+            @RequestParam(value = "targetSlaMinutes", defaultValue = "5.0") double targetSlaMinutes) {
+        return ResponseEntity.ok(ApiResponse.success(
+                workforceSchedulingService.optimizeStoreShiftRoster(storeId, targetSlaMinutes, 0.10),
+                "Định biên ca trực Barista theo mô hình hàng đợi M/M/c Erlang-C"));
+    }
+
     @GetMapping("/orders/{storeId}")
     public ResponseEntity<ApiResponse<List<Order>>> getStoreKdsOrders(@PathVariable("storeId") Long storeId) {
         return ResponseEntity.ok(ApiResponse.success(orderService.getKdsOrdersForStore(storeId), "Danh sach don KDS"));

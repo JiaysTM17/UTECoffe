@@ -15,4 +15,16 @@ public interface CouponOptimizationService {
      * @return Optimization result showing max savings, applied coupons, and net total.
      */
     CouponKnapsackResultDto findOptimalCouponCombination(BigDecimal cartSubtotal, List<String> availableCouponCodes);
+
+    /**
+     * User-aware Group-Constrained 0/1 Knapsack optimization considering first-order rules,
+     * per-user usage history, UTEClub loyalty tier privileges, and stackable shipping/bonus vouchers.
+     */
+    default CouponKnapsackResultDto findOptimalCouponCombinationForUser(
+            BigDecimal cartSubtotal,
+            BigDecimal shippingFee,
+            List<String> availableCouponCodes,
+            Long userId) {
+        return findOptimalCouponCombination(cartSubtotal, availableCouponCodes);
+    }
 }

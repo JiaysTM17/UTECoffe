@@ -19,6 +19,17 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.InventoryService inventoryService;
 
+    @Autowired
+    private com.utecoffe.service.PerishableInventoryRoutingService perishableInventoryRoutingService;
+
+    @GetMapping("/perishable-po/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PerishableInventoryPlanDto>> getPerishableReplenishmentPlan(
+            @PathVariable Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                perishableInventoryRoutingService.optimizePerishableReplenishment(storeId),
+                " Tối ưu vòng đời nguyên liệu dễ hỏng Weibull & gom đơn đặt hàng nhà cung cấp theo FEFO"));
+    }
+
     @GetMapping("/optimization")
     public ResponseEntity<ApiResponse<List<InventoryOptimizationDto>>> getInventoryOptimization(
             @RequestParam(value = "storeId", required = false) Long storeId) {

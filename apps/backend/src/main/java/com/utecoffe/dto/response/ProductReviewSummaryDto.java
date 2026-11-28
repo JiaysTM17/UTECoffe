@@ -21,4 +21,13 @@ public class ProductReviewSummaryDto {
     private int verifiedPurchaseCount;
     private String sentimentVerdict;
     private List<String> highlightedFlavorNotes;
+
+    @Builder.Default
+    private double bayesianWeightedRating = 5.0;
+
+    @Builder.Default
+    private double wilsonLowerBoundScore = 0.0;
+
+    @Builder.Default
+    private double ratingConsistencyIndex = 100.0;
 }

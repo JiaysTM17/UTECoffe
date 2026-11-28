@@ -39,6 +39,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.FraudDetectionService fraudDetectionService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WorkforceSchedulingService workforceSchedulingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.PerishableInventoryRoutingService perishableInventoryRoutingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ContextualRecommendationService contextualRecommendationService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MenuEngineeringService menuEngineeringService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ReservationYieldService reservationYieldService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -75,21 +90,32 @@ public class AlgorithmShowcaseRestController {
 
     public static class CouponKnapsackRequest {
         private BigDecimal subtotal;
+        private BigDecimal shippingFee;
+        private Long userId;
         private List<String> couponCodes;
 
         public BigDecimal getSubtotal() { return subtotal; }
         public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
 
+        public BigDecimal getShippingFee() { return shippingFee; }
+        public void setShippingFee(BigDecimal shippingFee) { this.shippingFee = shippingFee; }
+
+        public Long getUserId() { return userId; }
+        public void setUserId(Long userId) { this.userId = userId; }
+
         public List<String> getCouponCodes() { return couponCodes; }
         public void setCouponCodes(List<String> couponCodes) { this.couponCodes = couponCodes; }
     }
 
-    @Operation(summary = "Optimal Voucher Stacking (0/1 Knapsack Dynamic Programming)")
+    @Operation(summary = "Optimal Voucher Stacking (Multiple-Choice 0/1 Knapsack Dynamic Programming)")
     @PostMapping("/coupon-knapsack")
     public ResponseEntity<ApiResponse<CouponKnapsackResultDto>> optimizeCoupons(
             @RequestBody CouponKnapsackRequest request) {
-        CouponKnapsackResultDto result = couponOptimizationService.findOptimalCouponCombination(
-                request.getSubtotal(), request.getCouponCodes());
+        CouponKnapsackResultDto result = couponOptimizationService.findOptimalCouponCombinationForUser(
+                request.getSubtotal(),
+                request.getShippingFee(),
+                request.getCouponCodes(),
+                request.getUserId());
         return ResponseEntity.ok(ApiResponse.success(result, "Tối ưu hóa mã giảm giá thành công"));
     }
 
@@ -169,5 +195,63 @@ public class AlgorithmShowcaseRestController {
             @PathVariable Long orderId) {
         return ResponseEntity.ok(ApiResponse.success(
                 fraudDetectionService.assessOrder(orderId), "Đánh giá rủi ro đơn hàng hoàn tất"));
+    }
+
+    @Operation(summary = "Barista Workforce Shift Roster Optimization (M/M/c Erlang-C Tail-Probability SLA Solver)")
+    @GetMapping("/workforce-schedule")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.WorkforceSchedulePlanDto>> optimizeWorkforce(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(defaultValue = "5.0") double targetSlaMinutes,
+            @RequestParam(defaultValue = "0.10") double maxWaitProbability) {
+        return ResponseEntity.ok(ApiResponse.success(
+                workforceSchedulingService.optimizeStoreShiftRoster(storeId, targetSlaMinutes, maxWaitProbability),
+                "Tối ưu định biên nhân sự Barista theo mô hình Erlang-C thành công"));
+    }
+
+    @Operation(summary = "Perishable F&B Shelf-Life Weibull Decay, Coffee Degassing & Multi-Supplier FEFO PO Optimizer")
+    @GetMapping("/perishable-inventory")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PerishableInventoryPlanDto>> optimizePerishableInventory(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                perishableInventoryRoutingService.optimizePerishableReplenishment(storeId),
+                "Phân tích vòng đời nguyên liệu Weibull, đường cong degassing hạt rang và gom đơn PO FEFO hoàn tất"));
+    }
+
+    @Operation(summary = "Hybrid Collaborative Filtering + 5D Sensory + Circadian UCB1 Contextual Recommender")
+    @GetMapping("/contextual-recommendations")
+    public ResponseEntity<ApiResponse<List<com.utecoffe.dto.response.ContextualRecommendationDto>>> getContextualRecommendations(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) Integer hour,
+            @RequestParam(defaultValue = "6") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                contextualRecommendationService.recommendForContext(userId, hour, limit),
+                "Gợi ý cá nhân hóa kết hợp lọc cộng tác Item-Item, nhịp sinh học và UCB1 hoàn tất"));
+    }
+
+    @Operation(summary = "Kasavana-Smith Menu Engineering Matrix + BOM Costing & Price Elasticity Optimizer")
+    @GetMapping("/menu-engineering")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuEngineeringReportDto>> analyzeMenuEngineering(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuEngineeringService.analyzeMenuPortfolio(storeId),
+                "Phân tích ma trận kỹ thuật thực đơn Kasavana-Smith và tối ưu biên lợi nhuận hoàn tất"));
+    }
+
+    @Operation(summary = "Sweep-Line Interval Graph Coloring & Beta-Binomial No-Show Table Slot Yield Optimizer")
+    @GetMapping("/reservation-yield")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ReservationYieldPlanDto>> optimizeReservationYield(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(defaultValue = "4") int guestCount,
+            @RequestParam(required = false) String desiredTime,
+            @RequestParam(required = false) Long userId) {
+        java.time.LocalDateTime parsedTime = null;
+        if (desiredTime != null && !desiredTime.isBlank()) {
+            try {
+                parsedTime = java.time.LocalDateTime.parse(desiredTime);
+            } catch (Exception ignored) {}
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                reservationYieldService.optimizeReservationSlots(storeId, guestCount, parsedTime, userId),
+                "Tối ưu khung giờ đặt bàn bằng tô màu đồ thị khoảng và mô hình xác suất vắng mặt Beta-Binomial hoàn tất"));
     }
 }
