@@ -171,6 +171,15 @@ public class AdminDashboardController {
     private com.utecoffe.service.QuadraticMarkowitzMenuService quadraticMarkowitzMenuService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.MinimumSpanningStoreNetworkService minimumSpanningStoreNetworkService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.WilcoxonAbCampaignTestService wilcoxonAbCampaignTestService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.WeightedShiftSetCoverService weightedShiftSetCoverService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -302,6 +311,15 @@ public class AdminDashboardController {
             }
             if (quadraticMarkowitzMenuService != null) {
                 model.addAttribute("markowitzMenuMix", quadraticMarkowitzMenuService.optimizeMenuPortfolio(1.5));
+            }
+            if (minimumSpanningStoreNetworkService != null) {
+                model.addAttribute("supplyMstBackbone", minimumSpanningStoreNetworkService.computeColdChainMstBackbone());
+            }
+            if (wilcoxonAbCampaignTestService != null) {
+                model.addAttribute("promoWilcoxonAb", wilcoxonAbCampaignTestService.evaluatePromoLiftMannWhitney());
+            }
+            if (weightedShiftSetCoverService != null) {
+                model.addAttribute("shiftSetCover", weightedShiftSetCoverService.solveOptimalShiftCover(1L));
             }
         } catch (Exception ignored) {}
 

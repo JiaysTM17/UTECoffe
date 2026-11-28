@@ -171,6 +171,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.QuadraticMarkowitzMenuService quadraticMarkowitzMenuService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MinimumSpanningStoreNetworkService minimumSpanningStoreNetworkService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WilcoxonAbCampaignTestService wilcoxonAbCampaignTestService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SpectralMenuEmbeddingService spectralMenuEmbeddingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ExponentialMovingEwmaBaristaService exponentialMovingEwmaBaristaService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WeightedShiftSetCoverService weightedShiftSetCoverService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -741,5 +756,48 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 quadraticMarkowitzMenuService.optimizeMenuPortfolio(riskAversionLambda),
                 "Phân bổ tỷ trọng danh mục món biên lợi nhuận Markowitz QP trên Simplex"));
+    }
+
+    @Operation(summary = "Kruskal Minimum Spanning Tree Cold-Chain Commissary Supply Backbone")
+    @GetMapping("/supply-mst-backbone")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreSupplyBackboneDto>> getSupplyMstBackbone() {
+        return ResponseEntity.ok(ApiResponse.success(
+                minimumSpanningStoreNetworkService.computeColdChainMstBackbone(),
+                "Xây dựng cây khung nhỏ nhất (Kruskal MST) tối ưu mạng lưới tiếp tế kho lạnh"));
+    }
+
+    @Operation(summary = "Mann-Whitney U Non-Parametric Promo A/B Significance & Hodges-Lehmann Shift")
+    @GetMapping("/promo-wilcoxon-ab")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CampaignAbSignificanceDto>> getPromoWilcoxonAb() {
+        return ResponseEntity.ok(ApiResponse.success(
+                wilcoxonAbCampaignTestService.evaluatePromoLiftMannWhitney(),
+                "Kiểm định phi tham số Mann-Whitney U & ước lượng dịch chuyển trung vị Hodges-Lehmann"));
+    }
+
+    @Operation(summary = "Symmetric Normalized Graph Laplacian Spectral 2D Menu Manifold Embedding")
+    @GetMapping("/spectral-menu-embedding")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpectralMenuMapDto>> getSpectralMenuEmbedding() {
+        return ResponseEntity.ok(ApiResponse.success(
+                spectralMenuEmbeddingService.embedMenuSpectralManifold(),
+                "Nhúng không gian phổ thực đơn 2D bằng vectơ riêng Laplacian đối xứng chuẩn hóa"));
+    }
+
+    @Operation(summary = "Roberts EWMA Barista Prep Cycle-Time Control Chart")
+    @GetMapping("/barista-ewma-quality")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EwmaServiceQualityDto>> getBaristaEwmaQuality(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "0.20") double lambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                exponentialMovingEwmaBaristaService.monitorBaristaPrepEwma(storeId, lambda),
+                "Giám sát tốc độ pha chế theo biểu đồ kiểm soát Roberts EWMA"));
+    }
+
+    @Operation(summary = "Exact Bitmask Dynamic Programming Weighted Set-Cover Shift Rostering")
+    @GetMapping("/shift-set-cover")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BalancedShiftCoverDto>> getShiftSetCover(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                weightedShiftSetCoverService.solveOptimalShiftCover(storeId),
+                "Tối ưu phủ 100% khung giờ cao điểm với Bitmask DP Weighted Set Cover"));
     }
 }

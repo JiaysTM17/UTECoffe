@@ -72,6 +72,9 @@ public class ProductRestController {
     private com.utecoffe.service.QuadraticMarkowitzMenuService quadraticMarkowitzMenuService;
 
     @Autowired
+    private com.utecoffe.service.SpectralMenuEmbeddingService spectralMenuEmbeddingService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -265,5 +268,12 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 quadraticMarkowitzMenuService.optimizeMenuPortfolio(riskAversionLambda),
                 "Tối ưu danh mục sản phẩm biên lợi nhuận theo Markowitz Simplex QP"));
+    }
+
+    @GetMapping("/spectral-map")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpectralMenuMapDto>> getSpectralMap() {
+        return ResponseEntity.ok(ApiResponse.success(
+                spectralMenuEmbeddingService.embedMenuSpectralManifold(),
+                "Nhúng bản đồ phổ thực đơn 2D bằng vectơ riêng Laplacian chuẩn hóa"));
     }
 }

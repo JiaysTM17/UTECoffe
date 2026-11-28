@@ -23,6 +23,16 @@ public class StoreRestController {
     @Autowired
     private com.utecoffe.service.LaborEfficiencyFrontierService laborEfficiencyFrontierService;
 
+    @Autowired
+    private com.utecoffe.service.MinimumSpanningStoreNetworkService minimumSpanningStoreNetworkService;
+
+    @GetMapping("/supply-mst")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreSupplyBackboneDto>> getSupplyMstBackbone() {
+        return ResponseEntity.ok(ApiResponse.success(
+                minimumSpanningStoreNetworkService.computeColdChainMstBackbone(),
+                "Xây dựng cây khung nhỏ nhất (Kruskal MST) tối ưu tuyến xe lạnh liên chi nhánh"));
+    }
+
     @GetMapping("/catchment-gravity")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpatialHuffCatchmentDto>> getCatchmentGravity(
             @RequestParam(defaultValue = "1.15") double alpha,

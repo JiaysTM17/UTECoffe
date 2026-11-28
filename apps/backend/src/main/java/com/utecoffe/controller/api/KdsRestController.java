@@ -50,6 +50,29 @@ public class KdsRestController {
     @Autowired
     private com.utecoffe.service.ErlangStaffingQueueService erlangStaffingQueueService;
 
+    @Autowired
+    private com.utecoffe.service.ExponentialMovingEwmaBaristaService exponentialMovingEwmaBaristaService;
+
+    @Autowired
+    private com.utecoffe.service.WeightedShiftSetCoverService weightedShiftSetCoverService;
+
+    @GetMapping("/ewma-quality/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EwmaServiceQualityDto>> getEwmaQuality(
+            @PathVariable("storeId") Long storeId,
+            @RequestParam(value = "lambda", defaultValue = "0.20") double lambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                exponentialMovingEwmaBaristaService.monitorBaristaPrepEwma(storeId, lambda),
+                "Giám sát tốc độ pha chế KDS theo biểu đồ kiểm soát Roberts EWMA"));
+    }
+
+    @GetMapping("/shift-set-cover/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BalancedShiftCoverDto>> getShiftSetCover(
+            @PathVariable("storeId") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                weightedShiftSetCoverService.solveOptimalShiftCover(storeId),
+                "Tối ưu phủ ca trực giờ cao điểm với Bitmask DP Weighted Set Cover"));
+    }
+
     @GetMapping("/espresso-kalman/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EspressoKalmanTelemetryDto>> getEspressoKalman(
             @PathVariable("storeId") Long storeId) {
@@ -151,8 +174,12 @@ public class KdsRestController {
     public ResponseEntity<ApiResponse<Void>> updateStatus(@PathVariable("orderId") Long orderId,
                                                           @RequestParam("status") OrderStatus status,
                                                           @RequestParam(value = "note", required = false) String note) {
-        Order updated = orderService.updateOrderStatus(orderId, status, note);
-        notificationService.notifyOrderStatusChanged(updated, note);
-        return ResponseEntity.ok(ApiResponse.success(null, "Cap nhat trang thai thanh cong"));
+        try {
+            Order updated = orderService.updateOrderStatus(orderId, status, note);
+            notificationService.notifyOrderStatusChanged(updated, note);
+            return ResponseEntity.ok(ApiResponse.success(null, "Cap nhat trang thai thanh cong"));
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
+        }
     }
 }

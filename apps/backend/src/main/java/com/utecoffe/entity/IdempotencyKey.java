@@ -8,7 +8,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "idempotency_keys", indexes = {
-    @Index(name = "idx_idemp_key_val", columnList = "key_value", unique = true)
+    @Index(name = "idx_idemp_key_val", columnList = "key_value", unique = true),
+    @Index(name = "idx_idemp_expires_at", columnList = "expires_at")
 })
 @Getter
 @Setter

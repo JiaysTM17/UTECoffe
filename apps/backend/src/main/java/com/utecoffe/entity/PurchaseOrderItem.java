@@ -5,7 +5,9 @@ import lombok.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "purchase_order_items")
+@Table(name = "purchase_order_items", indexes = {
+    @Index(name = "idx_po_items_po", columnList = "purchase_order_id")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,6 +20,7 @@ public class PurchaseOrderItem {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_order_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private PurchaseOrder purchaseOrder;
 
     @ManyToOne(fetch = FetchType.LAZY)
