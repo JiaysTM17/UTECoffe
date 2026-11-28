@@ -3,15 +3,15 @@ package com.utecoffe.security;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * High-performance enterprise Token Bucket & Sliding Window Rate Limiter.
+ * High-performance enterprise Token Bucket Rate Limiter with Idle-Bucket Eviction.
  * Prevents API abuse, DDoS, credential stuffing, and duplicate rapid submissions.
  */
 @Service
 public class RateLimiterService {
 
+    private static final long IDLE_EVICTION_NANOS = 30L * 60L * 1_000_000_000L; // 30 minutes
     private final ConcurrentHashMap<String, TokenBucket> buckets = new ConcurrentHashMap<>();
 
     public static class TokenBucket {
@@ -21,9 +21,9 @@ public class RateLimiterService {
         private long lastRefillNanos;
 
         public TokenBucket(double capacity, double refillRatePerSecond) {
-            this.capacity = capacity;
-            this.refillRatePerSecond = refillRatePerSecond;
-            this.availableTokens = capacity;
+            this.capacity = Math.max(1.0, capacity);
+            this.refillRatePerSecond = Math.max(0.01, refillRatePerSecond);
+            this.availableTokens = this.capacity;
             this.lastRefillNanos = System.nanoTime();
         }
 
@@ -49,6 +49,10 @@ public class RateLimiterService {
             refill();
             return availableTokens;
         }
+
+        public synchronized boolean isIdle(long nowNanos, long thresholdNanos) {
+            return (nowNanos - lastRefillNanos) > thresholdNanos;
+        }
     }
 
     public boolean tryAcquire(String key, double capacity, double refillPerSecond) {
@@ -58,11 +62,10 @@ public class RateLimiterService {
     }
 
     /**
-     * Clear stale buckets periodically if needed
+     * Evicts only stale/idle buckets (> 30 minutes inactive) so active rate-limited attackers remain throttled.
      */
     public void cleanup() {
-        if (buckets.size() > 50000) {
-            buckets.clear();
-        }
+        long now = System.nanoTime();
+        buckets.entrySet().removeIf(entry -> entry.getValue().isIdle(now, IDLE_EVICTION_NANOS));
     }
 }

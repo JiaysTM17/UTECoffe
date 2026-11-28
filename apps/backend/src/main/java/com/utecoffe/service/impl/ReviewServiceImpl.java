@@ -1,10 +1,12 @@
 package com.utecoffe.service.impl;
 
 import com.utecoffe.dto.request.ReviewRequest;
+import com.utecoffe.dto.response.ProductReviewSummaryDto;
 import com.utecoffe.entity.Order;
 import com.utecoffe.entity.Product;
 import com.utecoffe.entity.Review;
 import com.utecoffe.entity.User;
+import com.utecoffe.enums.OrderStatus;
 import com.utecoffe.repository.OrderRepository;
 import com.utecoffe.repository.ProductRepository;
 import com.utecoffe.repository.ReviewRepository;
@@ -12,11 +14,16 @@ import com.utecoffe.repository.UserRepository;
 import com.utecoffe.service.ReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
 
 @Service
 public class ReviewServiceImpl implements ReviewService {
+
+    private static final double BAYESIAN_PRIOR_STRENGTH = 4.0;
+    private static final double BAYESIAN_PRIOR_MEAN = 4.65; // Specialty coffee storewide prior
+    private static final double WILSON_Z_95 = 1.96;
 
     @Autowired
     private ReviewRepository reviewRepository;
@@ -31,7 +38,14 @@ public class ReviewServiceImpl implements ReviewService {
     private UserRepository userRepository;
 
     @Override
+    @Transactional
     public Review addReview(ReviewRequest request, Long userId) {
+        if (request == null || request.getProductId() == null) {
+            throw new IllegalArgumentException("Thông tin sản phẩm đánh giá không hợp lệ");
+        }
+        if (request.getRating() == null || request.getRating() < 1 || request.getRating() > 5) {
+            throw new IllegalArgumentException("Điểm đánh giá phải nằm trong khoảng từ 1 đến 5 sao");
+        }
         User user = (userId != null) ? userRepository.findById(userId).orElse(null) : null;
         if (user == null) {
             throw new IllegalArgumentException("Vui long dang nhap de gui danh gia mon");
@@ -40,17 +54,41 @@ public class ReviewServiceImpl implements ReviewService {
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new RuntimeException("San pham khong ton tai: " + request.getProductId()));
 
-        Order order = (request.getOrderId() != null)
-                ? orderRepository.findById(request.getOrderId()).orElse(null)
-                : null;
+        Order order = null;
+        if (request.getOrderId() != null) {
+            order = orderRepository.findById(request.getOrderId()).orElse(null);
+            if (order != null) {
+                if (order.getUser() != null && !Objects.equals(order.getUser().getId(), userId)) {
+                    throw new IllegalArgumentException("Bạn không thể gắn đánh giá vào đơn hàng của người dùng khác");
+                }
+                if (order.getStatus() == OrderStatus.CANCELLED) {
+                    throw new IllegalStateException("Đơn hàng đã hủy không thể dùng để xác thực đánh giá mua hàng");
+                }
+            }
+        }
+
+        // Prevent duplicate spam reviews on the same (user, product, order) tuple
+        List<Review> existingByUser = reviewRepository.findByUserId(userId);
+        if (existingByUser != null) {
+            for (Review existing : existingByUser) {
+                if (existing.getProduct() != null && Objects.equals(existing.getProduct().getId(), product.getId())) {
+                    Long existingOrderId = existing.getOrder() != null ? existing.getOrder().getId() : null;
+                    if (Objects.equals(existingOrderId, request.getOrderId())) {
+                        throw new IllegalStateException("Bạn đã gửi đánh giá cho món này trên đơn hàng này rồi");
+                    }
+                }
+            }
+        }
+
+        String sanitizedComment = request.getComment() != null ? request.getComment().trim() : "";
 
         Review review = Review.builder()
                 .user(user)
                 .product(product)
                 .order(order)
                 .rating(request.getRating())
-                .comment(request.getComment())
-                .isApproved(true) // Auto-approve or admin moderation
+                .comment(sanitizedComment)
+                .isApproved(true)
                 .build();
 
         return reviewRepository.save(review);
@@ -69,24 +107,39 @@ public class ReviewServiceImpl implements ReviewService {
         }
         double sum = 0;
         for (Review r : reviews) {
-            sum += r.getRating();
+            int rating = r.getRating() != null ? Math.max(1, Math.min(5, r.getRating())) : 5;
+            sum += rating;
         }
         return Math.round((sum / reviews.size()) * 10.0) / 10.0;
     }
 
+    /**
+     * Computes 95% Wilson Score Lower Bound on positive recommendation proportion pHat = pos / n.
+     */
+    public static double computeWilsonLowerBound(int positiveCount, int totalCount) {
+        if (totalCount <= 0) return 0.0;
+        double n = totalCount;
+        double pHat = Math.max(0.0, Math.min(1.0, (double) positiveCount / n));
+        double z2 = WILSON_Z_95 * WILSON_Z_95;
+        double numerator = pHat + (z2 / (2.0 * n))
+                - WILSON_Z_95 * Math.sqrt((pHat * (1.0 - pHat) + z2 / (4.0 * n)) / n);
+        double denominator = 1.0 + (z2 / n);
+        return Math.max(0.0, Math.round((numerator / denominator) * 1000.0) / 10.0);
+    }
+
     @Override
-    public com.utecoffe.dto.response.ProductReviewSummaryDto getProductReviewSummary(Long productId) {
+    public ProductReviewSummaryDto getProductReviewSummary(Long productId) {
         Product product = productRepository.findById(productId).orElse(null);
         String productName = (product != null) ? product.getName() : "Sản Phẩm UTECoffe #" + productId;
 
         List<Review> reviews = getApprovedReviewsByProduct(productId);
-        java.util.Map<Integer, Integer> starMap = new java.util.LinkedHashMap<>();
+        Map<Integer, Integer> starMap = new LinkedHashMap<>();
         for (int i = 5; i >= 1; i--) {
             starMap.put(i, 0);
         }
 
         if (reviews.isEmpty()) {
-            return com.utecoffe.dto.response.ProductReviewSummaryDto.builder()
+            return ProductReviewSummaryDto.builder()
                     .productId(productId)
                     .productName(productName)
                     .averageRating(5.0)
@@ -95,24 +148,34 @@ public class ReviewServiceImpl implements ReviewService {
                     .fiveStarPercent(100.0)
                     .recommendationRatePercent(100.0)
                     .verifiedPurchaseCount(0)
+                    .bayesianWeightedRating(Math.round(BAYESIAN_PRIOR_MEAN * 100.0) / 100.0)
+                    .wilsonLowerBoundScore(0.0)
+                    .ratingConsistencyIndex(100.0)
                     .sentimentVerdict("Món mới tinh hoa đang sẵn sàng đón nhận những cảm nhận cupping đầu tiên từ quý khách.")
-                    .highlightedFlavorNotes(java.util.List.of("Hương Hoa Trắng", "Hậu Vị Ngọt Sâu", "Hạt Rang Mộc Cầu Đất"))
+                    .highlightedFlavorNotes(List.of("Hương Hoa Trắng", "Hậu Vị Ngọt Sâu", "Hạt Rang Mộc Cầu Đất"))
                     .build();
         }
 
         double sum = 0.0;
+        double weightedSum = 0.0;
+        double weightTotal = 0.0;
         int verifiedCount = 0;
         int recCount = 0;
 
-        java.util.Set<String> detectedNotes = new java.util.LinkedHashSet<>();
+        Set<String> detectedNotes = new LinkedHashSet<>();
 
         for (Review r : reviews) {
             int rating = Math.max(1, Math.min(5, (r.getRating() != null ? r.getRating() : 5)));
+            boolean verified = (r.getOrder() != null);
+            double trustWeight = verified ? 1.35 : 1.0; // Verified purchase reviews carry 35% higher Bayesian weight
+
             sum += rating;
+            weightedSum += rating * trustWeight;
+            weightTotal += trustWeight;
             starMap.put(rating, starMap.getOrDefault(rating, 0) + 1);
 
             if (rating >= 4) recCount++;
-            if (r.getOrder() != null) verifiedCount++;
+            if (verified) verifiedCount++;
 
             if (r.getComment() != null) {
                 String c = r.getComment().toLowerCase();
@@ -135,6 +198,23 @@ public class ReviewServiceImpl implements ReviewService {
         double fiveStarPct = Math.round(((double) starMap.get(5) / total) * 1000.0) / 10.0;
         double recPct = Math.round(((double) recCount / total) * 1000.0) / 10.0;
 
+        // Empirical Bayes shrinkage rating + Wilson lower bound + Normalized Shannon Entropy consistency
+        double bayesianRating = (BAYESIAN_PRIOR_STRENGTH * BAYESIAN_PRIOR_MEAN + weightedSum)
+                / (BAYESIAN_PRIOR_STRENGTH + weightTotal);
+        bayesianRating = Math.round(bayesianRating * 100.0) / 100.0;
+
+        double wilsonLb = computeWilsonLowerBound(recCount, total);
+
+        double entropy = 0.0;
+        for (int count : starMap.values()) {
+            if (count > 0) {
+                double p = (double) count / total;
+                entropy -= p * Math.log(p);
+            }
+        }
+        double maxEntropy = Math.log(5.0); // Uniform split across 1..5 stars (polarized/inconsistent)
+        double consistencyIndex = Math.round((1.0 - (entropy / maxEntropy)) * 1000.0) / 10.0;
+
         String verdict;
         if (avg >= 4.7) {
             verdict = "Được khách hàng đặc biệt khen ngợi về hương vị nguyên bản và chất lượng mẻ rang thủ công.";
@@ -144,7 +224,7 @@ public class ReviewServiceImpl implements ReviewService {
             verdict = "Hương vị cá tính, đang tiếp tục được nghệ nhân roaster tinh chỉnh hồ sơ rang.";
         }
 
-        return com.utecoffe.dto.response.ProductReviewSummaryDto.builder()
+        return ProductReviewSummaryDto.builder()
                 .productId(productId)
                 .productName(productName)
                 .averageRating(avg)
@@ -153,8 +233,11 @@ public class ReviewServiceImpl implements ReviewService {
                 .fiveStarPercent(fiveStarPct)
                 .recommendationRatePercent(recPct)
                 .verifiedPurchaseCount(verifiedCount)
+                .bayesianWeightedRating(bayesianRating)
+                .wilsonLowerBoundScore(wilsonLb)
+                .ratingConsistencyIndex(consistencyIndex)
                 .sentimentVerdict(verdict)
-                .highlightedFlavorNotes(new java.util.ArrayList<>(detectedNotes))
+                .highlightedFlavorNotes(new ArrayList<>(detectedNotes))
                 .build();
     }
 }

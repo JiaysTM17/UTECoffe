@@ -39,6 +39,48 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.FraudDetectionService fraudDetectionService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WorkforceSchedulingService workforceSchedulingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.PerishableInventoryRoutingService perishableInventoryRoutingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ContextualRecommendationService contextualRecommendationService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MenuEngineeringService menuEngineeringService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ReservationYieldService reservationYieldService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.CoffeeBlendOptimizationService coffeeBlendOptimizationService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MultiStoreTransshipmentService multiStoreTransshipmentService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.OperationalAnomalyDetectionService operationalAnomalyDetectionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.CustomerLifetimeValueService customerLifetimeValueService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.StableMatchingDispatchService stableMatchingDispatchService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MerkleLedgerIntegrityService merkleLedgerIntegrityService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MonteCarloSimulationService monteCarloSimulationService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SmartComboBundleService smartComboBundleService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BeverageThermodynamicsService beverageThermodynamicsService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -75,21 +117,32 @@ public class AlgorithmShowcaseRestController {
 
     public static class CouponKnapsackRequest {
         private BigDecimal subtotal;
+        private BigDecimal shippingFee;
+        private Long userId;
         private List<String> couponCodes;
 
         public BigDecimal getSubtotal() { return subtotal; }
         public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
 
+        public BigDecimal getShippingFee() { return shippingFee; }
+        public void setShippingFee(BigDecimal shippingFee) { this.shippingFee = shippingFee; }
+
+        public Long getUserId() { return userId; }
+        public void setUserId(Long userId) { this.userId = userId; }
+
         public List<String> getCouponCodes() { return couponCodes; }
         public void setCouponCodes(List<String> couponCodes) { this.couponCodes = couponCodes; }
     }
 
-    @Operation(summary = "Optimal Voucher Stacking (0/1 Knapsack Dynamic Programming)")
+    @Operation(summary = "Optimal Voucher Stacking (Multiple-Choice 0/1 Knapsack Dynamic Programming)")
     @PostMapping("/coupon-knapsack")
     public ResponseEntity<ApiResponse<CouponKnapsackResultDto>> optimizeCoupons(
             @RequestBody CouponKnapsackRequest request) {
-        CouponKnapsackResultDto result = couponOptimizationService.findOptimalCouponCombination(
-                request.getSubtotal(), request.getCouponCodes());
+        CouponKnapsackResultDto result = couponOptimizationService.findOptimalCouponCombinationForUser(
+                request.getSubtotal(),
+                request.getShippingFee(),
+                request.getCouponCodes(),
+                request.getUserId());
         return ResponseEntity.ok(ApiResponse.success(result, "Tối ưu hóa mã giảm giá thành công"));
     }
 
@@ -169,5 +222,155 @@ public class AlgorithmShowcaseRestController {
             @PathVariable Long orderId) {
         return ResponseEntity.ok(ApiResponse.success(
                 fraudDetectionService.assessOrder(orderId), "Đánh giá rủi ro đơn hàng hoàn tất"));
+    }
+
+    @Operation(summary = "Barista Workforce Shift Roster Optimization (M/M/c Erlang-C Tail-Probability SLA Solver)")
+    @GetMapping("/workforce-schedule")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.WorkforceSchedulePlanDto>> optimizeWorkforce(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(defaultValue = "5.0") double targetSlaMinutes,
+            @RequestParam(defaultValue = "0.10") double maxWaitProbability) {
+        return ResponseEntity.ok(ApiResponse.success(
+                workforceSchedulingService.optimizeStoreShiftRoster(storeId, targetSlaMinutes, maxWaitProbability),
+                "Tối ưu định biên nhân sự Barista theo mô hình Erlang-C thành công"));
+    }
+
+    @Operation(summary = "Perishable F&B Shelf-Life Weibull Decay, Coffee Degassing & Multi-Supplier FEFO PO Optimizer")
+    @GetMapping("/perishable-inventory")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PerishableInventoryPlanDto>> optimizePerishableInventory(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                perishableInventoryRoutingService.optimizePerishableReplenishment(storeId),
+                "Phân tích vòng đời nguyên liệu Weibull, đường cong degassing hạt rang và gom đơn PO FEFO hoàn tất"));
+    }
+
+    @Operation(summary = "Hybrid Collaborative Filtering + 5D Sensory + Circadian UCB1 Contextual Recommender")
+    @GetMapping("/contextual-recommendations")
+    public ResponseEntity<ApiResponse<List<com.utecoffe.dto.response.ContextualRecommendationDto>>> getContextualRecommendations(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) Integer hour,
+            @RequestParam(defaultValue = "6") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                contextualRecommendationService.recommendForContext(userId, hour, limit),
+                "Gợi ý cá nhân hóa kết hợp lọc cộng tác Item-Item, nhịp sinh học và UCB1 hoàn tất"));
+    }
+
+    @Operation(summary = "Kasavana-Smith Menu Engineering Matrix + BOM Costing & Price Elasticity Optimizer")
+    @GetMapping("/menu-engineering")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuEngineeringReportDto>> analyzeMenuEngineering(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuEngineeringService.analyzeMenuPortfolio(storeId),
+                "Phân tích ma trận kỹ thuật thực đơn Kasavana-Smith và tối ưu biên lợi nhuận hoàn tất"));
+    }
+
+    @Operation(summary = "Sweep-Line Interval Graph Coloring & Beta-Binomial No-Show Table Slot Yield Optimizer")
+    @GetMapping("/reservation-yield")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ReservationYieldPlanDto>> optimizeReservationYield(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(defaultValue = "4") int guestCount,
+            @RequestParam(required = false) String desiredTime,
+            @RequestParam(required = false) Long userId) {
+        java.time.LocalDateTime parsedTime = null;
+        if (desiredTime != null && !desiredTime.isBlank()) {
+            try {
+                parsedTime = java.time.LocalDateTime.parse(desiredTime);
+            } catch (Exception ignored) {}
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                reservationYieldService.optimizeReservationSlots(storeId, guestCount, parsedTime, userId),
+                "Tối ưu khung giờ đặt bàn bằng tô màu đồ thị khoảng và mô hình xác suất vắng mặt Beta-Binomial hoàn tất"));
+    }
+
+    @Operation(summary = "Specialty Coffee Blend Simplex Optimizer (FISTA Accelerated Projected Gradient + Duchi Simplex Projection)")
+    @GetMapping("/coffee-blend-optimizer")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CoffeeBlendFormulaDto>> optimizeCoffeeBlend(
+            @RequestParam(defaultValue = "4.2") double acidity,
+            @RequestParam(defaultValue = "3.6") double body,
+            @RequestParam(defaultValue = "4.4") double sweetness,
+            @RequestParam(defaultValue = "2.0") double bitterness,
+            @RequestParam(defaultValue = "4.7") double aroma,
+            @RequestParam(defaultValue = "225.0") double caffeineMg,
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coffeeBlendOptimizationService.optimizeSpecialtyBlend(acidity, body, sweetness, bitterness, aroma, caffeineMg, storeId),
+                "Tối ưu tỷ lệ phối trộn hạt cà phê đặc sản trên đơn hình xác suất hoàn tất"));
+    }
+
+    @Operation(summary = "Multi-Store Lateral Inventory Transshipment Network Flow (Vogel's Approximation Method VAM)")
+    @GetMapping("/lateral-transshipment")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MultiStoreTransshipmentPlanDto>> optimizeLateralTransshipment() {
+        return ResponseEntity.ok(ApiResponse.success(
+                multiStoreTransshipmentService.optimizeLateralTransshipments(),
+                "Cân bằng điều chuyển nguyên liệu ngang hàng giữa các chi nhánh theo thuật toán VAM hoàn tất"));
+    }
+
+    @Operation(summary = "Operational & Revenue Anomaly Detection (Page's Two-Sided CUSUM + MAD + Wald's SPRT)")
+    @GetMapping("/operational-anomalies")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.OperationalAnomalyReportDto>> detectOperationalAnomalies(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                operationalAnomalyDetectionService.detectOperationalAnomalies(storeId),
+                "Giám sát bất thường vận hành bằng biểu đồ CUSUM, MAD Z-Score và kiểm định tuần tự SPRT hoàn tất"));
+    }
+
+    @Operation(summary = "Markov Chain Customer Lifecycle Transition Matrix & Discounted 12-Month CLV")
+    @GetMapping("/markov-clv")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MarkovClvSummaryDto>> analyzeMarkovClv(
+            @RequestParam(defaultValue = "12") int horizonMonths) {
+        return ResponseEntity.ok(ApiResponse.success(
+                customerLifetimeValueService.evaluatePortfolioMarkovClv(horizonMonths),
+                "Dự báo giá trị vòng đời khách hàng (CLV) theo chuỗi Markov rời rạc hoàn tất"));
+    }
+
+    @Operation(summary = "Gale-Shapley Deferred Acceptance Stable Matching for Barista Stations & Thermal Couriers")
+    @GetMapping("/stable-matching-dispatch")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StableMatchingDispatchDto>> computeStableMatching(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                stableMatchingDispatchService.computeStableStoreDispatch(storeId),
+                "Ghép cặp ổn định Gale-Shapley không cặp chặn cho quầy Barista & Shipper hoàn tất"));
+    }
+
+    @Operation(summary = "RFC-6962 SHA-256 Merkle Tree Financial & Loyalty Ledger Inclusion Proof Verifier")
+    @GetMapping("/merkle-audit-proof")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MerkleAuditProofDto>> verifyMerkleLedger(
+            @RequestParam(defaultValue = "PAYMENTS") String scope,
+            @RequestParam(defaultValue = "0") int leafIndex) {
+        return ResponseEntity.ok(ApiResponse.success(
+                merkleLedgerIntegrityService.auditLedgerAndGenerateProof(scope, leafIndex),
+                "Xác thực toàn vẹn sổ cái giao dịch bằng cây băm mật mã SHA-256 Merkle hoàn tất"));
+    }
+
+    @Operation(summary = "Discrete-Event Monte Carlo Rush-Hour Queueing & BOM Stockout Risk Simulator (VaR_95 / CVaR_95)")
+    @GetMapping("/monte-carlo-rush")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MonteCarloRushSimulationDto>> simulateMonteCarloRush(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(defaultValue = "3") int activeBaristas,
+            @RequestParam(defaultValue = "120") int windowMinutes) {
+        return ResponseEntity.ok(ApiResponse.success(
+                monteCarloSimulationService.simulatePeakRushRisk(storeId, activeBaristas, windowMinutes),
+                "Mô phỏng rủi ro giờ cao điểm Monte Carlo (VaR_95 & CVaR_95) hoàn tất"));
+    }
+
+    @Operation(summary = "3D Multi-Objective Pareto Skyline + TOPSIS Optimal Coffee & Pastry Bundle Synthesizer")
+    @GetMapping("/pareto-combo-bundles")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SmartComboBundleDto>> synthesizeParetoCombos(
+            @RequestParam(defaultValue = "6") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                smartComboBundleService.synthesizeParetoCombos(limit),
+                "Tổng hợp gói Combo tối ưu đa mục tiêu Pareto Skyline & TOPSIS hoàn tất"));
+    }
+
+    @Operation(summary = "Newton's Law of Cooling / Ice-Melt Dilution & SCA Gold Cup TDS Extraction Kinetics")
+    @GetMapping("/beverage-thermodynamics")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BeverageThermodynamicsDto>> simulateThermodynamics(
+            @RequestParam(required = false) Long productId,
+            @RequestParam(defaultValue = "20") int transitMinutes,
+            @RequestParam(defaultValue = "32.0") double ambientTempC,
+            @RequestParam(defaultValue = "true") boolean thermalBag) {
+        return ResponseEntity.ok(ApiResponse.success(
+                beverageThermodynamicsService.simulateBeverageThermalAndTdsKinetics(productId, transitMinutes, ambientTempC, thermalBag),
+                "Mô phỏng động học truyền nhiệt Newton & bảo toàn chiết xuất SCA Gold Cup hoàn tất"));
     }
 }

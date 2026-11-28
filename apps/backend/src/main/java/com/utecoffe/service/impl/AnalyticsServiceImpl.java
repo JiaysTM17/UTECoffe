@@ -83,7 +83,11 @@ public class AnalyticsServiceImpl implements AnalyticsService {
                         lastWeekRevenue = lastWeekRevenue.add(amount);
                     }
                 }
-            } else if (status == OrderStatus.PENDING || status == OrderStatus.CONFIRMED || status == OrderStatus.PREPARING) {
+            } else if (status == OrderStatus.PENDING
+                    || status == OrderStatus.CONFIRMED
+                    || status == OrderStatus.PREPARING
+                    || status == OrderStatus.READY
+                    || status == OrderStatus.DELIVERING) {
                 pendingOrders++;
             } else if (status == OrderStatus.CANCELLED) {
                 cancelledOrders++;
@@ -124,19 +128,23 @@ public class AnalyticsServiceImpl implements AnalyticsService {
         List<ExecutiveAnalyticsDto.StorePerformanceDto> storePerformances = new ArrayList<>();
         for (Store store : allStores) {
             long storeOrders = 0;
+            long storeCompletedOrders = 0;
             BigDecimal storeRev = BigDecimal.ZERO;
 
             for (Order o : allOrders) {
                 if (o.getStore() != null && o.getStore().getId().equals(store.getId())) {
                     storeOrders++;
-                    if (o.getStatus() == OrderStatus.COMPLETED && o.getFinalAmount() != null) {
-                        storeRev = storeRev.add(o.getFinalAmount());
+                    if (o.getStatus() == OrderStatus.COMPLETED) {
+                        storeCompletedOrders++;
+                        if (o.getFinalAmount() != null) {
+                            storeRev = storeRev.add(o.getFinalAmount());
+                        }
                     }
                 }
             }
 
-            BigDecimal storeAov = (storeOrders > 0 && storeRev.compareTo(BigDecimal.ZERO) > 0)
-                    ? storeRev.divide(BigDecimal.valueOf(storeOrders), 0, RoundingMode.HALF_UP)
+            BigDecimal storeAov = (storeCompletedOrders > 0 && storeRev.compareTo(BigDecimal.ZERO) > 0)
+                    ? storeRev.divide(BigDecimal.valueOf(storeCompletedOrders), 0, RoundingMode.HALF_UP)
                     : BigDecimal.ZERO;
 
             double revShare = (totalRevenue.compareTo(BigDecimal.ZERO) > 0)
@@ -207,12 +215,13 @@ public class AnalyticsServiceImpl implements AnalyticsService {
                 BigDecimal amt = o.getFinalAmount() != null ? o.getFinalAmount() : BigDecimal.ZERO;
                 revenue = revenue.add(amt);
 
-                // Payment method detection
+                // Payment method detection (normalize COD -> TIỀN MẶT to match initialized map key)
                 String method = "VIETQR";
                 if (paymentRepository != null) {
                     var payOpt = paymentRepository.findByOrderId(o.getId());
                     if (payOpt.isPresent() && payOpt.get().getPaymentMethod() != null) {
-                        method = payOpt.get().getPaymentMethod().name();
+                        String rawName = payOpt.get().getPaymentMethod().name();
+                        method = "COD".equalsIgnoreCase(rawName) ? "TIỀN MẶT" : rawName;
                     }
                 }
                 paymentMap.put(method, paymentMap.getOrDefault(method, 0L) + 1);

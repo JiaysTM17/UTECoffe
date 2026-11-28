@@ -85,6 +85,10 @@ public class KdsDispatchServiceImpl implements KdsDispatchService {
             int itemCount = items.size();
 
             if (!items.isEmpty()) {
+                boolean hasPourOver = false;
+                boolean hasBeverage = false;
+                boolean hasPastry = false;
+
                 for (OrderItem item : items) {
                     String pName = (item.getProduct() != null && item.getProduct().getName() != null)
                             ? item.getProduct().getName().toLowerCase()
@@ -93,20 +97,30 @@ public class KdsDispatchServiceImpl implements KdsDispatchService {
 
                     if (pName.contains("pour over") || pName.contains("v60") || pName.contains("chemex")) {
                         totalPrepSeconds += 240 * qty;
-                        dominantStation = "POUR_OVER_BAR";
+                        hasPourOver = true;
+                    } else if (pName.contains("bánh") || pName.contains("croissant") || pName.contains("tiramisu")
+                            || pName.contains("tart") || pName.contains("cheesecake") || pName.contains("mousse")
+                            || pName.contains("danish") || pName.contains("canele")) {
+                        totalPrepSeconds += 60 * qty;
+                        hasPastry = true;
                     } else if (pName.contains("cold brew")) {
                         totalPrepSeconds += 35 * qty;
+                        hasBeverage = true;
                     } else if (pName.contains("latte") || pName.contains("cappuccino") || pName.contains("espresso")) {
                         totalPrepSeconds += 90 * qty;
-                        if (!dominantStation.equals("POUR_OVER_BAR")) dominantStation = "ESPRESSO_BAR";
-                    } else if (pName.contains("bánh") || pName.contains("croissant") || pName.contains("tiramisu")) {
-                        totalPrepSeconds += 60 * qty;
-                        if (!dominantStation.equals("POUR_OVER_BAR") && !dominantStation.equals("ESPRESSO_BAR")) {
-                            dominantStation = "PASTRIES";
-                        }
+                        hasBeverage = true;
                     } else {
                         totalPrepSeconds += 75 * qty;
+                        hasBeverage = true;
                     }
+                }
+
+                if (hasPourOver) {
+                    dominantStation = "POUR_OVER_BAR";
+                } else if (hasBeverage) {
+                    dominantStation = "ESPRESSO_BAR";
+                } else if (hasPastry) {
+                    dominantStation = "PASTRIES";
                 }
             } else {
                 totalPrepSeconds = 120;
@@ -148,10 +162,22 @@ public class KdsDispatchServiceImpl implements KdsDispatchService {
 
         priorityList.sort(Comparator.comparingDouble(KdsPriorityOrderDto::getPriorityScore).reversed());
 
-        int accumulatedPrepSeconds = 0;
+        // Parallel Multi-Station Barista Min-Heap Scheduling (Earliest-Available-Barista per Station)
+        Map<String, PriorityQueue<Integer>> stationServerHeaps = new HashMap<>();
+        stationServerHeaps.put("ESPRESSO_BAR", new PriorityQueue<>(List.of(0, 0))); // 2 active espresso baristas
+        stationServerHeaps.put("POUR_OVER_BAR", new PriorityQueue<>(List.of(0)));   // 1 master pour-over brewer
+        stationServerHeaps.put("PASTRIES", new PriorityQueue<>(List.of(0)));        // 1 pastry plating server
+
         for (KdsPriorityOrderDto item : priorityList) {
-            accumulatedPrepSeconds += item.getEstimatedPrepSeconds();
-            int etaMinutes = (int) Math.ceil((double) accumulatedPrepSeconds / (ACTIVE_BARISTAS_PER_STATION * 60.0));
+            String station = item.getRecommendedStation();
+            PriorityQueue<Integer> heap = stationServerHeaps.computeIfAbsent(
+                    station != null ? station : "ESPRESSO_BAR",
+                    k -> new PriorityQueue<>(List.of(0)));
+            int earliestAvailableSec = heap.isEmpty() ? 0 : heap.poll();
+            int finishSec = earliestAvailableSec + Math.max(30, item.getEstimatedPrepSeconds());
+            heap.offer(finishSec);
+
+            int etaMinutes = (int) Math.ceil(finishSec / 60.0);
             item.setEstimatedWaitEtaMinutes(Math.max(1, etaMinutes));
         }
 
@@ -200,21 +226,26 @@ public class KdsDispatchServiceImpl implements KdsDispatchService {
         }
 
         String bottleneck = "ESPRESSO_BAR";
-        int maxSeconds = -1;
+        double maxEffectiveClearSeconds = -1.0;
+        int maxSeconds = 0;
 
         for (Map.Entry<String, com.utecoffe.dto.response.StationWorkloadSummaryDto.StationDetail> entry : stationMap.entrySet()) {
             var detail = entry.getValue();
             int secs = detail.getEstimatedSeconds();
-            if (secs > 900) {
+            int servers = Math.max(1, detail.getActiveBaristas());
+            double effectiveClearSec = (double) secs / servers;
+
+            if (effectiveClearSec > 600) {
                 detail.setStatus("CONGESTED");
-            } else if (secs > 480) {
+            } else if (effectiveClearSec > 300) {
                 detail.setStatus("BUSY");
             } else {
                 detail.setStatus("OPTIMAL");
             }
 
-            if (secs > maxSeconds) {
-                maxSeconds = secs;
+            if (effectiveClearSec > maxEffectiveClearSeconds) {
+                maxEffectiveClearSeconds = effectiveClearSec;
+                maxSeconds = (int) Math.round(effectiveClearSec);
                 bottleneck = entry.getKey();
             }
         }

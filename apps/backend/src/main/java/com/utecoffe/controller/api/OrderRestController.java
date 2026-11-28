@@ -33,6 +33,31 @@ public class OrderRestController {
     @Autowired
     private com.utecoffe.service.DeliveryOptimizationService deliveryOptimizationService;
 
+    @Autowired
+    private com.utecoffe.service.CouponOptimizationService couponOptimizationService;
+
+    @Autowired
+    private com.utecoffe.repository.CouponRepository couponRepository;
+
+    @GetMapping("/optimal-coupons")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CouponKnapsackResultDto>> getOptimalCoupons(
+            @RequestParam("subtotal") java.math.BigDecimal subtotal,
+            @RequestParam(value = "shippingFee", defaultValue = "0") java.math.BigDecimal shippingFee,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            User user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        List<String> candidateCodes = couponRepository.findAll().stream()
+                .filter(c -> Boolean.TRUE.equals(c.getIsActive()))
+                .map(com.utecoffe.entity.Coupon::getCode)
+                .toList();
+        com.utecoffe.dto.response.CouponKnapsackResultDto plan =
+                couponOptimizationService.findOptimalCouponCombinationForUser(subtotal, shippingFee, candidateCodes, userId);
+        return ResponseEntity.ok(ApiResponse.success(plan, "Tối ưu tổ hợp voucher khả dụng cho khách hàng"));
+    }
+
     @GetMapping("/delivery/estimate")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.DeliveryOptimizationDto>> getDeliveryEstimate(
             @RequestParam(name = "storeId", defaultValue = "1") Long storeId,

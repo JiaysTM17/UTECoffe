@@ -32,6 +32,21 @@ public class ProductRestController {
     @Autowired
     private FuzzySearchService fuzzySearchService;
 
+    @Autowired
+    private com.utecoffe.service.ContextualRecommendationService contextualRecommendationService;
+
+    @Autowired
+    private com.utecoffe.service.MenuEngineeringService menuEngineeringService;
+
+    @Autowired
+    private com.utecoffe.service.SmartComboBundleService smartComboBundleService;
+
+    @Autowired
+    private com.utecoffe.service.BeverageThermodynamicsService beverageThermodynamicsService;
+
+    @Autowired
+    private com.utecoffe.service.AuthService authService;
+
     @GetMapping
     public ResponseEntity<ApiResponse<List<Product>>> getAll() {
         return ResponseEntity.ok(ApiResponse.success(productService.getAllAvailable(), "Danh sach thuc don"));
@@ -86,7 +101,56 @@ public class ProductRestController {
     }
 
     @GetMapping("/trending")
-    public ResponseEntity<ApiResponse<List<Product>>> getTrending(@RequestParam(value = "limit", defaultValue = "4") int limit) {
-        return ResponseEntity.ok(ApiResponse.success(recommendationService.getTrendingOrPersonalized(null, limit), "Thuc don thinh hanh"));
+    public ResponseEntity<ApiResponse<List<Product>>> getTrending(
+            @RequestParam(value = "limit", defaultValue = "4") int limit,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            var user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        return ResponseEntity.ok(ApiResponse.success(recommendationService.getTrendingOrPersonalized(userId, limit), "Thuc don thinh hanh"));
+    }
+
+    @GetMapping("/contextual-recommendations")
+    public ResponseEntity<ApiResponse<List<com.utecoffe.dto.response.ContextualRecommendationDto>>> getContextualRecommendations(
+            @RequestParam(value = "hour", required = false) Integer hour,
+            @RequestParam(value = "limit", defaultValue = "6") int limit,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            var user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                contextualRecommendationService.recommendForContext(userId, hour, limit),
+                "Gợi ý cá nhân hóa theo nhịp sinh học và hồ sơ vị giác"));
+    }
+
+    @GetMapping("/menu-engineering")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuEngineeringReportDto>> getMenuEngineering(
+            @RequestParam(value = "storeId", required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuEngineeringService.analyzeMenuPortfolio(storeId),
+                "Ma trận kỹ thuật thực đơn Kasavana-Smith & tối ưu lợi nhuận"));
+    }
+
+    @GetMapping("/smart-combos")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SmartComboBundleDto>> getSmartCombos(
+            @RequestParam(value = "limit", defaultValue = "6") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                smartComboBundleService.synthesizeParetoCombos(limit),
+                "Gợi ý Combo Cà phê & Bánh nướng tối ưu đa mục tiêu Pareto-TOPSIS"));
+    }
+
+    @GetMapping("/{id}/thermodynamics")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BeverageThermodynamicsDto>> getBeverageThermodynamics(
+            @PathVariable("id") Long id,
+            @RequestParam(value = "transitMinutes", defaultValue = "20") int transitMinutes,
+            @RequestParam(value = "ambientTempC", defaultValue = "32.0") double ambientTempC,
+            @RequestParam(value = "thermalBag", defaultValue = "true") boolean thermalBag) {
+        return ResponseEntity.ok(ApiResponse.success(
+                beverageThermodynamicsService.simulateBeverageThermalAndTdsKinetics(id, transitMinutes, ambientTempC, thermalBag),
+                "Dự báo nhiệt độ thưởng thức & chỉ số TDS chuẩn SCA khi giao hàng"));
     }
 }

@@ -46,14 +46,18 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public JwtAuthResponse authenticateApi(LoginRequest request) {
+        String identifier = request.getEmailOrPhone() != null ? request.getEmailOrPhone().trim() : "";
+        if (identifier.contains("@")) {
+            identifier = identifier.toLowerCase();
+        }
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmailOrPhone(), request.getPassword())
+                new UsernamePasswordAuthenticationToken(identifier, request.getPassword())
         );
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String token = tokenProvider.generateToken(authentication);
 
-        User user = userRepository.findByEmailOrPhoneNumber(request.getEmailOrPhone(), request.getEmailOrPhone())
+        User user = userRepository.findByEmailOrPhoneNumber(identifier, identifier)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         return JwtAuthResponse.builder()
@@ -69,11 +73,20 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public User register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email da ton tai trong he thong: " + request.getEmail());
+        if (request == null || request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email khong duoc de trong");
         }
-        if (userRepository.existsByPhoneNumber(request.getPhoneNumber())) {
-            throw new IllegalArgumentException("So dien thoai da ton tai: " + request.getPhoneNumber());
+        if (request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()) {
+            throw new IllegalArgumentException("So dien thoai khong duoc de trong");
+        }
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        String normalizedPhone = request.getPhoneNumber().trim();
+
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new IllegalArgumentException("Email da ton tai trong he thong: " + normalizedEmail);
+        }
+        if (userRepository.existsByPhoneNumber(normalizedPhone)) {
+            throw new IllegalArgumentException("So dien thoai da ton tai: " + normalizedPhone);
         }
 
         Role customerRole = roleRepository.findByName(RoleName.ROLE_CUSTOMER)
@@ -83,9 +96,9 @@ public class AuthServiceImpl implements AuthService {
                         .build()));
 
         User user = User.builder()
-                .fullName(request.getFullName())
-                .email(request.getEmail())
-                .phoneNumber(request.getPhoneNumber())
+                .fullName(request.getFullName() != null ? request.getFullName().trim() : "Thành Viên UTE")
+                .email(normalizedEmail)
+                .phoneNumber(normalizedPhone)
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .role(customerRole)
                 .status(true)
@@ -108,6 +121,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public User getByEmail(String email) {
-        return userRepository.findByEmail(email).orElse(null);
+        if (email == null || email.isBlank()) return null;
+        return userRepository.findByEmail(email.trim().toLowerCase())
+                .or(() -> userRepository.findByEmail(email.trim()))
+                .orElse(null);
     }
 }

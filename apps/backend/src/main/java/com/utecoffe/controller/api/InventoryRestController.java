@@ -19,6 +19,44 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.InventoryService inventoryService;
 
+    @Autowired
+    private com.utecoffe.service.PerishableInventoryRoutingService perishableInventoryRoutingService;
+
+    @Autowired
+    private com.utecoffe.service.MultiStoreTransshipmentService multiStoreTransshipmentService;
+
+    @Autowired
+    private com.utecoffe.service.CoffeeBlendOptimizationService coffeeBlendOptimizationService;
+
+    @GetMapping("/transshipment-plan")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MultiStoreTransshipmentPlanDto>> getLateralTransshipmentPlan() {
+        return ResponseEntity.ok(ApiResponse.success(
+                multiStoreTransshipmentService.optimizeLateralTransshipments(),
+                "Kế hoạch điều chuyển nguyên liệu tối ưu chi phí giữa các chi nhánh UTECoffe"));
+    }
+
+    @GetMapping("/blend-optimizer")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CoffeeBlendFormulaDto>> getRoasteryBlendPlan(
+            @RequestParam(defaultValue = "4.0") double acidity,
+            @RequestParam(defaultValue = "3.8") double body,
+            @RequestParam(defaultValue = "4.3") double sweetness,
+            @RequestParam(defaultValue = "2.2") double bitterness,
+            @RequestParam(defaultValue = "4.6") double aroma,
+            @RequestParam(defaultValue = "230.0") double caffeineMg,
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coffeeBlendOptimizationService.optimizeSpecialtyBlend(acidity, body, sweetness, bitterness, aroma, caffeineMg, storeId),
+                "Công thức phối trộn mẻ rang đặc sản tối ưu theo FISTA Simplex"));
+    }
+
+    @GetMapping("/perishable-po/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PerishableInventoryPlanDto>> getPerishableReplenishmentPlan(
+            @PathVariable Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                perishableInventoryRoutingService.optimizePerishableReplenishment(storeId),
+                " Tối ưu vòng đời nguyên liệu dễ hỏng Weibull & gom đơn đặt hàng nhà cung cấp theo FEFO"));
+    }
+
     @GetMapping("/optimization")
     public ResponseEntity<ApiResponse<List<InventoryOptimizationDto>>> getInventoryOptimization(
             @RequestParam(value = "storeId", required = false) Long storeId) {

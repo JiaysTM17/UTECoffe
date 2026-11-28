@@ -92,6 +92,9 @@ public class AdminDashboardController {
     @Autowired
     private PurchaseOrderRepository purchaseOrderRepository;
 
+    @Autowired(required = false)
+    private PurchaseOrderItemRepository purchaseOrderItemRepository;
+
     @Autowired
     private RecipeRepository recipeRepository;
 
@@ -103,6 +106,15 @@ public class AdminDashboardController {
 
     @Autowired
     private com.utecoffe.service.PredictiveSupplyChainService predictiveSupplyChainService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.OperationalAnomalyDetectionService operationalAnomalyDetectionService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.CustomerLifetimeValueService customerLifetimeValueService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.MerkleLedgerIntegrityService merkleLedgerIntegrityService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
@@ -239,23 +251,12 @@ public class AdminDashboardController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> updateReservationStatus(@PathVariable Long id,
                                                                        @RequestParam ReservationStatus status) {
-        Optional<TableReservation> opt = tableReservationRepository.findById(id);
-        if (opt.isPresent()) {
-            TableReservation res = opt.get();
-            res.setStatus(status);
-            if (res.getStoreTable() != null) {
-                if (status == ReservationStatus.SEATED) {
-                    res.getStoreTable().setIsOccupied(true);
-                    storeTableRepository.save(res.getStoreTable());
-                } else if (status == ReservationStatus.COMPLETED || status == ReservationStatus.CANCELLED) {
-                    res.getStoreTable().setIsOccupied(false);
-                    storeTableRepository.save(res.getStoreTable());
-                }
-            }
-            tableReservationRepository.save(res);
-            return ResponseEntity.ok(Map.of("success", true, "id", id, "status", status.name()));
+        try {
+            TableReservation updated = tableReservationService.updateStatus(id, status);
+            return ResponseEntity.ok(Map.of("success", true, "id", id, "status", updated.getStatus().name()));
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", ex.getMessage()));
         }
-        return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Không tìm thấy lượt đặt bàn"));
     }
 
     @GetMapping("/coupons")
@@ -274,14 +275,20 @@ public class AdminDashboardController {
                                                             @RequestParam BigDecimal discountValue,
                                                             @RequestParam(required = false, defaultValue = "0") BigDecimal minOrderValue,
                                                             @RequestParam(required = false, defaultValue = "1000") Integer usageLimit) {
+        if (discountValue == null || discountValue.signum() <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Giá trị giảm phải lớn hơn 0"));
+        }
+        BigDecimal maxDiscount = (discountType == DiscountType.PERCENTAGE)
+                ? BigDecimal.valueOf(50000)
+                : discountValue;
         Coupon c = Coupon.builder()
                 .code(code.toUpperCase().trim())
                 .title(title)
                 .discountType(discountType)
-                .discountValue(discountValue)
-                .minOrderValue(minOrderValue)
-                .maxDiscountAmount(discountValue.multiply(BigDecimal.valueOf(2)))
-                .usageLimit(usageLimit)
+                .discountValue(discountType == DiscountType.PERCENTAGE ? discountValue.min(BigDecimal.valueOf(100)) : discountValue)
+                .minOrderValue(minOrderValue != null ? minOrderValue.max(BigDecimal.ZERO) : BigDecimal.ZERO)
+                .maxDiscountAmount(maxDiscount)
+                .usageLimit(usageLimit != null && usageLimit > 0 ? usageLimit : 1000)
                 .usedCount(0)
                 .isActive(true)
                 .startDate(LocalDateTime.now())
@@ -488,12 +495,25 @@ public class AdminDashboardController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> restockInventory(@PathVariable Long id,
                                                                 @RequestParam BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Số lượng nhập kho phải lớn hơn 0"));
+        }
         Optional<StoreInventory> opt = storeInventoryRepository.findById(id);
         if (opt.isPresent()) {
             StoreInventory inv = opt.get();
-            inv.setCurrentStock(inv.getCurrentStock().add(amount));
+            BigDecimal current = inv.getCurrentStock() != null ? inv.getCurrentStock() : BigDecimal.ZERO;
+            inv.setCurrentStock(current.add(amount));
             inv.setLastRestockedAt(LocalDateTime.now());
             storeInventoryRepository.save(inv);
+            if (inventoryLogRepository != null) {
+                inventoryLogRepository.save(InventoryLog.builder()
+                        .store(inv.getStore())
+                        .ingredient(inv.getIngredient())
+                        .quantityChange(amount)
+                        .transactionType(com.utecoffe.enums.InventoryTransactionType.IMPORT)
+                        .note("Nhập bổ sung kho trực tiếp từ Bảng điều khiển Quản trị")
+                        .build());
+            }
             return ResponseEntity.ok(Map.of("success", true, "newStock", inv.getCurrentStock()));
         }
         return ResponseEntity.badRequest().body(Map.of("success", false));
@@ -553,15 +573,80 @@ public class AdminDashboardController {
 
     @PostMapping("/suppliers/po/{id}/status")
     @ResponseBody
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> updatePoStatus(@PathVariable Long id, @RequestParam String status) {
         Optional<PurchaseOrder> opt = purchaseOrderRepository.findById(id);
-        if (opt.isPresent()) {
-            PurchaseOrder po = opt.get();
-            po.setStatus(status);
-            purchaseOrderRepository.save(po);
-            return ResponseEntity.ok(Map.of("success", true, "status", status));
+        if (opt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Không tìm thấy đơn đặt hàng PO"));
         }
-        return ResponseEntity.badRequest().body(Map.of("success", false));
+        PurchaseOrder po = opt.get();
+        String currentStatus = po.getStatus() != null ? po.getStatus().trim().toUpperCase() : "DRAFT";
+        String targetStatus = status != null ? status.trim().toUpperCase() : currentStatus;
+
+        if (currentStatus.equals(targetStatus)) {
+            return ResponseEntity.ok(Map.of("success", true, "status", currentStatus, "idempotent", true));
+        }
+        if ("RECEIVED".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Đơn PO đã kết thúc ở trạng thái " + currentStatus + ", không thể chuyển sang " + targetStatus));
+        }
+
+        // When PO transitions to RECEIVED, automatically receive items into StoreInventory & update WAC cost
+        int stockedLines = 0;
+        if ("RECEIVED".equals(targetStatus) && purchaseOrderItemRepository != null && po.getStore() != null) {
+            List<PurchaseOrderItem> items = purchaseOrderItemRepository.findByPurchaseOrderId(po.getId());
+            if (items != null) {
+                for (PurchaseOrderItem item : items) {
+                    if (item == null || item.getIngredient() == null || item.getQuantity() == null || item.getQuantity().signum() <= 0) {
+                        continue;
+                    }
+                    Ingredient ing = item.getIngredient();
+                    BigDecimal inQty = item.getQuantity();
+                    BigDecimal inUnitCost = item.getUnitCost() != null ? item.getUnitCost() : BigDecimal.ZERO;
+
+                    StoreInventory inv = storeInventoryRepository
+                            .findByStoreIdAndIngredientId(po.getStore().getId(), ing.getId())
+                            .orElseGet(() -> StoreInventory.builder()
+                                    .store(po.getStore())
+                                    .ingredient(ing)
+                                    .currentStock(BigDecimal.ZERO)
+                                    .safetyStock(ing.getMinThreshold() != null ? ing.getMinThreshold() : BigDecimal.valueOf(100))
+                                    .build());
+
+                    BigDecimal oldStock = inv.getCurrentStock() != null ? inv.getCurrentStock().max(BigDecimal.ZERO) : BigDecimal.ZERO;
+                    BigDecimal newStock = oldStock.add(inQty);
+
+                    // Weighted Moving Average Cost (WAC): (oldStock * oldCost + inQty * inUnitCost) / newStock
+                    if (inUnitCost.signum() > 0 && newStock.signum() > 0 && ingredientRepository != null) {
+                        BigDecimal oldCost = ing.getCurrentCostPrice() != null ? ing.getCurrentCostPrice().max(BigDecimal.ZERO) : inUnitCost;
+                        BigDecimal wac = oldStock.multiply(oldCost).add(inQty.multiply(inUnitCost))
+                                .divide(newStock, 2, java.math.RoundingMode.HALF_UP);
+                        ing.setCurrentCostPrice(wac);
+                        ingredientRepository.save(ing);
+                    }
+
+                    inv.setCurrentStock(newStock);
+                    inv.setLastRestockedAt(LocalDateTime.now());
+                    storeInventoryRepository.save(inv);
+
+                    if (inventoryLogRepository != null) {
+                        inventoryLogRepository.save(InventoryLog.builder()
+                                .store(po.getStore())
+                                .ingredient(ing)
+                                .quantityChange(inQty)
+                                .transactionType(com.utecoffe.enums.InventoryTransactionType.IMPORT)
+                                .note("Nhập kho tự động theo đơn mua PO #" + po.getOrderCode())
+                                .build());
+                    }
+                    stockedLines++;
+                }
+            }
+        }
+
+        po.setStatus(targetStatus);
+        purchaseOrderRepository.save(po);
+        return ResponseEntity.ok(Map.of("success", true, "status", targetStatus, "stockedLines", stockedLines));
     }
 
     @GetMapping("/recipes")
@@ -586,9 +671,13 @@ public class AdminDashboardController {
         Optional<Refund> opt = refundRepository.findById(id);
         if (opt.isPresent()) {
             Refund ref = opt.get();
-            ref.setStatus(status);
+            String normalized = status != null ? status.trim().toUpperCase() : "PENDING";
+            ref.setStatus(normalized);
+            if ("REFUNDED".equals(normalized) || "APPROVED".equals(normalized) || "REJECTED".equals(normalized)) {
+                ref.setProcessedAt(LocalDateTime.now());
+            }
             refundRepository.save(ref);
-            return ResponseEntity.ok(Map.of("success", true, "status", status));
+            return ResponseEntity.ok(Map.of("success", true, "status", normalized));
         }
         return ResponseEntity.badRequest().body(Map.of("success", false));
     }
@@ -632,6 +721,28 @@ public class AdminDashboardController {
     @ResponseBody
     public ResponseEntity<com.utecoffe.dto.response.SupplyChainForecastSummaryDto> getDemandForecastApi(@PathVariable Long storeId) {
         return ResponseEntity.ok(predictiveSupplyChainService.forecastStoreDemand(storeId));
+    }
+
+    @GetMapping("/api/analytics/anomalies")
+    @ResponseBody
+    public ResponseEntity<com.utecoffe.dto.response.OperationalAnomalyReportDto> getOperationalAnomaliesApi(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(operationalAnomalyDetectionService.detectOperationalAnomalies(storeId));
+    }
+
+    @GetMapping("/api/analytics/markov-clv")
+    @ResponseBody
+    public ResponseEntity<com.utecoffe.dto.response.MarkovClvSummaryDto> getMarkovClvApi(
+            @RequestParam(defaultValue = "12") int horizonMonths) {
+        return ResponseEntity.ok(customerLifetimeValueService.evaluatePortfolioMarkovClv(horizonMonths));
+    }
+
+    @GetMapping("/api/audit/merkle-proof")
+    @ResponseBody
+    public ResponseEntity<com.utecoffe.dto.response.MerkleAuditProofDto> getMerkleProofApi(
+            @RequestParam(defaultValue = "PAYMENTS") String scope,
+            @RequestParam(defaultValue = "0") int leafIndex) {
+        return ResponseEntity.ok(merkleLedgerIntegrityService.auditLedgerAndGenerateProof(scope, leafIndex));
     }
 
     @GetMapping("/audit-logs")

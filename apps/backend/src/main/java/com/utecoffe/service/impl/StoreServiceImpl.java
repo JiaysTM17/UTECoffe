@@ -50,6 +50,8 @@ public class StoreServiceImpl implements StoreService {
      */
     @Override
     public List<StoreDistanceDto> findNearestStoresWithDistance(double lat, double lng) {
+        double safeLat = (Double.isNaN(lat) || Double.isInfinite(lat) || lat < -90.0 || lat > 90.0) ? 10.7769 : lat;
+        double safeLng = (Double.isNaN(lng) || Double.isInfinite(lng) || lng < -180.0 || lng > 180.0) ? 106.7009 : lng;
         List<Store> activeStores = storeRepository.findByIsActiveTrue();
         List<StoreDistanceDto> results = new ArrayList<>();
 
@@ -57,7 +59,7 @@ public class StoreServiceImpl implements StoreService {
             double storeLat = s.getLatitude() != null ? s.getLatitude().doubleValue() : 10.7769;
             double storeLng = s.getLongitude() != null ? s.getLongitude().doubleValue() : 106.7009;
 
-            double distanceKm = calculateHaversineDistance(lat, lng, storeLat, storeLng);
+            double distanceKm = calculateHaversineDistance(safeLat, safeLng, storeLat, storeLng);
             
             // Estimated delivery: 10 mins preparation + ~3 mins per km
             int estMinutes = (int) Math.round(10 + (distanceKm * 3.0));
@@ -109,7 +111,9 @@ public class StoreServiceImpl implements StoreService {
         }
 
         boolean isOpen;
-        if (closeTime.isAfter(openTime)) {
+        if (Boolean.FALSE.equals(store.getIsActive())) {
+            isOpen = false;
+        } else if (closeTime.isAfter(openTime)) {
             isOpen = !now.isBefore(openTime) && !now.isAfter(closeTime);
         } else {
             isOpen = !now.isBefore(openTime) || !now.isAfter(closeTime);
@@ -117,8 +121,14 @@ public class StoreServiceImpl implements StoreService {
 
         String statusBadge;
         String statusMessage;
-        if (isOpen) {
+        if (Boolean.FALSE.equals(store.getIsActive())) {
+            statusBadge = "MAINTENANCE";
+            statusMessage = "Chi nhánh tạm ngưng phục vụ để bảo trì & nâng cấp không gian";
+        } else if (isOpen) {
             long minutesUntilClosing = java.time.Duration.between(now, closeTime).toMinutes();
+            if (minutesUntilClosing < 0) {
+                minutesUntilClosing += 24 * 60; // Overnight closing wrap-around
+            }
             if (minutesUntilClosing > 0 && minutesUntilClosing <= 45) {
                 statusBadge = "CLOSING_SOON";
                 statusMessage = "Sắp đóng cửa (còn " + minutesUntilClosing + " phút) - Nhận đơn mang đi";

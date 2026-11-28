@@ -40,24 +40,29 @@ public class TableReservationServiceImpl implements TableReservationService {
 
     @Override
     public TableReservation createReservationWithZone(ReservationRequest request, Long userId, String zonePreference) {
+        if (request == null || request.getStoreId() == null) {
+            throw new IllegalArgumentException("Vui lòng chọn chi nhánh đặt bàn");
+        }
         Store store = storeRepository.findById(request.getStoreId())
                 .orElseThrow(() -> new RuntimeException("Chi nhánh không tồn tại"));
+        if (Boolean.FALSE.equals(store.getIsActive())) {
+            throw new IllegalStateException("Chi nhánh " + store.getName() + " hiện đang tạm ngưng nhận đặt bàn");
+        }
 
-        User user = null;
-        if (userId != null) {
-            user = userRepository.findById(userId).orElse(null);
-        }
-        if (user == null) {
-            user = userRepository.findAll().stream().findFirst().orElse(null);
-        }
+        // Guest bookings keep user == null instead of attaching to an arbitrary database user
+        User user = (userId != null) ? userRepository.findById(userId).orElse(null) : null;
+
         LocalDateTime reqTime = request.getReservationTime();
         if (reqTime == null || reqTime.isBefore(LocalDateTime.now().minusMinutes(15))) {
             reqTime = LocalDateTime.now().plusHours(2);
         }
+        if (request.getGuestCount() != null && request.getGuestCount() > 30) {
+            throw new IllegalArgumentException("Đoàn khách trên 30 người vui lòng liên hệ trực tiếp Quản lý chi nhánh để bố trí khu vực riêng.");
+        }
         int guests = (request.getGuestCount() != null && request.getGuestCount() > 0) ? request.getGuestCount() : 2;
 
-        LocalDateTime windowStart = (reqTime != null) ? reqTime.minusMinutes(89) : LocalDateTime.now().minusMinutes(89);
-        LocalDateTime windowEnd = (reqTime != null) ? reqTime.plusMinutes(89) : LocalDateTime.now().plusMinutes(89);
+        LocalDateTime windowStart = reqTime.minusMinutes(89);
+        LocalDateTime windowEnd = reqTime.plusMinutes(89);
 
         List<TableReservation> overlapping = reservationRepository.findByStoreId(store.getId()).stream()
                 .filter(r -> r.getStatus() != ReservationStatus.CANCELLED && r.getStatus() != ReservationStatus.COMPLETED)
@@ -73,16 +78,22 @@ public class TableReservationServiceImpl implements TableReservationService {
 
         StoreTable table = null;
         if (request.getTableId() != null) {
-            StoreTable requestedTable = tableRepository.findById(request.getTableId()).orElse(null);
-            if (requestedTable != null) {
-                if (busyTableIds.contains(requestedTable.getId())) {
-                    throw new IllegalStateException("Bàn " + requestedTable.getTableNumber() + " đã có khách đặt trong khung giờ này. Vui lòng chọn bàn khác hoặc để hệ thống tự động sắp xếp.");
-                }
-                if (requestedTable.getCapacity() < guests) {
-                    throw new IllegalArgumentException("Bàn " + requestedTable.getTableNumber() + " chỉ có sức chứa " + requestedTable.getCapacity() + " người, không đủ cho " + guests + " khách.");
-                }
-                table = requestedTable;
+            StoreTable requestedTable = tableRepository.findById(request.getTableId())
+                    .orElseThrow(() -> new IllegalArgumentException("Bàn đã chọn không tồn tại: " + request.getTableId()));
+            if (Boolean.FALSE.equals(requestedTable.getIsActive())) {
+                throw new IllegalStateException("Bàn " + requestedTable.getTableNumber() + " hiện đang tạm đóng để bảo trì.");
             }
+            if (requestedTable.getStore() != null && requestedTable.getStore().getId() != null
+                    && !requestedTable.getStore().getId().equals(store.getId())) {
+                throw new IllegalArgumentException("Bàn " + requestedTable.getTableNumber() + " không thuộc chi nhánh " + store.getName());
+            }
+            if (busyTableIds.contains(requestedTable.getId())) {
+                throw new IllegalStateException("Bàn " + requestedTable.getTableNumber() + " đã có khách đặt trong khung giờ này. Vui lòng chọn bàn khác hoặc để hệ thống tự động sắp xếp.");
+            }
+            if (requestedTable.getCapacity() < guests) {
+                throw new IllegalArgumentException("Bàn " + requestedTable.getTableNumber() + " chỉ có sức chứa " + requestedTable.getCapacity() + " người, không đủ cho " + guests + " khách.");
+            }
+            table = requestedTable;
         }
 
         // Interval Scheduling & Multi-Criteria Best-Fit Table Allocation Algorithm
@@ -161,18 +172,53 @@ public class TableReservationServiceImpl implements TableReservationService {
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin đặt bàn: " + id));
     }
 
+    private void releaseTableIfNoOtherActiveSeated(TableReservation currentRes) {
+        if (currentRes == null || currentRes.getStoreTable() == null) {
+            return;
+        }
+        StoreTable table = currentRes.getStoreTable();
+        Long storeId = (currentRes.getStore() != null) ? currentRes.getStore().getId()
+                : (table.getStore() != null ? table.getStore().getId() : null);
+        boolean anotherPartySeated = false;
+        if (storeId != null && table.getId() != null) {
+            List<TableReservation> storeRes = reservationRepository.findByStoreId(storeId);
+            if (storeRes != null) {
+                anotherPartySeated = storeRes.stream()
+                        .anyMatch(r -> r != null
+                                && !Objects.equals(r.getId(), currentRes.getId())
+                                && r.getStatus() == ReservationStatus.SEATED
+                                && r.getStoreTable() != null
+                                && Objects.equals(r.getStoreTable().getId(), table.getId()));
+            }
+        }
+        if (!anotherPartySeated) {
+            table.setIsOccupied(false);
+            tableRepository.save(table);
+        }
+    }
+
     @Override
     @org.springframework.transaction.annotation.Transactional
     public TableReservation updateStatus(Long id, ReservationStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Trạng thái đặt bàn không hợp lệ");
+        }
         TableReservation res = getReservationById(id);
+        ReservationStatus current = res.getStatus();
+        if (current == status) {
+            return res;
+        }
+        if (current == ReservationStatus.CANCELLED || current == ReservationStatus.COMPLETED) {
+            throw new IllegalStateException("Không thể chuyển trạng thái lịch đặt bàn đã kết thúc (" + current + ") sang " + status);
+        }
+
         res.setStatus(status);
         if (res.getStoreTable() != null) {
             if (status == ReservationStatus.SEATED) {
                 res.getStoreTable().setIsOccupied(true);
                 tableRepository.save(res.getStoreTable());
             } else if (status == ReservationStatus.COMPLETED || status == ReservationStatus.CANCELLED) {
-                res.getStoreTable().setIsOccupied(false);
-                tableRepository.save(res.getStoreTable());
+                releaseTableIfNoOtherActiveSeated(res);
             }
         }
         return reservationRepository.save(res);
@@ -201,10 +247,7 @@ public class TableReservationServiceImpl implements TableReservationService {
             res.setNote(existingNote + "Lý do hủy: " + reason);
         }
 
-        if (res.getStoreTable() != null) {
-            res.getStoreTable().setIsOccupied(false);
-            tableRepository.save(res.getStoreTable());
-        }
+        releaseTableIfNoOtherActiveSeated(res);
 
         return reservationRepository.save(res);
     }
@@ -223,10 +266,7 @@ public class TableReservationServiceImpl implements TableReservationService {
             res.setStatus(ReservationStatus.CANCELLED);
             String existingNote = res.getNote() != null ? res.getNote() + " | " : "";
             res.setNote(existingNote + "Tự động hủy do quá giờ hẹn 30 phút (No-show)");
-            if (res.getStoreTable() != null) {
-                res.getStoreTable().setIsOccupied(false);
-                tableRepository.save(res.getStoreTable());
-            }
+            releaseTableIfNoOtherActiveSeated(res);
             reservationRepository.save(res);
             count++;
         }

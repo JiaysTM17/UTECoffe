@@ -25,6 +25,7 @@ public class User {
     @Column(unique = true, length = 20)
     private String phoneNumber;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(nullable = false, length = 255)
     private String passwordHash;
 

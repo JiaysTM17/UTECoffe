@@ -72,19 +72,27 @@ public class ProfileMvcController {
             @org.springframework.web.bind.annotation.RequestParam(name = "phoneNumber", required = false) String phoneNumber,
             @AuthenticationPrincipal UserDetails userDetails,
             org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
-        User user = null;
-        if (userDetails != null) {
-            user = authService.getByEmail(userDetails.getUsername());
+        if (userDetails == null) {
+            return "redirect:/auth/login";
         }
+        User user = authService.getByEmail(userDetails.getUsername());
         if (user == null) {
-            user = authService.getByEmail("khachhang@gmail.com");
+            return "redirect:/auth/login";
         }
-        if (user != null) {
-            if (fullName != null && !fullName.isBlank()) user.setFullName(fullName.trim());
-            if (phoneNumber != null && !phoneNumber.isBlank()) user.setPhoneNumber(phoneNumber.trim());
-            userRepository.save(user);
-            redirectAttributes.addFlashAttribute("successMessage", "Cập nhật hồ sơ thành viên thành công!");
+        if (fullName != null && !fullName.isBlank()) {
+            user.setFullName(fullName.trim());
         }
+        if (phoneNumber != null && !phoneNumber.isBlank()) {
+            String trimmedPhone = phoneNumber.trim();
+            var existingOwner = userRepository.findByEmailOrPhoneNumber(trimmedPhone, trimmedPhone).orElse(null);
+            if (existingOwner != null && !existingOwner.getId().equals(user.getId())) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Số điện thoại này đã được liên kết với một tài khoản khác!");
+                return "redirect:/profile?error=duplicate_phone";
+            }
+            user.setPhoneNumber(trimmedPhone);
+        }
+        userRepository.save(user);
+        redirectAttributes.addFlashAttribute("successMessage", "Cập nhật hồ sơ thành viên thành công!");
         return "redirect:/profile?updated=true";
     }
 }
