@@ -28,6 +28,18 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.CoffeeBlendOptimizationService coffeeBlendOptimizationService;
 
+    @Autowired
+    private com.utecoffe.service.RoasteryBatchSchedulingService roasteryBatchSchedulingService;
+
+    @GetMapping("/roastery-lot-sizing")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.RoasteryLotSizingPlanDto>> getRoasteryLotSizingPlan(
+            @RequestParam(defaultValue = "10") int horizonDays,
+            @RequestParam(defaultValue = "85.0") double maxDailyDrumKg) {
+        return ResponseEntity.ok(ApiResponse.success(
+                roasteryBatchSchedulingService.optimizeRoasteryLotSizing(horizonDays, maxDailyDrumKg),
+                "Lịch rang hạt trung tâm tối ưu Wagner-Whitin DP & phân bổ hạt rang đa chi nhánh theo KKT"));
+    }
+
     @GetMapping("/transshipment-plan")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MultiStoreTransshipmentPlanDto>> getLateralTransshipmentPlan() {
         return ResponseEntity.ok(ApiResponse.success(

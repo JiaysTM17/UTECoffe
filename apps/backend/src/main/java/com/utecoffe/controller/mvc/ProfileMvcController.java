@@ -40,16 +40,10 @@ public class ProfileMvcController {
 
     @GetMapping("/profile")
     public String profile(@AuthenticationPrincipal UserDetails userDetails, Model model) {
-        User user = null;
-        if (userDetails != null) {
-            user = authService.getByEmail(userDetails.getUsername());
+        if (userDetails == null) {
+            return "redirect:/auth/login";
         }
-        if (user == null) {
-            user = authService.getByEmail("khachhang@gmail.com");
-        }
-        if (user == null) {
-            user = userRepository.findAll().stream().findFirst().orElse(null);
-        }
+        User user = authService.getByEmail(userDetails.getUsername());
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -80,10 +74,16 @@ public class ProfileMvcController {
             return "redirect:/auth/login";
         }
         if (fullName != null && !fullName.isBlank()) {
-            user.setFullName(fullName.trim());
+            String safeName = fullName.trim();
+            user.setFullName(safeName.length() > 120 ? safeName.substring(0, 120) : safeName);
         }
         if (phoneNumber != null && !phoneNumber.isBlank()) {
             String trimmedPhone = phoneNumber.trim();
+            String digitsOnly = trimmedPhone.replaceAll("[\\s\\-\\.\\+()]", "");
+            if (!digitsOnly.matches("^\\d{8,15}$")) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Số điện thoại không hợp lệ (cần 8-15 chữ số)!");
+                return "redirect:/profile?error=invalid_phone";
+            }
             var existingOwner = userRepository.findByEmailOrPhoneNumber(trimmedPhone, trimmedPhone).orElse(null);
             if (existingOwner != null && !existingOwner.getId().equals(user.getId())) {
                 redirectAttributes.addFlashAttribute("errorMessage", "Số điện thoại này đã được liên kết với một tài khoản khác!");

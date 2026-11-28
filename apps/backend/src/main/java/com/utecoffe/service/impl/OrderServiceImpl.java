@@ -174,7 +174,7 @@ public class OrderServiceImpl implements OrderService {
                 .note(request.getNote())
                 .subtotal(BigDecimal.ZERO)
                 .discountAmount(BigDecimal.ZERO)
-                .shippingFee(resolvedOrderType == com.utecoffe.enums.OrderType.DELIVERY ? BigDecimal.valueOf(20000) : BigDecimal.ZERO)
+                .shippingFee(resolvedOrderType == com.utecoffe.enums.OrderType.DELIVERY ? BigDecimal.valueOf(15000) : BigDecimal.ZERO)
                 .finalAmount(BigDecimal.ZERO)
                 .build();
 
@@ -226,6 +226,13 @@ public class OrderServiceImpl implements OrderService {
                 }
             }
 
+            int safeSugar = itemReq.getSugarLevel() != null
+                    ? Math.max(0, Math.min(150, itemReq.getSugarLevel()))
+                    : 100;
+            int safeIce = itemReq.getIceLevel() != null
+                    ? Math.max(0, Math.min(150, itemReq.getIceLevel()))
+                    : 100;
+
             OrderItem orderItem = OrderItem.builder()
                     .order(savedOrder)
                     .product(product)
@@ -233,6 +240,8 @@ public class OrderServiceImpl implements OrderService {
                     .unitPrice(unitPrice)
                     .quantity(itemReq.getQuantity())
                     .subtotal(itemSubtotal)
+                    .sugarLevel(safeSugar)
+                    .iceLevel(safeIce)
                     .note(itemReq.getNote())
                     .build();
 
@@ -254,6 +263,17 @@ public class OrderServiceImpl implements OrderService {
             subtotal = subtotal.add(itemSubtotal);
         }
 
+        // Align shipping fee policy with Cart/Checkout: Delivery >= 150,000 VND gets Free Ship, else 15,000 VND
+        if (resolvedOrderType == com.utecoffe.enums.OrderType.DELIVERY) {
+            if (subtotal.compareTo(BigDecimal.valueOf(150_000)) >= 0 || subtotal.signum() == 0) {
+                savedOrder.setShippingFee(BigDecimal.ZERO);
+            } else {
+                savedOrder.setShippingFee(BigDecimal.valueOf(15_000));
+            }
+        } else {
+            savedOrder.setShippingFee(BigDecimal.ZERO);
+        }
+
         // Coupon calculation & shipping privilege (with Pessimistic Row Lock against concurrent quota oversell)
         BigDecimal discount = BigDecimal.ZERO;
         if (request.getCouponCode() != null && !request.getCouponCode().isBlank()) {
@@ -268,6 +288,7 @@ public class OrderServiceImpl implements OrderService {
                 discount = computeCouponDiscount(coupon, subtotal);
                 coupon.setUsedCount((coupon.getUsedCount() != null ? coupon.getUsedCount() : 0) + 1);
                 couponRepository.save(coupon);
+                savedOrder.setAppliedCouponCode(coupon.getCode());
 
                 if (user != null) {
                     Optional<UserCoupon> existingUc = userCouponRepository.findByUserIdAndCouponId(user.getId(), coupon.getId());
@@ -502,6 +523,7 @@ public class OrderServiceImpl implements OrderService {
                 });
             }
 
+            boolean restoredViaUserCoupon = false;
             if (order.getUser() != null) {
                 List<UserCoupon> userCoupons = userCouponRepository.findByUserId(order.getUser().getId());
                 for (UserCoupon uc : userCoupons) {
@@ -510,13 +532,31 @@ public class OrderServiceImpl implements OrderService {
                         uc.setUsedAt(null);
                         userCouponRepository.save(uc);
 
-                        Coupon c = uc.getCoupon();
-                        if (c != null && c.getUsedCount() != null && c.getUsedCount() > 0) {
-                            c.setUsedCount(c.getUsedCount() - 1);
-                            couponRepository.save(c);
+                        Coupon rawC = uc.getCoupon();
+                        Coupon lockedC = (rawC != null && rawC.getCode() != null)
+                                ? couponRepository.findWithLockByCodeAndIsActiveTrue(rawC.getCode()).orElse(rawC)
+                                : rawC;
+                        if (lockedC != null && lockedC.getUsedCount() != null && lockedC.getUsedCount() > 0) {
+                            lockedC.setUsedCount(lockedC.getUsedCount() - 1);
+                            couponRepository.save(lockedC);
                         }
+                        restoredViaUserCoupon = true;
                     }
                 }
+            }
+            // Restore coupon quota for cancelled guest orders (where UserCoupon does not exist)
+            if (!restoredViaUserCoupon && order.getAppliedCouponCode() != null && !order.getAppliedCouponCode().isBlank()) {
+                String appliedCode = order.getAppliedCouponCode().trim().toUpperCase();
+                couponRepository.findWithLockByCodeAndIsActiveTrue(appliedCode)
+                        .or(() -> couponRepository.findByCode(appliedCode))
+                        .ifPresent(lockedC -> {
+                            if (lockedC.getUsedCount() != null && lockedC.getUsedCount() > 0) {
+                                lockedC.setUsedCount(lockedC.getUsedCount() - 1);
+                                couponRepository.save(lockedC);
+                            }
+                        });
+                order.setAppliedCouponCode(null);
+                orderRepository.save(order);
             }
         }
 

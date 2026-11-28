@@ -18,6 +18,7 @@ public class OrderItem {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private Order order;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -40,11 +41,17 @@ public class OrderItem {
     @Column(length = 255)
     private String note;
 
+    @Builder.Default
+    private Integer sugarLevel = 100;
+
+    @Builder.Default
+    private Integer iceLevel = 100;
+
     public Integer getSugarLevel() {
-        return 100;
+        return sugarLevel != null ? sugarLevel : 100;
     }
 
     public Integer getIceLevel() {
-        return 100;
+        return iceLevel != null ? iceLevel : 100;
     }
 }

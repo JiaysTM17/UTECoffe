@@ -67,6 +67,9 @@ public class Order {
     @Column(length = 500)
     private String note;
 
+    @Column(length = 50)
+    private String appliedCouponCode;
+
     @Column(length = 255)
     private String cancelReason;
 

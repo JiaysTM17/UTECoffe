@@ -125,7 +125,7 @@ public class CartController {
 
         // Apply selected voucher from Database or Fallback Rules
         BigDecimal discount = BigDecimal.ZERO;
-        if (cart.getCouponCode() != null && !cart.getCouponCode().isBlank()) {
+        if (cart.getCouponCode() != null && !cart.getCouponCode().isBlank() && subtotal.signum() > 0) {
             String code = cart.getCouponCode().trim().toUpperCase();
             Optional<Coupon> optCoupon = couponRepository.findByCodeAndIsActiveTrue(code);
             if (optCoupon.isPresent()) {
@@ -134,17 +134,12 @@ public class CartController {
                 boolean validDate = (coupon.getStartDate() == null || !now.isBefore(coupon.getStartDate()))
                         && (coupon.getEndDate() == null || !now.isAfter(coupon.getEndDate()));
                 boolean validMin = (coupon.getMinOrderValue() == null || subtotal.compareTo(coupon.getMinOrderValue()) >= 0);
+                boolean validQuota = (coupon.getUsageLimit() == null || coupon.getUsedCount() == null
+                        || coupon.getUsedCount() < coupon.getUsageLimit());
 
-                if (validDate && validMin) {
-                    if (coupon.getDiscountType() == DiscountType.PERCENTAGE) {
-                        discount = subtotal.multiply(coupon.getDiscountValue()).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
-                        if (coupon.getMaxDiscountAmount() != null && discount.compareTo(coupon.getMaxDiscountAmount()) > 0) {
-                            discount = coupon.getMaxDiscountAmount();
-                        }
-                    } else {
-                        discount = coupon.getDiscountValue();
-                    }
-                    if ("FREESHIP".equals(code)) {
+                if (validDate && validMin && validQuota) {
+                    discount = com.utecoffe.service.impl.OrderServiceImpl.computeCouponDiscount(coupon, subtotal);
+                    if (code.startsWith("FREESHIP")) {
                         cart.setShippingFee(BigDecimal.ZERO);
                     }
                 }
@@ -154,12 +149,12 @@ public class CartController {
                 if (discount.compareTo(BigDecimal.valueOf(50000)) > 0) {
                     discount = BigDecimal.valueOf(50000);
                 }
-            } else if ("FREESHIP".equals(code)) {
+                discount = discount.min(subtotal);
+            } else if ("FREESHIP".equals(code) && subtotal.compareTo(BigDecimal.valueOf(50000)) >= 0) {
                 cart.setShippingFee(BigDecimal.ZERO);
-                discount = BigDecimal.valueOf(15000);
             }
         }
-        cart.setDiscountAmount(discount);
+        cart.setDiscountAmount(discount.min(subtotal));
 
         // Apriori Market Basket Analysis Recommendations
         if (cart.getItems() != null && !cart.getItems().isEmpty()) {
@@ -180,16 +175,30 @@ public class CartController {
 
     private void seedDefaultItemIfEmpty(CartViewDto cart) {
         if (cart.getItems() == null || cart.getItems().isEmpty()) {
-            List<Product> products = productRepository.findAll();
-            if (!products.isEmpty()) {
+            List<Product> products = productRepository.findByIsAvailableTrue();
+            if (products == null || products.isEmpty()) {
+                products = productRepository.findAll();
+            }
+            if (products != null && !products.isEmpty()) {
                 Product defaultProduct = products.get(0);
-                ProductSize defaultSize = ProductSize.builder()
+                ProductSize matchedSize = null;
+                if (productSizeRepository != null && defaultProduct.getId() != null) {
+                    List<ProductSize> sizes = productSizeRepository.findByProductId(defaultProduct.getId());
+                    if (sizes != null && !sizes.isEmpty()) {
+                        matchedSize = sizes.stream()
+                                .filter(s -> s.getSizeName() != null && s.getSizeName().trim().toUpperCase().startsWith("M"))
+                                .findFirst()
+                                .orElse(sizes.get(0));
+                    }
+                }
+                ProductSize defaultSize = matchedSize != null ? matchedSize : ProductSize.builder()
                         .product(defaultProduct)
-                        .sizeName("M (Grande)")
-                        .extraPrice(BigDecimal.valueOf(10000))
+                        .sizeName("S (Tiêu chuẩn)")
+                        .extraPrice(BigDecimal.ZERO)
                         .build();
 
-                BigDecimal unitPrice = defaultProduct.getBasePrice().add(defaultSize.getExtraPrice());
+                BigDecimal extra = defaultSize.getExtraPrice() != null ? defaultSize.getExtraPrice() : BigDecimal.ZERO;
+                BigDecimal unitPrice = defaultProduct.getBasePrice().add(extra);
                 CartItemViewDto defaultItem = CartItemViewDto.builder()
                         .id(itemIdGenerator.incrementAndGet())
                         .product(defaultProduct)
@@ -395,12 +404,13 @@ public class CartController {
 
         CartViewDto cart = getOrCreateCart(session);
         if (cart.getItems() != null) {
-            if (quantity <= 0) {
+            int safeQty = quantity != null ? Math.min(quantity, 50) : 0;
+            if (safeQty <= 0) {
                 cart.getItems().removeIf(it -> Objects.equals(it.getId(), itemId));
             } else {
                 for (CartItemViewDto item : cart.getItems()) {
                     if (Objects.equals(item.getId(), itemId)) {
-                        item.setQuantity(quantity);
+                        item.setQuantity(safeQty);
                         break;
                     }
                 }
@@ -456,14 +466,37 @@ public class CartController {
             }
         }
 
-        // Validate coupon existence
+        // Validate coupon existence, dates, quota, and minimum order value
+        recalculateCart(cart);
+        BigDecimal currentSubtotal = cart.getTotalAmount() != null ? cart.getTotalAmount() : BigDecimal.ZERO;
         Optional<Coupon> optCoupon = couponRepository.findByCodeAndIsActiveTrue(cleanCode);
         boolean isSystemCode = "UTE2026".equals(cleanCode) || "FREESHIP".equals(cleanCode);
         if (optCoupon.isEmpty() && !isSystemCode) {
             Map<String, Object> err = new HashMap<>();
             err.put("success", false);
-            err.put("message", "Mã ưu đãi '" + cleanCode + "' không tồn tại hoặc đã hết hạn.");
+            err.put("message", "Mã ưu đãi '" + cleanCode + "' không tồn tại hoặc đã tạm ngưng.");
             return ResponseEntity.ok(err);
+        }
+        if (optCoupon.isPresent()) {
+            Coupon coupon = optCoupon.get();
+            LocalDateTime now = LocalDateTime.now();
+            if (coupon.getStartDate() != null && now.isBefore(coupon.getStartDate())) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "Mã ưu đãi '" + cleanCode + "' chưa đến thời gian mở hiệu lực."));
+            }
+            if (coupon.getEndDate() != null && now.isAfter(coupon.getEndDate())) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "Mã ưu đãi '" + cleanCode + "' đã hết hạn sử dụng."));
+            }
+            if (coupon.getUsageLimit() != null && coupon.getUsedCount() != null && coupon.getUsedCount() >= coupon.getUsageLimit()) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "Mã ưu đãi '" + cleanCode + "' đã hết lượt sử dụng."));
+            }
+            if (coupon.getMinOrderValue() != null && currentSubtotal.compareTo(coupon.getMinOrderValue()) < 0) {
+                return ResponseEntity.ok(Map.of(
+                        "success", false,
+                        "message", "Đơn hàng tối thiểu từ " + coupon.getMinOrderValue().toBigInteger() + "đ để áp dụng mã '" + cleanCode + "'."
+                ));
+            }
+        } else if ("FREESHIP".equals(cleanCode) && currentSubtotal.compareTo(BigDecimal.valueOf(50000)) < 0) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "Đơn hàng tối thiểu từ 50.000đ để áp dụng mã FREESHIP."));
         }
 
         cart.setCouponCode(cleanCode);
@@ -548,6 +581,8 @@ public class CartController {
                     reqItem.setProductSizeId(it.getProductSize().getId());
                 }
                 reqItem.setQuantity(it.getQuantity());
+                reqItem.setSugarLevel(it.getSugarLevel() != null ? it.getSugarLevel() : 100);
+                reqItem.setIceLevel(it.getIceLevel() != null ? it.getIceLevel() : 100);
                 reqItem.setToppingIds(it.getToppingIds());
                 reqItem.setNote(it.getNote());
                 orderItems.add(reqItem);

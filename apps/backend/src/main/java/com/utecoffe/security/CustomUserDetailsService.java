@@ -17,17 +17,23 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String emailOrPhone) throws UsernameNotFoundException {
-        User user = userRepository.findByEmailOrPhoneNumber(emailOrPhone, emailOrPhone)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with email or phone: " + emailOrPhone));
+        String raw = emailOrPhone != null ? emailOrPhone.trim() : "";
+        String normalized = raw.contains("@") ? raw.toLowerCase(java.util.Locale.ROOT) : raw;
+        User user = userRepository.findByEmailOrPhoneNumber(normalized, normalized)
+                .or(() -> normalized.equals(raw) ? java.util.Optional.empty() : userRepository.findByEmailOrPhoneNumber(raw, raw))
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with email or phone: " + raw));
 
         if (!Boolean.TRUE.equals(user.getStatus())) {
-            throw new UsernameNotFoundException("Account is inactive or disabled: " + emailOrPhone);
+            throw new UsernameNotFoundException("Account is inactive or disabled: " + raw);
         }
 
+        String roleAuthority = (user.getRole() != null && user.getRole().getName() != null)
+                ? user.getRole().getName().name()
+                : "ROLE_CUSTOMER";
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
                 user.getPasswordHash(),
-                Collections.singletonList(new SimpleGrantedAuthority(user.getRole().getName().name()))
+                Collections.singletonList(new SimpleGrantedAuthority(roleAuthority))
         );
     }
 }

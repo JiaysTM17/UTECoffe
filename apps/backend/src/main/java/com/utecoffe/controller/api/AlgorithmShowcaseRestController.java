@@ -81,6 +81,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.BeverageThermodynamicsService beverageThermodynamicsService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.RoasteryBatchSchedulingService roasteryBatchSchedulingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BayesianPriceElasticityService bayesianPriceElasticityService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.CaffeinePharmacokineticsService caffeinePharmacokineticsService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SpatialHuffGravityService spatialHuffGravityService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.GraphFraudRingDetectionService graphFraudRingDetectionService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -372,5 +387,56 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 beverageThermodynamicsService.simulateBeverageThermalAndTdsKinetics(productId, transitMinutes, ambientTempC, thermalBag),
                 "Mô phỏng động học truyền nhiệt Newton & bảo toàn chiết xuất SCA Gold Cup hoàn tất"));
+    }
+
+    @Operation(summary = "Wagner-Whitin Exact O(T^2) DP Roastery Lot-Sizing + Maillard Shrinkage & KKT Multi-Store Allocation")
+    @GetMapping("/roastery-lot-sizing")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.RoasteryLotSizingPlanDto>> optimizeRoasteryLotSizing(
+            @RequestParam(defaultValue = "10") int horizonDays,
+            @RequestParam(defaultValue = "85.0") double maxDailyDrumKg) {
+        return ResponseEntity.ok(ApiResponse.success(
+                roasteryBatchSchedulingService.optimizeRoasteryLotSizing(horizonDays, maxDailyDrumKg),
+                "Tối ưu lịch rang hạt trung tâm Wagner-Whitin DP & phân bổ cân bằng biên KKT hoàn tất"));
+    }
+
+    @Operation(summary = "Bayesian Ridge Price Elasticity + Lerner Optimal Markup + Gallego-van Ryzin Perishable Markdown DP")
+    @GetMapping("/elasticity-markdown")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ElasticityMarkdownPlanDto>> optimizeElasticityMarkdown(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(required = false) Integer hour) {
+        return ResponseEntity.ok(ApiResponse.success(
+                bayesianPriceElasticityService.optimizeStoreMarkdownAndElasticity(storeId, hour),
+                "Tối ưu định giá linh hoạt theo độ co giãn cầu Lerner & quy hoạch động thanh lý cuối ngày Gallego-van Ryzin hoàn tất"));
+    }
+
+    @Operation(summary = "Bateman 1-Compartment Oral Absorption-Elimination Caffeine Pharmacokinetics & Sleep-Safe Recommender")
+    @GetMapping("/caffeine-pharmacokinetics")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CaffeinePharmacokineticsDto>> analyzeCaffeinePharmacokinetics(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) Integer currentHour,
+            @RequestParam(defaultValue = "23") Integer targetBedtimeHour,
+            @RequestParam(defaultValue = "5.0") Double halfLifeHours) {
+        return ResponseEntity.ok(ApiResponse.success(
+                caffeinePharmacokineticsService.analyzeCaffeineProfileAndRecommend(userId, currentHour, targetBedtimeHour, halfLifeHours),
+                "Mô phỏng dược động học Caffeine Bateman & khuyến nghị đồ uống an toàn giấc ngủ hoàn tất"));
+    }
+
+    @Operation(summary = "Huff Probabilistic Spatial Retail Gravity Catchment, Cannibalization & Weiszfeld Flagship Site Locator")
+    @GetMapping("/spatial-huff-gravity")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpatialHuffCatchmentDto>> evaluateSpatialHuffGravity(
+            @RequestParam(defaultValue = "1.15") double alpha,
+            @RequestParam(defaultValue = "1.75") double lambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                spatialHuffGravityService.evaluateCatchmentAndOptimalExpansion(alpha, lambda),
+                "Phân tích vùng phủ sóng trọng lực Huff, tỷ lệ xâm thực nội bộ & định vị chi nhánh mới Weiszfeld hoàn tất"));
+    }
+
+    @Operation(summary = "Graph-Theoretic Collusion Fraud-Ring Detector (Shared-Attribute Union-Find + Personalized PageRank)")
+    @GetMapping("/fraud-ring-graph")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.FraudRingGraphReportDto>> detectFraudRings(
+            @RequestParam(defaultValue = "200") int maxOrdersWindow) {
+        return ResponseEntity.ok(ApiResponse.success(
+                graphFraudRingDetectionService.detectCollusionFraudRings(maxOrdersWindow),
+                "Phát hiện cụm tài khoản trục lợi voucher & đơn ảo bằng đồ thị thuộc tính chung và Personalized PageRank hoàn tất"));
     }
 }
