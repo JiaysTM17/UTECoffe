@@ -96,6 +96,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.GraphFraudRingDetectionService graphFraudRingDetectionService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SeatingBidPriceRevenueService seatingBidPriceRevenueService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ThompsonSamplingPromoService thompsonSamplingPromoService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.HmmCustomerStateService hmmCustomerStateService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ClarkeWrightFleetService clarkeWrightFleetService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MenuDemandShiftService menuDemandShiftService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -438,5 +453,51 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 graphFraudRingDetectionService.detectCollusionFraudRings(maxOrdersWindow),
                 "Phát hiện cụm tài khoản trục lợi voucher & đơn ảo bằng đồ thị thuộc tính chung và Personalized PageRank hoàn tất"));
+    }
+
+    @Operation(summary = "EMSR-b / Bid-Price Displacement DP + 1/e Optimal Stopping Table Yield Gatekeeper")
+    @GetMapping("/table-bid-price")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.TableBidPriceControlDto>> computeTableBidPrice(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                seatingBidPriceRevenueService.computeBidPriceGating(storeId),
+                "Kiểm soát doanh thu bàn bằng giá bóng Bid-Price DP và ngưỡng dừng tối ưu 1/e hoàn tất"));
+    }
+
+    @Operation(summary = "Bayesian Beta-Bernoulli Thompson Sampling Promotional Campaign Bandit")
+    @GetMapping("/thompson-campaigns")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ThompsonSamplingCampaignDto>> optimizeCampaignBandits() {
+        return ResponseEntity.ok(ApiResponse.success(
+                thompsonSamplingPromoService.evaluateCampaignArms(),
+                "Phân bổ lưu lượng chiến dịch ưu đãi tối ưu theo Bayesian Thompson Sampling hoàn tất"));
+    }
+
+    @Operation(summary = "3-State Hidden Markov Model (HMM) + Log-Space Viterbi Customer Drift Decoder")
+    @GetMapping("/hmm-customer-states")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HmmCustomerStateReportDto>> decodeHmmCustomerStates(
+            @RequestParam(defaultValue = "12") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                hmmCustomerStateService.decodeCustomerCadenceStates(limit),
+                "Giải mã chuỗi trạng thái ẩn hành vi khách hàng bằng thuật toán Viterbi HMM hoàn tất"));
+    }
+
+    @Operation(summary = "Capacitated Clarke-Wright Savings VRP Multi-Courier Thermal Fleet Dispatch")
+    @GetMapping("/clarke-wright-fleet")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ClarkeWrightFleetPlanDto>> optimizeFleetDispatch(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(defaultValue = "10") int maxCupsPerRider,
+            @RequestParam(defaultValue = "35") int maxSlaMinutes) {
+        return ResponseEntity.ok(ApiResponse.success(
+                clarkeWrightFleetService.optimizeFleetDispatch(storeId, maxCupsPerRider, maxSlaMinutes),
+                "Gom cụm định tuyến đa tài xế Clarke-Wright Savings VRP theo chuẩn nhiệt độ hoàn tất"));
+    }
+
+    @Operation(summary = "Jensen-Shannon Divergence + PSI + Mann-Kendall Menu Demand Drift Monitor")
+    @GetMapping("/menu-demand-drift")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuDemandDriftDto>> analyzeMenuDemandDrift(
+            @RequestParam(defaultValue = "8") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuDemandShiftService.analyzeDemandShiftAndTrends(limit),
+                "Phân tích dịch chuyển cơ cấu nhu cầu thực đơn bằng Jensen-Shannon & Mann-Kendall hoàn tất"));
     }
 }

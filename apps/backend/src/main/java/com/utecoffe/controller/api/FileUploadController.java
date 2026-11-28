@@ -26,10 +26,14 @@ public class FileUploadController {
             String imageUrl = cloudinaryService.uploadFile(file, folder);
             Map<String, String> data = new HashMap<>();
             data.put("url", imageUrl);
-            data.put("fileName", file.getOriginalFilename());
-            return ResponseEntity.ok(ApiResponse.success(data, "Tai len hinh anh thanh cong"));
+            String rawName = file != null && file.getOriginalFilename() != null ? file.getOriginalFilename() : "upload";
+            String safeName = java.nio.file.Paths.get(rawName).getFileName().toString().replaceAll("[^A-Za-z0-9._-]", "_");
+            data.put("fileName", safeName);
+            return ResponseEntity.ok(ApiResponse.success(data, "Tải lên hình ảnh thành công"));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
         } catch (IOException ex) {
-            return ResponseEntity.status(500).body(ApiResponse.error("Loi tai len anh: " + ex.getMessage()));
+            return ResponseEntity.status(500).body(ApiResponse.error("Lỗi tải lên ảnh từ máy chủ lưu trữ"));
         }
     }
 }

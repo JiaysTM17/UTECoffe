@@ -35,6 +35,19 @@ public class KdsRestController {
     @Autowired
     private com.utecoffe.service.MonteCarloSimulationService monteCarloSimulationService;
 
+    @Autowired
+    private com.utecoffe.service.ClarkeWrightFleetService clarkeWrightFleetService;
+
+    @GetMapping("/fleet-dispatch/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ClarkeWrightFleetPlanDto>> getFleetDispatchPlan(
+            @PathVariable("storeId") Long storeId,
+            @RequestParam(value = "maxCupsPerRider", defaultValue = "10") int maxCupsPerRider,
+            @RequestParam(value = "maxSlaMinutes", defaultValue = "35") int maxSlaMinutes) {
+        return ResponseEntity.ok(ApiResponse.success(
+                clarkeWrightFleetService.optimizeFleetDispatch(storeId, maxCupsPerRider, maxSlaMinutes),
+                "Phân cụm giao hàng đa shipper tối ưu theo Clarke-Wright Savings VRP"));
+    }
+
     @GetMapping("/stable-matching/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StableMatchingDispatchDto>> getStableMatching(
             @PathVariable("storeId") Long storeId) {

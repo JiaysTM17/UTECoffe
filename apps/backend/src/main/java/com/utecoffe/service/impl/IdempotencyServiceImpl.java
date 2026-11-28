@@ -27,6 +27,9 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     private static final Duration COMMITTED_TTL = Duration.ofHours(24);
     private static final Duration STALE_IN_FLIGHT_TIMEOUT = Duration.ofSeconds(120);
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.utecoffe.repository.IdempotencyKeyRepository idempotencyKeyRepository;
+
     private static class IdempotencyRecord {
         final String payloadHash;
         final Instant createdAt;
@@ -223,6 +226,20 @@ public class IdempotencyServiceImpl implements IdempotencyService {
         }
         long nowMs = System.currentTimeMillis();
         rateLimiters.entrySet().removeIf(e -> e.getValue().isIdleSince(nowMs, 30 * 60 * 1000L));
+        if (idempotencyKeyRepository != null) {
+            try {
+                java.time.LocalDateTime cutoff = java.time.LocalDateTime.now();
+                java.util.List<com.utecoffe.entity.IdempotencyKey> staleDbKeys = idempotencyKeyRepository.findAll().stream()
+                        .filter(k -> k != null && k.getExpiresAt() != null && k.getExpiresAt().isBefore(cutoff))
+                        .toList();
+                if (!staleDbKeys.isEmpty()) {
+                    idempotencyKeyRepository.deleteAll(staleDbKeys);
+                    removed += staleDbKeys.size();
+                }
+            } catch (Exception ex) {
+                log.warn("Could not prune expired DB idempotency keys: {}", ex.getMessage());
+            }
+        }
         return removed;
     }
 
