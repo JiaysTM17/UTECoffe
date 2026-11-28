@@ -141,6 +141,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.ProductAffinitiesCommunityService productAffinitiesCommunityService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.VickreyComboAuctionService vickreyComboAuctionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.EspressoExtractionKalmanService espressoExtractionKalmanService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ErlangStaffingQueueService erlangStaffingQueueService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.PageRankMenuInfluenceService pageRankMenuInfluenceService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.CusumShrinkageMonitorService cusumShrinkageMonitorService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -619,5 +634,51 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 productAffinitiesCommunityService.detectMenuCommunities(),
                 "Phân cụm cộng đồng thực đơn theo thuật toán Louvain Modularity Maximization"));
+    }
+
+    @Operation(summary = "Vickrey-Clarke-Groves (VCG) Dominant-Strategy Combo Clearing Auction")
+    @GetMapping("/vcg-combo-auction")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuBundleVickreyAuctionDto>> getVcgComboAuction() {
+        return ResponseEntity.ok(ApiResponse.success(
+                vickreyComboAuctionService.evaluateVcgComboAuction(),
+                "Định giá & phân bổ combo đồ uống-bánh ngọt theo cơ chế đấu giá VCG trung thực"));
+    }
+
+    @Operation(summary = "Discrete-Time Kalman Filter for Espresso Burr Drift & Calibration")
+    @GetMapping("/espresso-kalman-drift")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EspressoKalmanTelemetryDto>> getEspressoKalmanDrift(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                espressoExtractionKalmanService.filterEspressoBurrDrift(storeId),
+                "Lọc nhiễu Kalman phát hiện độ trôi đĩa nghiền Espresso & khuyến nghị chỉnh micron"));
+    }
+
+    @Operation(summary = "Exact Multi-Server Erlang-C Queueing Barista Headcount Optimizer")
+    @GetMapping("/erlang-barista-queue")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ErlangStaffingQueueDto>> getErlangBaristaQueue(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "90.0") double targetSlaSeconds,
+            @RequestParam(defaultValue = "15.0") double maxBreachPercent) {
+        return ResponseEntity.ok(ApiResponse.success(
+                erlangStaffingQueueService.optimizeBaristaHeadcount(storeId, targetSlaSeconds, maxBreachPercent),
+                "Tối ưu biên chế Barista giờ cao điểm bằng lý thuyết hàng đợi M/M/c Erlang-C"));
+    }
+
+    @Operation(summary = "Damped PageRank Eigenvector Centrality over Directed Co-Order Graph")
+    @GetMapping("/menu-pagerank")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuPageRankReportDto>> getMenuPageRank(
+            @RequestParam(defaultValue = "8") int topK) {
+        return ResponseEntity.ok(ApiResponse.success(
+                pageRankMenuInfluenceService.rankMenuTrafficAnchors(topK),
+                "Xếp hạng món mỏ neo điều hướng giỏ hàng theo thuật toán PageRank"));
+    }
+
+    @Operation(summary = "Page's Two-Sided CUSUM Ingredient Shrinkage & Over-Pouring Detector")
+    @GetMapping("/cusum-shrinkage")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.IngredientCusumAuditDto>> getCusumShrinkage(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                cusumShrinkageMonitorService.monitorShrinkageCusum(storeId),
+                "Giám sát trôi định lượng & hao hụt nguyên liệu tuần tự bằng Page CUSUM"));
     }
 }

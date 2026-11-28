@@ -48,8 +48,12 @@ public class RateLimitAspect {
     private String getClientIp(HttpServletRequest request) {
         String xf = request.getHeader("X-Forwarded-For");
         if (xf != null && !xf.isEmpty()) {
-            return xf.split(",")[0].trim();
+            String first = xf.split(",")[0].trim();
+            if (!first.isEmpty() && first.length() <= 45 && first.matches("[0-9a-fA-F:.]+")) {
+                return first;
+            }
         }
-        return request.getRemoteAddr();
+        String remote = request.getRemoteAddr();
+        return (remote != null && !remote.isBlank()) ? remote : "unknown";
     }
 }

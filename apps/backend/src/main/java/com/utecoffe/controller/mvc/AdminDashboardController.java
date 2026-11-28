@@ -150,6 +150,18 @@ public class AdminDashboardController {
     private com.utecoffe.service.LaborEfficiencyFrontierService laborEfficiencyFrontierService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.VickreyComboAuctionService vickreyComboAuctionService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.ErlangStaffingQueueService erlangStaffingQueueService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.CusumShrinkageMonitorService cusumShrinkageMonitorService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.PageRankMenuInfluenceService pageRankMenuInfluenceService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -260,6 +272,18 @@ public class AdminDashboardController {
             }
             if (laborEfficiencyFrontierService != null) {
                 model.addAttribute("deaBenchmark", laborEfficiencyFrontierService.evaluateDeaStoreFrontier());
+            }
+            if (vickreyComboAuctionService != null) {
+                model.addAttribute("vcgComboAuction", vickreyComboAuctionService.evaluateVcgComboAuction());
+            }
+            if (erlangStaffingQueueService != null) {
+                model.addAttribute("erlangStaffing", erlangStaffingQueueService.optimizeBaristaHeadcount(1L, 90.0, 15.0));
+            }
+            if (cusumShrinkageMonitorService != null) {
+                model.addAttribute("cusumShrinkage", cusumShrinkageMonitorService.monitorShrinkageCusum(1L));
+            }
+            if (pageRankMenuInfluenceService != null) {
+                model.addAttribute("menuPageRank", pageRankMenuInfluenceService.rankMenuTrafficAnchors(6));
             }
         } catch (Exception ignored) {}
 

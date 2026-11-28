@@ -44,6 +44,30 @@ public class KdsRestController {
     @Autowired
     private com.utecoffe.service.HungarianDispatchService hungarianDispatchService;
 
+    @Autowired
+    private com.utecoffe.service.EspressoExtractionKalmanService espressoExtractionKalmanService;
+
+    @Autowired
+    private com.utecoffe.service.ErlangStaffingQueueService erlangStaffingQueueService;
+
+    @GetMapping("/espresso-kalman/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EspressoKalmanTelemetryDto>> getEspressoKalman(
+            @PathVariable("storeId") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                espressoExtractionKalmanService.filterEspressoBurrDrift(storeId),
+                "Lọc nhiễu Kalman phát hiện độ trôi đĩa nghiền Espresso & khuyến nghị chỉnh micron"));
+    }
+
+    @GetMapping("/erlang-queue/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ErlangStaffingQueueDto>> getErlangQueue(
+            @PathVariable("storeId") Long storeId,
+            @RequestParam(value = "targetSlaSeconds", defaultValue = "90.0") double targetSlaSeconds,
+            @RequestParam(value = "maxBreachPercent", defaultValue = "15.0") double maxBreachPercent) {
+        return ResponseEntity.ok(ApiResponse.success(
+                erlangStaffingQueueService.optimizeBaristaHeadcount(storeId, targetSlaSeconds, maxBreachPercent),
+                "Tính toán định biên Barista theo lý thuyết hàng đợi đa phục vụ Erlang-C (M/M/c)"));
+    }
+
     @GetMapping("/flow-shop/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.FlowShopMakespanPlanDto>> getFlowShopPlan(
             @PathVariable("storeId") Long storeId) {

@@ -5,7 +5,10 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "loyalty_transactions")
+@Table(name = "loyalty_transactions", indexes = {
+    @Index(name = "idx_loyalty_tx_order_type", columnList = "order_id, transactionType"),
+    @Index(name = "idx_loyalty_tx_card_created", columnList = "loyalty_card_id, createdAt")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,10 +21,12 @@ public class LoyaltyTransaction {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "loyalty_card_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private LoyaltyCard loyaltyCard;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private Order order;
 
     @Column(nullable = false)

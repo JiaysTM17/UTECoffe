@@ -6,7 +6,9 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "loyalty_cards")
+@Table(name = "loyalty_cards", indexes = {
+    @Index(name = "idx_loyalty_cards_tier", columnList = "tier")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,6 +21,7 @@ public class LoyaltyCard {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private User user;
 
     @Column(nullable = false, unique = true, length = 30)

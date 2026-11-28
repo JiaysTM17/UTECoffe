@@ -40,6 +40,17 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.NewsvendorRiskPoolingService newsvendorRiskPoolingService;
 
+    @Autowired
+    private com.utecoffe.service.CusumShrinkageMonitorService cusumShrinkageMonitorService;
+
+    @GetMapping("/cusum-shrinkage/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.IngredientCusumAuditDto>> getCusumShrinkage(
+            @PathVariable Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                cusumShrinkageMonitorService.monitorShrinkageCusum(storeId),
+                "Phát hiện trôi định lượng & hao hụt nguyên liệu bằng biểu đồ Page CUSUM"));
+    }
+
     @GetMapping("/cold-chain-packing/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdChainPackingPlanDto>> getColdChainPacking(
             @PathVariable Long storeId) {

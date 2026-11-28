@@ -60,6 +60,12 @@ public class ProductRestController {
     private com.utecoffe.service.ProductAffinitiesCommunityService productAffinitiesCommunityService;
 
     @Autowired
+    private com.utecoffe.service.VickreyComboAuctionService vickreyComboAuctionService;
+
+    @Autowired
+    private com.utecoffe.service.PageRankMenuInfluenceService pageRankMenuInfluenceService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -221,5 +227,20 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 productAffinitiesCommunityService.detectMenuCommunities(),
                 "Phân cụm cộng đồng hương vị thực đơn theo thuật toán Louvain"));
+    }
+
+    @GetMapping("/vcg-combos")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuBundleVickreyAuctionDto>> getVcgCombos() {
+        return ResponseEntity.ok(ApiResponse.success(
+                vickreyComboAuctionService.evaluateVcgComboAuction(),
+                "Đấu giá combo Vickrey-Clarke-Groves (VCG) trung thực kích cầu giờ vắng"));
+    }
+
+    @GetMapping("/pagerank-anchors")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuPageRankReportDto>> getMenuPageRank(
+            @RequestParam(value = "topK", defaultValue = "8") int topK) {
+        return ResponseEntity.ok(ApiResponse.success(
+                pageRankMenuInfluenceService.rankMenuTrafficAnchors(topK),
+                "Xếp hạng món mỏ neo thực đơn theo thuật toán PageRank"));
     }
 }
