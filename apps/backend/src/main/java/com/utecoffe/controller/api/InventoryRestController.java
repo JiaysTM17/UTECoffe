@@ -49,6 +49,18 @@ public class InventoryRestController {
     @Autowired
     private com.utecoffe.service.MultiEchelonSafetyStockService multiEchelonSafetyStockService;
 
+    @Autowired
+    private com.utecoffe.service.BoundedProcurementKnapsackService boundedProcurementKnapsackService;
+
+    @GetMapping("/budgeted-restock/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ProcurementKnapsackPlanDto>> getBudgetedRestock(
+            @PathVariable Long storeId,
+            @RequestParam(required = false) java.math.BigDecimal dailyBudgetVnd) {
+        return ResponseEntity.ok(ApiResponse.success(
+                boundedProcurementKnapsackService.optimizeBudgetedRestock(storeId, dailyBudgetVnd),
+                "Phân bổ đơn mua PO khẩn cấp tối ưu trong giới hạn ngân sách bằng Bounded Knapsack DP"));
+    }
+
     @GetMapping("/roast-pid-curve")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.RoastCurvePidProfileDto>> getRoastPidCurve(
             @RequestParam(required = false) String originLot,

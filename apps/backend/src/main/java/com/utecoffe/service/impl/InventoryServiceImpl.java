@@ -132,7 +132,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     @Transactional
     public void restoreStockForOrder(Order order) {
-        if (order == null || order.getId() == null) {
+        if (order == null || order.getId() == null || order.getStore() == null || order.getStore().getId() == null) {
             return;
         }
 
@@ -152,7 +152,7 @@ public class InventoryServiceImpl implements InventoryService {
             return;
         }
 
-        // Preferred path: replay the exact ledger entries (handles recipe edits & partial deductions)
+        // Preferred path: replay the exact ledger entries with pessimistic write lock against concurrent deductions
         List<InventoryLog> exportLogs = inventoryLogRepository.findByReferenceOrderIdAndTransactionType(
                 order.getId(), InventoryTransactionType.EXPORT_ORDER);
         if (exportLogs != null && !exportLogs.isEmpty()) {
@@ -161,7 +161,8 @@ public class InventoryServiceImpl implements InventoryService {
                 BigDecimal restoreQty = exp.getQuantityChange().abs();
                 if (restoreQty.signum() == 0) continue;
                 StoreInventory inventory = storeInventoryRepository
-                        .findByStoreIdAndIngredientId(order.getStore().getId(), exp.getIngredient().getId())
+                        .findWithLockByStoreIdAndIngredientId(order.getStore().getId(), exp.getIngredient().getId())
+                        .or(() -> storeInventoryRepository.findByStoreIdAndIngredientId(order.getStore().getId(), exp.getIngredient().getId()))
                         .orElse(null);
                 if (inventory == null) continue;
                 BigDecimal cur = inventory.getCurrentStock() != null ? inventory.getCurrentStock() : BigDecimal.ZERO;
@@ -181,16 +182,25 @@ public class InventoryServiceImpl implements InventoryService {
         }
 
         List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
+        if (items == null) return;
         for (OrderItem item : items) {
+            if (item == null || item.getProduct() == null) continue;
+            BigDecimal sizeMult = resolveSizeVolumeMultiplier(item.getProductSize());
             List<Recipe> recipes = recipeRepository.findByProductId(item.getProduct().getId());
+            if (recipes == null) continue;
             for (Recipe recipe : recipes) {
-                BigDecimal restoreQty = recipe.getQuantityRequired().multiply(BigDecimal.valueOf(item.getQuantity()));
+                if (recipe == null || recipe.getIngredient() == null || recipe.getQuantityRequired() == null) continue;
+                BigDecimal restoreQty = recipe.getQuantityRequired()
+                        .multiply(BigDecimal.valueOf(item.getQuantity() != null ? item.getQuantity() : 1))
+                        .multiply(sizeMult);
                 StoreInventory inventory = storeInventoryRepository
-                        .findByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId())
+                        .findWithLockByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId())
+                        .or(() -> storeInventoryRepository.findByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId()))
                         .orElse(null);
 
                 if (inventory != null) {
-                    inventory.setCurrentStock(inventory.getCurrentStock().add(restoreQty));
+                    BigDecimal cur = inventory.getCurrentStock() != null ? inventory.getCurrentStock() : BigDecimal.ZERO;
+                    inventory.setCurrentStock(cur.add(restoreQty));
                     storeInventoryRepository.save(inventory);
 
                     InventoryLog invLog = InventoryLog.builder()

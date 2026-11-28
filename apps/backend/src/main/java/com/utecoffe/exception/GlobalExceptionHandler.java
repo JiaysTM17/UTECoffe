@@ -102,4 +102,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("Hệ thống gặp sự cố xử lý tạm thời, vui lòng thử lại sau"));
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handleCheckedException(Exception ex) {
+        log.error("Unhandled REST checked exception", ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.error("Yêu cầu không thể hoàn tất do lỗi hệ thống nội bộ"));
+    }
 }

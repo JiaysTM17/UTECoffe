@@ -186,6 +186,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.WeightedShiftSetCoverService weightedShiftSetCoverService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BoundedProcurementKnapsackService boundedProcurementKnapsackService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SeasonalHoltWintersDaypartService seasonalHoltWintersDaypartService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BellmanFordTransferRelayService bellmanFordTransferRelayService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.PrincipalComponentMenuPcaService principalComponentMenuPcaService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WsptQueueAdmissionPacingService wsptQueueAdmissionPacingService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -799,5 +814,50 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 weightedShiftSetCoverService.solveOptimalShiftCover(storeId),
                 "Tối ưu phủ 100% khung giờ cao điểm với Bitmask DP Weighted Set Cover"));
+    }
+
+    @Operation(summary = "Bounded Knapsack Dynamic Programming for Working-Capital PO Procurement")
+    @GetMapping("/budgeted-po-knapsack")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ProcurementKnapsackPlanDto>> getBudgetedPoKnapsack(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(required = false) java.math.BigDecimal dailyBudgetVnd) {
+        return ResponseEntity.ok(ApiResponse.success(
+                boundedProcurementKnapsackService.optimizeBudgetedRestock(storeId, dailyBudgetVnd),
+                "Phân bổ đơn mua nguyên liệu tối ưu theo ngân sách bằng Bounded Knapsack DP"));
+    }
+
+    @Operation(summary = "Multiplicative Holt-Winters Triple Exponential Smoothing Intraday Forecast")
+    @GetMapping("/holt-winters-dayparts")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HoltWintersIntradayDto>> getHoltWintersDayparts(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                seasonalHoltWintersDaypartService.forecastIntradayDayparts(storeId),
+                "Dự báo mùa vụ 5 khung giờ trong ngày bằng Holt-Winters Multiplicative"));
+    }
+
+    @Operation(summary = "Bellman-Ford Minimum-Cost Multi-Hop Cold-Chain Transfer Relay")
+    @GetMapping("/bellman-ford-relays")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BranchTransferRelayDto>> getBellmanFordRelays(
+            @RequestParam(required = false) Long sourceStoreId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                bellmanFordTransferRelayService.computeMinCostTransferRelays(sourceStoreId),
+                "Tìm đường trung chuyển lạnh liên chi nhánh tối thiểu chi phí theo Bellman-Ford"));
+    }
+
+    @Operation(summary = "Power-Iteration & Deflation Principal Component Analysis (PCA Menu Biplot)")
+    @GetMapping("/menu-pca-biplot")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuPcaBiplotDto>> getMenuPcaBiplot() {
+        return ResponseEntity.ok(ApiResponse.success(
+                principalComponentMenuPcaService.projectMenuOntoPrincipalComponents(),
+                "Chiếu không gian sản phẩm 4D xuống PC1-PC2 bằng phân tích thành phần chính PCA"));
+    }
+
+    @Operation(summary = "Smith's WSPT Single-Bar KDS Scheduling & Surge Admission Pacing")
+    @GetMapping("/wspt-admission-pacing")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.WsptAdmissionPacingDto>> getWsptAdmissionPacing(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                wsptQueueAdmissionPacingService.scheduleWsptAdmission(storeId),
+                "Điều phối hàng đợi KDS tối ưu tổng thời gian chờ có trọng số Smith WSPT"));
     }
 }

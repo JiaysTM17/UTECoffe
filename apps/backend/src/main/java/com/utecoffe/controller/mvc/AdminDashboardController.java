@@ -180,6 +180,18 @@ public class AdminDashboardController {
     private com.utecoffe.service.WeightedShiftSetCoverService weightedShiftSetCoverService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.BoundedProcurementKnapsackService boundedProcurementKnapsackService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.SeasonalHoltWintersDaypartService seasonalHoltWintersDaypartService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.WsptQueueAdmissionPacingService wsptQueueAdmissionPacingService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.PrincipalComponentMenuPcaService principalComponentMenuPcaService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -320,6 +332,18 @@ public class AdminDashboardController {
             }
             if (weightedShiftSetCoverService != null) {
                 model.addAttribute("shiftSetCover", weightedShiftSetCoverService.solveOptimalShiftCover(1L));
+            }
+            if (boundedProcurementKnapsackService != null) {
+                model.addAttribute("budgetedPoKnapsack", boundedProcurementKnapsackService.optimizeBudgetedRestock(1L, null));
+            }
+            if (seasonalHoltWintersDaypartService != null) {
+                model.addAttribute("holtWintersIntraday", seasonalHoltWintersDaypartService.forecastIntradayDayparts(1L));
+            }
+            if (wsptQueueAdmissionPacingService != null) {
+                model.addAttribute("wsptAdmissionPacing", wsptQueueAdmissionPacingService.scheduleWsptAdmission(1L));
+            }
+            if (principalComponentMenuPcaService != null) {
+                model.addAttribute("menuPcaBiplot", principalComponentMenuPcaService.projectMenuOntoPrincipalComponents());
             }
         } catch (Exception ignored) {}
 

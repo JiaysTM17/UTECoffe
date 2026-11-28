@@ -26,6 +26,17 @@ public class StoreRestController {
     @Autowired
     private com.utecoffe.service.MinimumSpanningStoreNetworkService minimumSpanningStoreNetworkService;
 
+    @Autowired
+    private com.utecoffe.service.BellmanFordTransferRelayService bellmanFordTransferRelayService;
+
+    @GetMapping("/transfer-relays/{sourceStoreId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BranchTransferRelayDto>> getTransferRelays(
+            @PathVariable Long sourceStoreId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                bellmanFordTransferRelayService.computeMinCostTransferRelays(sourceStoreId),
+                "Tìm tuyến trung chuyển lạnh đa chặng Bellman-Ford tối thiểu hóa cước & hư hao"));
+    }
+
     @GetMapping("/supply-mst")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreSupplyBackboneDto>> getSupplyMstBackbone() {
         return ResponseEntity.ok(ApiResponse.success(

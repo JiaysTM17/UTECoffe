@@ -75,6 +75,9 @@ public class ProductRestController {
     private com.utecoffe.service.SpectralMenuEmbeddingService spectralMenuEmbeddingService;
 
     @Autowired
+    private com.utecoffe.service.PrincipalComponentMenuPcaService principalComponentMenuPcaService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -275,5 +278,12 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 spectralMenuEmbeddingService.embedMenuSpectralManifold(),
                 "Nhúng bản đồ phổ thực đơn 2D bằng vectơ riêng Laplacian chuẩn hóa"));
+    }
+
+    @GetMapping("/pca-biplot")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuPcaBiplotDto>> getPcaBiplot() {
+        return ResponseEntity.ok(ApiResponse.success(
+                principalComponentMenuPcaService.projectMenuOntoPrincipalComponents(),
+                "Giảm chiều dữ liệu 4D sản phẩm về không gian thành phần chính PCA"));
     }
 }

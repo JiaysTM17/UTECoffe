@@ -56,6 +56,28 @@ public class KdsRestController {
     @Autowired
     private com.utecoffe.service.WeightedShiftSetCoverService weightedShiftSetCoverService;
 
+    @Autowired
+    private com.utecoffe.service.SeasonalHoltWintersDaypartService seasonalHoltWintersDaypartService;
+
+    @Autowired
+    private com.utecoffe.service.WsptQueueAdmissionPacingService wsptQueueAdmissionPacingService;
+
+    @GetMapping("/intraday-dayparts/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HoltWintersIntradayDto>> getIntradayDayparts(
+            @PathVariable("storeId") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                seasonalHoltWintersDaypartService.forecastIntradayDayparts(storeId),
+                "Dự báo lưu lượng 5 khung giờ trong ngày bằng Holt-Winters Seasonal Smoothing"));
+    }
+
+    @GetMapping("/wspt-pacing/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.WsptAdmissionPacingDto>> getWsptPacing(
+            @PathVariable("storeId") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                wsptQueueAdmissionPacingService.scheduleWsptAdmission(storeId),
+                "Điều phối hàng đợi KDS theo quy tắc Smith WSPT & cảnh báo tiết lưu giờ cao điểm"));
+    }
+
     @GetMapping("/ewma-quality/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EwmaServiceQualityDto>> getEwmaQuality(
             @PathVariable("storeId") Long storeId,
