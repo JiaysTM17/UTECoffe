@@ -126,6 +126,15 @@ public class AdminDashboardController {
     private com.utecoffe.service.GraphFraudRingDetectionService graphFraudRingDetectionService;
 
     @Autowired(required = false)
+    private com.utecoffe.service.ThompsonSamplingPromoService thompsonSamplingPromoService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.MenuDemandShiftService menuDemandShiftService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.HmmCustomerStateService hmmCustomerStateService;
+
+    @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
     @GetMapping("/dashboard")
@@ -212,6 +221,15 @@ public class AdminDashboardController {
             }
             if (graphFraudRingDetectionService != null) {
                 model.addAttribute("fraudRingReport", graphFraudRingDetectionService.detectCollusionFraudRings(150));
+            }
+            if (thompsonSamplingPromoService != null) {
+                model.addAttribute("thompsonCampaigns", thompsonSamplingPromoService.evaluateCampaignArms());
+            }
+            if (menuDemandShiftService != null) {
+                model.addAttribute("menuDemandDrift", menuDemandShiftService.analyzeDemandShiftAndTrends(8));
+            }
+            if (hmmCustomerStateService != null) {
+                model.addAttribute("hmmCustomerStates", hmmCustomerStateService.decodeCustomerCadenceStates(10));
             }
         } catch (Exception ignored) {}
 

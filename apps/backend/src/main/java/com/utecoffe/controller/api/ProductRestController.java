@@ -51,6 +51,9 @@ public class ProductRestController {
     private com.utecoffe.service.CaffeinePharmacokineticsService caffeinePharmacokineticsService;
 
     @Autowired
+    private com.utecoffe.service.MenuDemandShiftService menuDemandShiftService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -183,5 +186,13 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 caffeinePharmacokineticsService.analyzeCaffeineProfileAndRecommend(userId, hour, bedtimeHour, halfLifeHours),
                 "Hồ sơ dược động học Caffeine cá nhân hóa & gợi ý món bảo vệ giấc ngủ"));
+    }
+
+    @GetMapping("/demand-drift")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuDemandDriftDto>> getMenuDemandDrift(
+            @RequestParam(value = "limit", defaultValue = "8") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuDemandShiftService.analyzeDemandShiftAndTrends(limit),
+                "Cảnh báo dịch chuyển xu hướng thực đơn Jensen-Shannon & Mann-Kendall"));
     }
 }

@@ -26,6 +26,17 @@ public class ReservationRestController {
     @Autowired
     private com.utecoffe.service.ReservationYieldService reservationYieldService;
 
+    @Autowired
+    private com.utecoffe.service.SeatingBidPriceRevenueService seatingBidPriceRevenueService;
+
+    @GetMapping("/bid-price/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.TableBidPriceControlDto>> getBidPriceGating(
+            @PathVariable Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                seatingBidPriceRevenueService.computeBidPriceGating(storeId),
+                "Ngưỡng giá bóng Bid-Price DP và điều tiết giữ bàn giờ cao điểm"));
+    }
+
     @GetMapping("/smart-slots/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ReservationYieldPlanDto>> getSmartSlots(
             @PathVariable Long storeId,
