@@ -39,6 +39,12 @@ public class ProductRestController {
     private com.utecoffe.service.MenuEngineeringService menuEngineeringService;
 
     @Autowired
+    private com.utecoffe.service.SmartComboBundleService smartComboBundleService;
+
+    @Autowired
+    private com.utecoffe.service.BeverageThermodynamicsService beverageThermodynamicsService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -127,5 +133,24 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 menuEngineeringService.analyzeMenuPortfolio(storeId),
                 "Ma trận kỹ thuật thực đơn Kasavana-Smith & tối ưu lợi nhuận"));
+    }
+
+    @GetMapping("/smart-combos")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SmartComboBundleDto>> getSmartCombos(
+            @RequestParam(value = "limit", defaultValue = "6") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                smartComboBundleService.synthesizeParetoCombos(limit),
+                "Gợi ý Combo Cà phê & Bánh nướng tối ưu đa mục tiêu Pareto-TOPSIS"));
+    }
+
+    @GetMapping("/{id}/thermodynamics")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BeverageThermodynamicsDto>> getBeverageThermodynamics(
+            @PathVariable("id") Long id,
+            @RequestParam(value = "transitMinutes", defaultValue = "20") int transitMinutes,
+            @RequestParam(value = "ambientTempC", defaultValue = "32.0") double ambientTempC,
+            @RequestParam(value = "thermalBag", defaultValue = "true") boolean thermalBag) {
+        return ResponseEntity.ok(ApiResponse.success(
+                beverageThermodynamicsService.simulateBeverageThermalAndTdsKinetics(id, transitMinutes, ambientTempC, thermalBag),
+                "Dự báo nhiệt độ thưởng thức & chỉ số TDS chuẩn SCA khi giao hàng"));
     }
 }

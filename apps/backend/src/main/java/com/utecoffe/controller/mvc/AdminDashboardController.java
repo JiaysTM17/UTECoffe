@@ -92,6 +92,9 @@ public class AdminDashboardController {
     @Autowired
     private PurchaseOrderRepository purchaseOrderRepository;
 
+    @Autowired(required = false)
+    private PurchaseOrderItemRepository purchaseOrderItemRepository;
+
     @Autowired
     private RecipeRepository recipeRepository;
 
@@ -109,6 +112,9 @@ public class AdminDashboardController {
 
     @Autowired(required = false)
     private com.utecoffe.service.CustomerLifetimeValueService customerLifetimeValueService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.MerkleLedgerIntegrityService merkleLedgerIntegrityService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
@@ -567,15 +573,80 @@ public class AdminDashboardController {
 
     @PostMapping("/suppliers/po/{id}/status")
     @ResponseBody
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> updatePoStatus(@PathVariable Long id, @RequestParam String status) {
         Optional<PurchaseOrder> opt = purchaseOrderRepository.findById(id);
-        if (opt.isPresent()) {
-            PurchaseOrder po = opt.get();
-            po.setStatus(status);
-            purchaseOrderRepository.save(po);
-            return ResponseEntity.ok(Map.of("success", true, "status", status));
+        if (opt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Không tìm thấy đơn đặt hàng PO"));
         }
-        return ResponseEntity.badRequest().body(Map.of("success", false));
+        PurchaseOrder po = opt.get();
+        String currentStatus = po.getStatus() != null ? po.getStatus().trim().toUpperCase() : "DRAFT";
+        String targetStatus = status != null ? status.trim().toUpperCase() : currentStatus;
+
+        if (currentStatus.equals(targetStatus)) {
+            return ResponseEntity.ok(Map.of("success", true, "status", currentStatus, "idempotent", true));
+        }
+        if ("RECEIVED".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Đơn PO đã kết thúc ở trạng thái " + currentStatus + ", không thể chuyển sang " + targetStatus));
+        }
+
+        // When PO transitions to RECEIVED, automatically receive items into StoreInventory & update WAC cost
+        int stockedLines = 0;
+        if ("RECEIVED".equals(targetStatus) && purchaseOrderItemRepository != null && po.getStore() != null) {
+            List<PurchaseOrderItem> items = purchaseOrderItemRepository.findByPurchaseOrderId(po.getId());
+            if (items != null) {
+                for (PurchaseOrderItem item : items) {
+                    if (item == null || item.getIngredient() == null || item.getQuantity() == null || item.getQuantity().signum() <= 0) {
+                        continue;
+                    }
+                    Ingredient ing = item.getIngredient();
+                    BigDecimal inQty = item.getQuantity();
+                    BigDecimal inUnitCost = item.getUnitCost() != null ? item.getUnitCost() : BigDecimal.ZERO;
+
+                    StoreInventory inv = storeInventoryRepository
+                            .findByStoreIdAndIngredientId(po.getStore().getId(), ing.getId())
+                            .orElseGet(() -> StoreInventory.builder()
+                                    .store(po.getStore())
+                                    .ingredient(ing)
+                                    .currentStock(BigDecimal.ZERO)
+                                    .safetyStock(ing.getMinThreshold() != null ? ing.getMinThreshold() : BigDecimal.valueOf(100))
+                                    .build());
+
+                    BigDecimal oldStock = inv.getCurrentStock() != null ? inv.getCurrentStock().max(BigDecimal.ZERO) : BigDecimal.ZERO;
+                    BigDecimal newStock = oldStock.add(inQty);
+
+                    // Weighted Moving Average Cost (WAC): (oldStock * oldCost + inQty * inUnitCost) / newStock
+                    if (inUnitCost.signum() > 0 && newStock.signum() > 0 && ingredientRepository != null) {
+                        BigDecimal oldCost = ing.getCurrentCostPrice() != null ? ing.getCurrentCostPrice().max(BigDecimal.ZERO) : inUnitCost;
+                        BigDecimal wac = oldStock.multiply(oldCost).add(inQty.multiply(inUnitCost))
+                                .divide(newStock, 2, java.math.RoundingMode.HALF_UP);
+                        ing.setCurrentCostPrice(wac);
+                        ingredientRepository.save(ing);
+                    }
+
+                    inv.setCurrentStock(newStock);
+                    inv.setLastRestockedAt(LocalDateTime.now());
+                    storeInventoryRepository.save(inv);
+
+                    if (inventoryLogRepository != null) {
+                        inventoryLogRepository.save(InventoryLog.builder()
+                                .store(po.getStore())
+                                .ingredient(ing)
+                                .quantityChange(inQty)
+                                .transactionType(com.utecoffe.enums.InventoryTransactionType.IMPORT)
+                                .note("Nhập kho tự động theo đơn mua PO #" + po.getOrderCode())
+                                .build());
+                    }
+                    stockedLines++;
+                }
+            }
+        }
+
+        po.setStatus(targetStatus);
+        purchaseOrderRepository.save(po);
+        return ResponseEntity.ok(Map.of("success", true, "status", targetStatus, "stockedLines", stockedLines));
     }
 
     @GetMapping("/recipes")
@@ -664,6 +735,14 @@ public class AdminDashboardController {
     public ResponseEntity<com.utecoffe.dto.response.MarkovClvSummaryDto> getMarkovClvApi(
             @RequestParam(defaultValue = "12") int horizonMonths) {
         return ResponseEntity.ok(customerLifetimeValueService.evaluatePortfolioMarkovClv(horizonMonths));
+    }
+
+    @GetMapping("/api/audit/merkle-proof")
+    @ResponseBody
+    public ResponseEntity<com.utecoffe.dto.response.MerkleAuditProofDto> getMerkleProofApi(
+            @RequestParam(defaultValue = "PAYMENTS") String scope,
+            @RequestParam(defaultValue = "0") int leafIndex) {
+        return ResponseEntity.ok(merkleLedgerIntegrityService.auditLedgerAndGenerateProof(scope, leafIndex));
     }
 
     @GetMapping("/audit-logs")

@@ -119,12 +119,23 @@ public class OrderServiceImpl implements OrderService {
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new IllegalArgumentException("Giỏ hàng trống, không thể tạo đơn hàng");
         }
+        int totalOrderCups = 0;
         for (OrderCreateRequest.OrderItemRequest it : request.getItems()) {
             if (it == null || it.getProductId() == null) {
                 throw new IllegalArgumentException("Sản phẩm trong đơn hàng không hợp lệ");
             }
             if (it.getQuantity() == null || it.getQuantity() < 1 || it.getQuantity() > MAX_QTY_PER_LINE) {
                 throw new IllegalArgumentException("Số lượng mỗi món phải từ 1 đến " + MAX_QTY_PER_LINE);
+            }
+            totalOrderCups += it.getQuantity();
+        }
+        if (totalOrderCups > 200) {
+            throw new IllegalArgumentException("Đơn hàng vượt quá giới hạn 200 phần tự động. Vui lòng liên hệ bộ phận Tiệc & Doanh Nghiệp (1900 2026).");
+        }
+        if (request.getRecipientPhone() != null && !request.getRecipientPhone().isBlank()) {
+            String digitsOnly = request.getRecipientPhone().replaceAll("[\\s\\-\\.\\+()]", "");
+            if (!digitsOnly.matches("^\\d{8,15}$")) {
+                throw new IllegalArgumentException("Số điện thoại người nhận không hợp lệ");
             }
         }
         com.utecoffe.enums.OrderType resolvedOrderType = request.getOrderType() != null
@@ -243,11 +254,13 @@ public class OrderServiceImpl implements OrderService {
             subtotal = subtotal.add(itemSubtotal);
         }
 
-        // Coupon calculation & shipping privilege
+        // Coupon calculation & shipping privilege (with Pessimistic Row Lock against concurrent quota oversell)
         BigDecimal discount = BigDecimal.ZERO;
         if (request.getCouponCode() != null && !request.getCouponCode().isBlank()) {
             String cleanCode = request.getCouponCode().trim().toUpperCase();
-            Coupon coupon = couponRepository.findByCodeAndIsActiveTrue(cleanCode).orElse(null);
+            Coupon coupon = couponRepository.findWithLockByCodeAndIsActiveTrue(cleanCode)
+                    .or(() -> couponRepository.findByCodeAndIsActiveTrue(cleanCode))
+                    .orElse(null);
             if (isCouponEligible(coupon, subtotal, LocalDateTime.now(), user != null ? user.getId() : null)) {
                 if (cleanCode.startsWith("FREESHIP")) {
                     savedOrder.setShippingFee(BigDecimal.ZERO);
@@ -437,6 +450,10 @@ public class OrderServiceImpl implements OrderService {
         }
 
         order.setStatus(newStatus);
+        if (newStatus == OrderStatus.CANCELLED && note != null && !note.isBlank()) {
+            String trimmedReason = note.trim();
+            order.setCancelReason(trimmedReason.length() > 250 ? trimmedReason.substring(0, 250) : trimmedReason);
+        }
         Order updated = orderRepository.save(order);
 
         // If order moves to PREPARING, deduct ingredients BOM

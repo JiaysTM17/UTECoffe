@@ -66,6 +66,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.CustomerLifetimeValueService customerLifetimeValueService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.StableMatchingDispatchService stableMatchingDispatchService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MerkleLedgerIntegrityService merkleLedgerIntegrityService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MonteCarloSimulationService monteCarloSimulationService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SmartComboBundleService smartComboBundleService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BeverageThermodynamicsService beverageThermodynamicsService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -306,5 +321,56 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 customerLifetimeValueService.evaluatePortfolioMarkovClv(horizonMonths),
                 "Dự báo giá trị vòng đời khách hàng (CLV) theo chuỗi Markov rời rạc hoàn tất"));
+    }
+
+    @Operation(summary = "Gale-Shapley Deferred Acceptance Stable Matching for Barista Stations & Thermal Couriers")
+    @GetMapping("/stable-matching-dispatch")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StableMatchingDispatchDto>> computeStableMatching(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                stableMatchingDispatchService.computeStableStoreDispatch(storeId),
+                "Ghép cặp ổn định Gale-Shapley không cặp chặn cho quầy Barista & Shipper hoàn tất"));
+    }
+
+    @Operation(summary = "RFC-6962 SHA-256 Merkle Tree Financial & Loyalty Ledger Inclusion Proof Verifier")
+    @GetMapping("/merkle-audit-proof")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MerkleAuditProofDto>> verifyMerkleLedger(
+            @RequestParam(defaultValue = "PAYMENTS") String scope,
+            @RequestParam(defaultValue = "0") int leafIndex) {
+        return ResponseEntity.ok(ApiResponse.success(
+                merkleLedgerIntegrityService.auditLedgerAndGenerateProof(scope, leafIndex),
+                "Xác thực toàn vẹn sổ cái giao dịch bằng cây băm mật mã SHA-256 Merkle hoàn tất"));
+    }
+
+    @Operation(summary = "Discrete-Event Monte Carlo Rush-Hour Queueing & BOM Stockout Risk Simulator (VaR_95 / CVaR_95)")
+    @GetMapping("/monte-carlo-rush")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MonteCarloRushSimulationDto>> simulateMonteCarloRush(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(defaultValue = "3") int activeBaristas,
+            @RequestParam(defaultValue = "120") int windowMinutes) {
+        return ResponseEntity.ok(ApiResponse.success(
+                monteCarloSimulationService.simulatePeakRushRisk(storeId, activeBaristas, windowMinutes),
+                "Mô phỏng rủi ro giờ cao điểm Monte Carlo (VaR_95 & CVaR_95) hoàn tất"));
+    }
+
+    @Operation(summary = "3D Multi-Objective Pareto Skyline + TOPSIS Optimal Coffee & Pastry Bundle Synthesizer")
+    @GetMapping("/pareto-combo-bundles")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SmartComboBundleDto>> synthesizeParetoCombos(
+            @RequestParam(defaultValue = "6") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                smartComboBundleService.synthesizeParetoCombos(limit),
+                "Tổng hợp gói Combo tối ưu đa mục tiêu Pareto Skyline & TOPSIS hoàn tất"));
+    }
+
+    @Operation(summary = "Newton's Law of Cooling / Ice-Melt Dilution & SCA Gold Cup TDS Extraction Kinetics")
+    @GetMapping("/beverage-thermodynamics")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BeverageThermodynamicsDto>> simulateThermodynamics(
+            @RequestParam(required = false) Long productId,
+            @RequestParam(defaultValue = "20") int transitMinutes,
+            @RequestParam(defaultValue = "32.0") double ambientTempC,
+            @RequestParam(defaultValue = "true") boolean thermalBag) {
+        return ResponseEntity.ok(ApiResponse.success(
+                beverageThermodynamicsService.simulateBeverageThermalAndTdsKinetics(productId, transitMinutes, ambientTempC, thermalBag),
+                "Mô phỏng động học truyền nhiệt Newton & bảo toàn chiết xuất SCA Gold Cup hoàn tất"));
     }
 }

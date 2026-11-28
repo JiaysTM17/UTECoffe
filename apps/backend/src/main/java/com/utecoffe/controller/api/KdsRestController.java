@@ -29,6 +29,30 @@ public class KdsRestController {
     @Autowired
     private com.utecoffe.service.WorkforceSchedulingService workforceSchedulingService;
 
+    @Autowired
+    private com.utecoffe.service.StableMatchingDispatchService stableMatchingDispatchService;
+
+    @Autowired
+    private com.utecoffe.service.MonteCarloSimulationService monteCarloSimulationService;
+
+    @GetMapping("/stable-matching/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StableMatchingDispatchDto>> getStableMatching(
+            @PathVariable("storeId") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                stableMatchingDispatchService.computeStableStoreDispatch(storeId),
+                "Phân bổ ổn định Gale-Shapley cho quầy Barista và đội ngũ giao hàng"));
+    }
+
+    @GetMapping("/monte-carlo-risk/{storeId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MonteCarloRushSimulationDto>> getMonteCarloRushRisk(
+            @PathVariable("storeId") Long storeId,
+            @RequestParam(value = "activeBaristas", defaultValue = "3") int activeBaristas,
+            @RequestParam(value = "windowMinutes", defaultValue = "120") int windowMinutes) {
+        return ResponseEntity.ok(ApiResponse.success(
+                monteCarloSimulationService.simulatePeakRushRisk(storeId, activeBaristas, windowMinutes),
+                "Mô phỏng tải giờ cao điểm Monte Carlo & rủi ro thiếu hụt nguyên liệu"));
+    }
+
     @GetMapping("/staffing/{storeId}")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.WorkforceSchedulePlanDto>> getShiftStaffing(
             @PathVariable("storeId") Long storeId,

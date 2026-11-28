@@ -167,7 +167,9 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     @Override
     public LoyaltyCard getCardByUserId(Long userId) {
         if (userId == null) return null;
-        return loyaltyCardRepository.findByUserId(userId).orElse(null);
+        return loyaltyCardRepository.findWithLockByUserId(userId)
+                .or(() -> loyaltyCardRepository.findByUserId(userId))
+                .orElse(null);
     }
 
     @Override

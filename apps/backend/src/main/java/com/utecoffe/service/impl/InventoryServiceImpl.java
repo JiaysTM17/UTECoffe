@@ -29,17 +29,42 @@ public class InventoryServiceImpl implements InventoryService {
     @Autowired(required = false)
     private StoreRepository storeRepository;
 
+    /** Computes recipe volume multiplier by cup size (S/default = 1.0x, M = 1.15x, L = 1.30x). */
+    public static BigDecimal resolveSizeVolumeMultiplier(ProductSize size) {
+        if (size == null || size.getSizeName() == null) {
+            return BigDecimal.ONE;
+        }
+        String s = size.getSizeName().trim().toUpperCase();
+        if (s.equals("L") || s.startsWith("L ") || s.startsWith("SIZE L") || s.contains("(LARGE)") || s.contains("(VENTI)")) {
+            return BigDecimal.valueOf(1.30);
+        }
+        if (s.equals("M") || s.startsWith("M ") || s.startsWith("SIZE M") || s.contains("(GRANDE)")) {
+            return BigDecimal.valueOf(1.15);
+        }
+        return BigDecimal.ONE;
+    }
+
     @Override
     public boolean verifyStockForOrder(Order order) {
+        if (order == null || order.getId() == null || order.getStore() == null) {
+            return true;
+        }
         List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
+        if (items == null) return true;
         for (OrderItem item : items) {
+            if (item == null || item.getProduct() == null) continue;
+            BigDecimal sizeMult = resolveSizeVolumeMultiplier(item.getProductSize());
             List<Recipe> recipes = recipeRepository.findByProductId(item.getProduct().getId());
+            if (recipes == null) continue;
             for (Recipe recipe : recipes) {
-                BigDecimal needed = recipe.getQuantityRequired().multiply(BigDecimal.valueOf(item.getQuantity()));
+                if (recipe == null || recipe.getIngredient() == null || recipe.getQuantityRequired() == null) continue;
+                BigDecimal needed = recipe.getQuantityRequired()
+                        .multiply(BigDecimal.valueOf(item.getQuantity() != null ? item.getQuantity() : 1))
+                        .multiply(sizeMult);
                 StoreInventory inventory = storeInventoryRepository
                         .findByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId())
                         .orElse(null);
-                if (inventory == null || inventory.getCurrentStock().compareTo(needed) < 0) {
+                if (inventory == null || inventory.getCurrentStock() == null || inventory.getCurrentStock().compareTo(needed) < 0) {
                     return false;
                 }
             }
@@ -52,7 +77,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     @Transactional
     public void deductStockForOrder(Order order) {
-        if (order == null || order.getId() == null) {
+        if (order == null || order.getId() == null || order.getStore() == null) {
             return;
         }
 
@@ -63,12 +88,20 @@ public class InventoryServiceImpl implements InventoryService {
         }
 
         List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
+        if (items == null) return;
         for (OrderItem item : items) {
+            if (item == null || item.getProduct() == null) continue;
+            BigDecimal sizeMult = resolveSizeVolumeMultiplier(item.getProductSize());
             List<Recipe> recipes = recipeRepository.findByProductId(item.getProduct().getId());
+            if (recipes == null) continue;
             for (Recipe recipe : recipes) {
-                BigDecimal needed = recipe.getQuantityRequired().multiply(BigDecimal.valueOf(item.getQuantity()));
+                if (recipe == null || recipe.getIngredient() == null || recipe.getQuantityRequired() == null) continue;
+                BigDecimal needed = recipe.getQuantityRequired()
+                        .multiply(BigDecimal.valueOf(item.getQuantity() != null ? item.getQuantity() : 1))
+                        .multiply(sizeMult);
                 StoreInventory inventory = storeInventoryRepository
-                        .findByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId())
+                        .findWithLockByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId())
+                        .or(() -> storeInventoryRepository.findByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId()))
                         .orElse(null);
 
                 if (inventory != null) {
