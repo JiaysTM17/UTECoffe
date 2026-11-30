@@ -5,7 +5,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "categories")
+@Table(name = "categories", indexes = {
+    @Index(name = "idx_categories_active_order", columnList = "isActive, displayOrder")
+})
 @Getter
 @Setter
 @NoArgsConstructor

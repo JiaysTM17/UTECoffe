@@ -110,8 +110,13 @@ public class AuditLogAspect {
     private String getClientIp(HttpServletRequest request) {
         String xf = request.getHeader("X-Forwarded-For");
         if (xf != null && !xf.isEmpty()) {
-            return xf.split(",")[0].trim();
+            String first = xf.split(",")[0].trim();
+            if (!first.isEmpty() && first.length() <= 45 && first.matches("[0-9a-fA-F:.]+")) {
+                return first;
+            }
         }
-        return request.getRemoteAddr();
+        String remote = request.getRemoteAddr();
+        if (remote == null || remote.isBlank()) return "127.0.0.1";
+        return remote.length() > 45 ? remote.substring(0, 45) : remote;
     }
 }

@@ -96,6 +96,141 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.GraphFraudRingDetectionService graphFraudRingDetectionService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SeatingBidPriceRevenueService seatingBidPriceRevenueService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ThompsonSamplingPromoService thompsonSamplingPromoService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.HmmCustomerStateService hmmCustomerStateService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ClarkeWrightFleetService clarkeWrightFleetService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MenuDemandShiftService menuDemandShiftService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.JohnsonFlowShopKdsService johnsonFlowShopKdsService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.HungarianDispatchService hungarianDispatchService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SvdLatentFactorRecommenderService svdLatentFactorRecommenderService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ColdChainBinPackingService coldChainBinPackingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ConformalRevenueForecastService conformalRevenueForecastService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BeanHopperSlottingService beanHopperSlottingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.LaborEfficiencyFrontierService laborEfficiencyFrontierService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.StreamingSketchAnalyticsService streamingSketchAnalyticsService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.NewsvendorRiskPoolingService newsvendorRiskPoolingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ProductAffinitiesCommunityService productAffinitiesCommunityService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.VickreyComboAuctionService vickreyComboAuctionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.EspressoExtractionKalmanService espressoExtractionKalmanService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ErlangStaffingQueueService erlangStaffingQueueService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.PageRankMenuInfluenceService pageRankMenuInfluenceService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.CusumShrinkageMonitorService cusumShrinkageMonitorService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.RoastCurvePidControlService roastCurvePidControlService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MultiEchelonSafetyStockService multiEchelonSafetyStockService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.KaplanMeierChurnSurvivalService kaplanMeierChurnSurvivalService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ColdBrewSteepDiffusionService coldBrewSteepDiffusionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.QuadraticMarkowitzMenuService quadraticMarkowitzMenuService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MinimumSpanningStoreNetworkService minimumSpanningStoreNetworkService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WilcoxonAbCampaignTestService wilcoxonAbCampaignTestService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SpectralMenuEmbeddingService spectralMenuEmbeddingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ExponentialMovingEwmaBaristaService exponentialMovingEwmaBaristaService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WeightedShiftSetCoverService weightedShiftSetCoverService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BoundedProcurementKnapsackService boundedProcurementKnapsackService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SeasonalHoltWintersDaypartService seasonalHoltWintersDaypartService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BellmanFordTransferRelayService bellmanFordTransferRelayService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.PrincipalComponentMenuPcaService principalComponentMenuPcaService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WsptQueueAdmissionPacingService wsptQueueAdmissionPacingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.EdmondsKarpBarFlowService edmondsKarpBarFlowService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ContextualLinUcbPairingService contextualLinUcbPairingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ShapleyBundleAttributionService shapleyBundleAttributionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.AcousticRoastSpectralService acousticRoastSpectralService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ParetoSkylineMenuService paretoSkylineMenuService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.EspressoEquipmentMdpService espressoEquipmentMdpService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.KMeansStoreClusterService kMeansStoreClusterService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.TopologicalPrepDagService topologicalPrepDagService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.NaiveBayesReviewSentimentService naiveBayesReviewSentimentService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ChebyshevBlendCenterService chebyshevBlendCenterService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -438,5 +573,410 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 graphFraudRingDetectionService.detectCollusionFraudRings(maxOrdersWindow),
                 "Phát hiện cụm tài khoản trục lợi voucher & đơn ảo bằng đồ thị thuộc tính chung và Personalized PageRank hoàn tất"));
+    }
+
+    @Operation(summary = "EMSR-b / Bid-Price Displacement DP + 1/e Optimal Stopping Table Yield Gatekeeper")
+    @GetMapping("/table-bid-price")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.TableBidPriceControlDto>> computeTableBidPrice(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                seatingBidPriceRevenueService.computeBidPriceGating(storeId),
+                "Kiểm soát doanh thu bàn bằng giá bóng Bid-Price DP và ngưỡng dừng tối ưu 1/e hoàn tất"));
+    }
+
+    @Operation(summary = "Bayesian Beta-Bernoulli Thompson Sampling Promotional Campaign Bandit")
+    @GetMapping("/thompson-campaigns")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ThompsonSamplingCampaignDto>> optimizeCampaignBandits() {
+        return ResponseEntity.ok(ApiResponse.success(
+                thompsonSamplingPromoService.evaluateCampaignArms(),
+                "Phân bổ lưu lượng chiến dịch ưu đãi tối ưu theo Bayesian Thompson Sampling hoàn tất"));
+    }
+
+    @Operation(summary = "3-State Hidden Markov Model (HMM) + Log-Space Viterbi Customer Drift Decoder")
+    @GetMapping("/hmm-customer-states")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HmmCustomerStateReportDto>> decodeHmmCustomerStates(
+            @RequestParam(defaultValue = "12") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                hmmCustomerStateService.decodeCustomerCadenceStates(limit),
+                "Giải mã chuỗi trạng thái ẩn hành vi khách hàng bằng thuật toán Viterbi HMM hoàn tất"));
+    }
+
+    @Operation(summary = "Capacitated Clarke-Wright Savings VRP Multi-Courier Thermal Fleet Dispatch")
+    @GetMapping("/clarke-wright-fleet")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ClarkeWrightFleetPlanDto>> optimizeFleetDispatch(
+            @RequestParam(defaultValue = "1") Long storeId,
+            @RequestParam(defaultValue = "10") int maxCupsPerRider,
+            @RequestParam(defaultValue = "35") int maxSlaMinutes) {
+        return ResponseEntity.ok(ApiResponse.success(
+                clarkeWrightFleetService.optimizeFleetDispatch(storeId, maxCupsPerRider, maxSlaMinutes),
+                "Gom cụm định tuyến đa tài xế Clarke-Wright Savings VRP theo chuẩn nhiệt độ hoàn tất"));
+    }
+
+    @Operation(summary = "Jensen-Shannon Divergence + PSI + Mann-Kendall Menu Demand Drift Monitor")
+    @GetMapping("/menu-demand-drift")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuDemandDriftDto>> analyzeMenuDemandDrift(
+            @RequestParam(defaultValue = "8") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuDemandShiftService.analyzeDemandShiftAndTrends(limit),
+                "Phân tích dịch chuyển cơ cấu nhu cầu thực đơn bằng Jensen-Shannon & Mann-Kendall hoàn tất"));
+    }
+
+    @Operation(summary = "Johnson's Exact O(N log N) Two-Stage Barista Flow-Shop Makespan Scheduling")
+    @GetMapping("/kds-flow-shop")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.FlowShopMakespanPlanDto>> optimizeKdsFlowShop(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                johnsonFlowShopKdsService.optimizeBaristaFlowShop(storeId),
+                "Lập lịch 2 công đoạn Barista tối thiểu hóa tổng thời gian hoàn thành theo định lý Johnson hoàn tất"));
+    }
+
+    @Operation(summary = "Kuhn-Munkres (Hungarian) O(N^3) Minimum-Weight Bipartite Courier-Order Assignment")
+    @GetMapping("/hungarian-dispatch")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HungarianAssignmentPlanDto>> solveHungarianDispatch(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                hungarianDispatchService.solveOptimalRiderOrderAssignment(storeId),
+                "Phân công ghép cặp shipper-đơn hàng chi phí nhỏ nhất bằng thuật toán Hungarian O(N^3) hoàn tất"));
+    }
+
+    @Operation(summary = "L2-Regularized Biased SVD Matrix Factorization (Coordinate ALS Latent Taste Recommender)")
+    @GetMapping("/latent-factor-svd")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LatentFactorRecommendationDto>> recommendViaSvd(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(defaultValue = "6") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                svdLatentFactorRecommenderService.recommendViaAlsMatrixFactorization(userId, limit),
+                "Khuyến nghị đồ uống từ phân rã ma trận nhân tử ẩn Biased SVD hoàn tất"));
+    }
+
+    @Operation(summary = "Thermal-Zone Segregated Best-Fit Decreasing (BFD) Cold-Chain Storage Bin Packing")
+    @GetMapping("/cold-chain-packing")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdChainPackingPlanDto>> optimizeColdChainPacking(
+            @RequestParam(defaultValue = "1") Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coldChainBinPackingService.optimizeColdStorageAndShowcase(storeId),
+                "Tối ưu sắp xếp kho lạnh & tủ bánh theo phân vùng nhiệt độ bằng Best-Fit Decreasing hoàn tất"));
+    }
+
+    @Operation(summary = "Holt Trend Smoothing + Distribution-Free Split Conformal Revenue Prediction Intervals")
+    @GetMapping("/conformal-revenue-forecast")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ConformalForecastReportDto>> forecastConformalRevenue(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "0.10") double alpha) {
+        return ResponseEntity.ok(ApiResponse.success(
+                conformalRevenueForecastService.forecastRevenueWithConformalBounds(storeId, alpha),
+                "Dự báo doanh thu & sản lượng 7 ngày kèm khoảng tin cậy phi tham số Split Conformal 90% hoàn tất"));
+    }
+
+    @Operation(summary = "Teitz-Bart p-Median Submodular Greedy + Swap Grinder Hopper Optimization")
+    @GetMapping("/grinder-hopper-plan")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.GrinderHopperPlanDto>> getGrinderHopperPlan(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "3") int hopperCount) {
+        return ResponseEntity.ok(ApiResponse.success(
+                beanHopperSlottingService.optimizeGrinderHoppers(storeId, hopperCount),
+                "Tối ưu phân bổ hạt vào phễu máy xay theo thuật toán Teitz-Bart p-Median Swap"));
+    }
+
+    @Operation(summary = "Data Envelopment Analysis (DEA CCR) Store Labor & Asset Efficiency Frontier")
+    @GetMapping("/store-dea-efficiency")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreDeaBenchmarkDto>> getStoreDeaEfficiency() {
+        return ResponseEntity.ok(ApiResponse.success(
+                laborEfficiencyFrontierService.evaluateDeaStoreFrontier(),
+                "Đánh giá đường biên hiệu quả chi nhánh theo Data Envelopment Analysis (DEA CCR)"));
+    }
+
+    @Operation(summary = "HyperLogLog Distinct Customer Estimation & Count-Min Sketch Heavy-Hitter Pairs")
+    @GetMapping("/streaming-sketches")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StreamingSketchReportDto>> getStreamingSketches(
+            @RequestParam(defaultValue = "8") int topK) {
+        return ResponseEntity.ok(ApiResponse.success(
+                streamingSketchAnalyticsService.computeStreamSketches(topK),
+                "Phân tích luồng đơn hàng O(1) bộ nhớ bằng HyperLogLog & Count-Min Sketch"));
+    }
+
+    @Operation(summary = "Newsvendor Critical Fractile & Square-Root Hub Risk-Pooling Perishable Supply")
+    @GetMapping("/newsvendor-risk-pooling")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.NewsvendorPoolingDto>> getNewsvendorRiskPooling() {
+        return ResponseEntity.ok(ApiResponse.success(
+                newsvendorRiskPoolingService.optimizeNewsvendorRiskPooling(),
+                "Tối ưu nhập nguyên liệu tươi sống Newsvendor & phân tích gộp rủi ro Square-Root Risk Pooling"));
+    }
+
+    @Operation(summary = "Louvain Greedy Modularity Community Detection over Menu Co-Purchase Graph")
+    @GetMapping("/menu-communities")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuCommunityGraphDto>> getMenuCommunities() {
+        return ResponseEntity.ok(ApiResponse.success(
+                productAffinitiesCommunityService.detectMenuCommunities(),
+                "Phân cụm cộng đồng thực đơn theo thuật toán Louvain Modularity Maximization"));
+    }
+
+    @Operation(summary = "Vickrey-Clarke-Groves (VCG) Dominant-Strategy Combo Clearing Auction")
+    @GetMapping("/vcg-combo-auction")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuBundleVickreyAuctionDto>> getVcgComboAuction() {
+        return ResponseEntity.ok(ApiResponse.success(
+                vickreyComboAuctionService.evaluateVcgComboAuction(),
+                "Định giá & phân bổ combo đồ uống-bánh ngọt theo cơ chế đấu giá VCG trung thực"));
+    }
+
+    @Operation(summary = "Discrete-Time Kalman Filter for Espresso Burr Drift & Calibration")
+    @GetMapping("/espresso-kalman-drift")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EspressoKalmanTelemetryDto>> getEspressoKalmanDrift(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                espressoExtractionKalmanService.filterEspressoBurrDrift(storeId),
+                "Lọc nhiễu Kalman phát hiện độ trôi đĩa nghiền Espresso & khuyến nghị chỉnh micron"));
+    }
+
+    @Operation(summary = "Exact Multi-Server Erlang-C Queueing Barista Headcount Optimizer")
+    @GetMapping("/erlang-barista-queue")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ErlangStaffingQueueDto>> getErlangBaristaQueue(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "90.0") double targetSlaSeconds,
+            @RequestParam(defaultValue = "15.0") double maxBreachPercent) {
+        return ResponseEntity.ok(ApiResponse.success(
+                erlangStaffingQueueService.optimizeBaristaHeadcount(storeId, targetSlaSeconds, maxBreachPercent),
+                "Tối ưu biên chế Barista giờ cao điểm bằng lý thuyết hàng đợi M/M/c Erlang-C"));
+    }
+
+    @Operation(summary = "Damped PageRank Eigenvector Centrality over Directed Co-Order Graph")
+    @GetMapping("/menu-pagerank")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuPageRankReportDto>> getMenuPageRank(
+            @RequestParam(defaultValue = "8") int topK) {
+        return ResponseEntity.ok(ApiResponse.success(
+                pageRankMenuInfluenceService.rankMenuTrafficAnchors(topK),
+                "Xếp hạng món mỏ neo điều hướng giỏ hàng theo thuật toán PageRank"));
+    }
+
+    @Operation(summary = "Page's Two-Sided CUSUM Ingredient Shrinkage & Over-Pouring Detector")
+    @GetMapping("/cusum-shrinkage")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.IngredientCusumAuditDto>> getCusumShrinkage(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                cusumShrinkageMonitorService.monitorShrinkageCusum(storeId),
+                "Giám sát trôi định lượng & hao hụt nguyên liệu tuần tự bằng Page CUSUM"));
+    }
+
+    @Operation(summary = "Closed-Loop Discrete PID Thermal Curve Controller for Drum Roasting")
+    @GetMapping("/roast-pid-curve")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.RoastCurvePidProfileDto>> getRoastPidCurve(
+            @RequestParam(required = false) String originLot,
+            @RequestParam(defaultValue = "12") int durationMin) {
+        return ResponseEntity.ok(ApiResponse.success(
+                roastCurvePidControlService.simulatePidRoastProfile(originLot, durationMin),
+                "Mô phỏng đường cong nhiệt rang PID vòng kín bảo toàn hương vị Micro-Lot"));
+    }
+
+    @Operation(summary = "Clark-Scarf Guaranteed Service Model Multi-Echelon Base-Stock")
+    @GetMapping("/multi-echelon-gsm")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MultiEchelonInventoryDto>> getMultiEchelonGsm(
+            @RequestParam(defaultValue = "1.96") double serviceZ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                multiEchelonSafetyStockService.optimizeClarkScarfEchelon(serviceZ),
+                "Tối ưu tồn kho an toàn đa tầng Clark-Scarf Guaranteed Service Model"));
+    }
+
+    @Operation(summary = "Kaplan-Meier Non-Parametric Retention Survival Curve + Greenwood CI")
+    @GetMapping("/kaplan-meier-survival")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CustomerSurvivalCurveDto>> getKaplanMeierSurvival() {
+        return ResponseEntity.ok(ApiResponse.success(
+                kaplanMeierChurnSurvivalService.estimateRetentionSurvival(),
+                "Ước lượng đường cong sống còn giữ chân khách hàng Kaplan-Meier"));
+    }
+
+    @Operation(summary = "Nernst-Brunner Cold Brew Extraction Diffusion & Golden-Section Search")
+    @GetMapping("/cold-brew-steep")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdBrewSteepPlanDto>> getColdBrewSteep(
+            @RequestParam(required = false) String beanProfile,
+            @RequestParam(defaultValue = "5.0") double steepTempCelsius) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coldBrewSteepDiffusionService.optimizeColdBrewSteep(beanProfile, steepTempCelsius),
+                "Tối ưu thời gian ủ Cold Brew theo động học khuếch tán & tìm kiếm Golden-Section"));
+    }
+
+    @Operation(summary = "Markowitz Mean-Variance Menu Mix Portfolio Simplex QP")
+    @GetMapping("/markowitz-menu-mix")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MarkowitzMenuFrontierDto>> getMarkowitzMenuMix(
+            @RequestParam(defaultValue = "1.5") double riskAversionLambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                quadraticMarkowitzMenuService.optimizeMenuPortfolio(riskAversionLambda),
+                "Phân bổ tỷ trọng danh mục món biên lợi nhuận Markowitz QP trên Simplex"));
+    }
+
+    @Operation(summary = "Kruskal Minimum Spanning Tree Cold-Chain Commissary Supply Backbone")
+    @GetMapping("/supply-mst-backbone")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreSupplyBackboneDto>> getSupplyMstBackbone() {
+        return ResponseEntity.ok(ApiResponse.success(
+                minimumSpanningStoreNetworkService.computeColdChainMstBackbone(),
+                "Xây dựng cây khung nhỏ nhất (Kruskal MST) tối ưu mạng lưới tiếp tế kho lạnh"));
+    }
+
+    @Operation(summary = "Mann-Whitney U Non-Parametric Promo A/B Significance & Hodges-Lehmann Shift")
+    @GetMapping("/promo-wilcoxon-ab")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.CampaignAbSignificanceDto>> getPromoWilcoxonAb() {
+        return ResponseEntity.ok(ApiResponse.success(
+                wilcoxonAbCampaignTestService.evaluatePromoLiftMannWhitney(),
+                "Kiểm định phi tham số Mann-Whitney U & ước lượng dịch chuyển trung vị Hodges-Lehmann"));
+    }
+
+    @Operation(summary = "Symmetric Normalized Graph Laplacian Spectral 2D Menu Manifold Embedding")
+    @GetMapping("/spectral-menu-embedding")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpectralMenuMapDto>> getSpectralMenuEmbedding() {
+        return ResponseEntity.ok(ApiResponse.success(
+                spectralMenuEmbeddingService.embedMenuSpectralManifold(),
+                "Nhúng không gian phổ thực đơn 2D bằng vectơ riêng Laplacian đối xứng chuẩn hóa"));
+    }
+
+    @Operation(summary = "Roberts EWMA Barista Prep Cycle-Time Control Chart")
+    @GetMapping("/barista-ewma-quality")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EwmaServiceQualityDto>> getBaristaEwmaQuality(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "0.20") double lambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                exponentialMovingEwmaBaristaService.monitorBaristaPrepEwma(storeId, lambda),
+                "Giám sát tốc độ pha chế theo biểu đồ kiểm soát Roberts EWMA"));
+    }
+
+    @Operation(summary = "Exact Bitmask Dynamic Programming Weighted Set-Cover Shift Rostering")
+    @GetMapping("/shift-set-cover")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BalancedShiftCoverDto>> getShiftSetCover(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                weightedShiftSetCoverService.solveOptimalShiftCover(storeId),
+                "Tối ưu phủ 100% khung giờ cao điểm với Bitmask DP Weighted Set Cover"));
+    }
+
+    @Operation(summary = "Bounded Knapsack Dynamic Programming for Working-Capital PO Procurement")
+    @GetMapping("/budgeted-po-knapsack")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ProcurementKnapsackPlanDto>> getBudgetedPoKnapsack(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(required = false) java.math.BigDecimal dailyBudgetVnd) {
+        return ResponseEntity.ok(ApiResponse.success(
+                boundedProcurementKnapsackService.optimizeBudgetedRestock(storeId, dailyBudgetVnd),
+                "Phân bổ đơn mua nguyên liệu tối ưu theo ngân sách bằng Bounded Knapsack DP"));
+    }
+
+    @Operation(summary = "Multiplicative Holt-Winters Triple Exponential Smoothing Intraday Forecast")
+    @GetMapping("/holt-winters-dayparts")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HoltWintersIntradayDto>> getHoltWintersDayparts(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                seasonalHoltWintersDaypartService.forecastIntradayDayparts(storeId),
+                "Dự báo mùa vụ 5 khung giờ trong ngày bằng Holt-Winters Multiplicative"));
+    }
+
+    @Operation(summary = "Bellman-Ford Minimum-Cost Multi-Hop Cold-Chain Transfer Relay")
+    @GetMapping("/bellman-ford-relays")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BranchTransferRelayDto>> getBellmanFordRelays(
+            @RequestParam(required = false) Long sourceStoreId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                bellmanFordTransferRelayService.computeMinCostTransferRelays(sourceStoreId),
+                "Tìm đường trung chuyển lạnh liên chi nhánh tối thiểu chi phí theo Bellman-Ford"));
+    }
+
+    @Operation(summary = "Power-Iteration & Deflation Principal Component Analysis (PCA Menu Biplot)")
+    @GetMapping("/menu-pca-biplot")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuPcaBiplotDto>> getMenuPcaBiplot() {
+        return ResponseEntity.ok(ApiResponse.success(
+                principalComponentMenuPcaService.projectMenuOntoPrincipalComponents(),
+                "Chiếu không gian sản phẩm 4D xuống PC1-PC2 bằng phân tích thành phần chính PCA"));
+    }
+
+    @Operation(summary = "Smith's WSPT Single-Bar KDS Scheduling & Surge Admission Pacing")
+    @GetMapping("/wspt-admission-pacing")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.WsptAdmissionPacingDto>> getWsptAdmissionPacing(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                wsptQueueAdmissionPacingService.scheduleWsptAdmission(storeId),
+                "Điều phối hàng đợi KDS tối ưu tổng thời gian chờ có trọng số Smith WSPT"));
+    }
+
+    @Operation(summary = "Edmonds-Karp Maximum Flow / Min-Cut Bar Fulfillment Bottleneck Analyzer")
+    @GetMapping("/bar-max-flow-mincut")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreFlowBottleneckDto>> getBarMaxFlowMinCut(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                edmondsKarpBarFlowService.analyzeBarMaxFlowMinCut(storeId),
+                "Tìm luồng cực đại & điểm nghẽn Min-Cut tại quầy pha chế theo Edmonds-Karp"));
+    }
+
+    @Operation(summary = "LinUCB Ridge Matrix Inversion Contextual Bandit Beverage Recommender")
+    @GetMapping("/linucb-contextual-slate")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LinUcbDaypartSlateDto>> getLinUcbContextualSlate(
+            @RequestParam(defaultValue = "9") int hour,
+            @RequestParam(defaultValue = "false") boolean rainy,
+            @RequestParam(defaultValue = "0.45") double alpha) {
+        return ResponseEntity.ok(ApiResponse.success(
+                contextualLinUcbPairingService.recommendContextualLinUcb(hour, rainy, alpha),
+                "Gợi ý ngữ cảnh Explore-Exploit với LinUCB Ridge Contextual Bandit"));
+    }
+
+    @Operation(summary = "Exact 2^N Cooperative Game Shapley Value Bundle Attribution")
+    @GetMapping("/shapley-bundle-attribution")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ShapleyMarginFairnessDto>> getShapleyBundleAttribution() {
+        return ResponseEntity.ok(ApiResponse.success(
+                shapleyBundleAttributionService.computeShapleyComboFairness(),
+                "Phân bổ giá trị thặng dư liên kết Combo công bằng theo Shapley Value"));
+    }
+
+    @Operation(summary = "Hann-Windowed DFT Spectral Acoustic First-Crack Roaster Detector")
+    @GetMapping("/acoustic-first-crack-fft")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.AcousticFirstCrackDto>> getAcousticFirstCrackFft(
+            @RequestParam(defaultValue = "64") int windowSamples) {
+        return ResponseEntity.ok(ApiResponse.success(
+                acousticRoastSpectralService.analyzeFirstCrackSpectrum(windowSamples),
+                "Phát hiện tín hiệu nứt hạt rang (First Crack) trong miền tần số DFT/FFT"));
+    }
+
+    @Operation(summary = "3D Multi-Objective Pareto Skyline Menu Frontier & Crowding Distance")
+    @GetMapping("/pareto-menu-skyline")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ParetoSkylineMenuDto>> getParetoMenuSkyline() {
+        return ResponseEntity.ok(ApiResponse.success(
+                paretoSkylineMenuService.computeParetoMenuFrontier(),
+                "Lọc sản phẩm không bị trội đa mục tiêu Pareto Skyline & NSGA-II Crowding Distance"));
+    }
+
+    @Operation(summary = "Infinite-Horizon Discounted MDP Value Iteration Equipment Maintenance")
+    @GetMapping("/equipment-maintenance-mdp")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.EquipmentHealthMdpDto>> getEquipmentMaintenanceMdp(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "0.92") double gamma) {
+        return ResponseEntity.ok(ApiResponse.success(
+                espressoEquipmentMdpService.solveMaintenanceMdp(storeId, gamma),
+                "Tối ưu chính sách bảo trì máy pha bằng MDP Value Iteration"));
+    }
+
+    @Operation(summary = "K-Means++ Store Archetype Clustering & Silhouette Validation")
+    @GetMapping("/store-kmeans-clusters")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreTopologyClustersDto>> getStoreKMeansClusters(
+            @RequestParam(defaultValue = "3") int kClusters) {
+        return ResponseEntity.ok(ApiResponse.success(
+                kMeansStoreClusterService.clusterStoreArchetypes(kClusters),
+                "Phân cụm chi nhánh thông minh K-Means++ & kiểm định Silhouette"));
+    }
+
+    @Operation(summary = "Kahn Topological Sort & CPM Critical Path Recipe Assembly DAG")
+    @GetMapping("/recipe-cpm-dag")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PrepDagCriticalPathDto>> getRecipeCpmDag(
+            @RequestParam(required = false) String drinkName) {
+        return ResponseEntity.ok(ApiResponse.success(
+                topologicalPrepDagService.computeRecipeCriticalPath(drinkName),
+                "Tối ưu tiến độ pha chế song song Kahn Topological Sort & CPM"));
+    }
+
+    @Operation(summary = "Multinomial Naive Bayes Laplace-Smoothed Vietnamese Review Classifier")
+    @GetMapping("/review-sentiment-nb")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ReviewSentimentNbDto>> getReviewSentimentNb() {
+        return ResponseEntity.ok(ApiResponse.success(
+                naiveBayesReviewSentimentService.classifyCustomerReviews(),
+                "Phân loại cảm xúc đánh giá hương vị tiếng Việt theo Multinomial Naive Bayes"));
+    }
+
+    @Operation(summary = "Chebyshev Polytope Max-Min Sensory Tolerance Centering")
+    @GetMapping("/chebyshev-blend-center")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PolytopeBlendMarginDto>> getChebyshevBlendCenter() {
+        return ResponseEntity.ok(ApiResponse.success(
+                chebyshevBlendCenterService.solveRobustChebyshevBlend(),
+                "Tìm công thức phối trộn tâm Chebyshev tối đa hóa độ an toàn cảm quan"));
     }
 }

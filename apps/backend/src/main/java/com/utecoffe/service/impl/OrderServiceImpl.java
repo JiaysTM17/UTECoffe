@@ -586,8 +586,12 @@ public class OrderServiceImpl implements OrderService {
     public Order cancelOrder(Long orderId, Long userId, String reason) {
         Order order = getOrderById(orderId);
 
-        // Verify ownership if requested by user
-        if (userId != null && (order.getUser() == null || !order.getUser().getId().equals(userId))) {
+        // Strict bidirectional ownership check: prevent anonymous/unauthorized callers from cancelling a member's order
+        if (order.getUser() != null) {
+            if (userId == null || !order.getUser().getId().equals(userId)) {
+                throw new IllegalArgumentException("Bạn không có quyền hủy đơn hàng này");
+            }
+        } else if (userId != null) {
             throw new IllegalArgumentException("Bạn không có quyền hủy đơn hàng này");
         }
 

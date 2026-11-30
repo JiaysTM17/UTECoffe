@@ -154,7 +154,8 @@ public class CartController {
                 cart.setShippingFee(BigDecimal.ZERO);
             }
         }
-        cart.setDiscountAmount(discount.min(subtotal));
+        BigDecimal cappedDiscount = discount.min(subtotal).max(BigDecimal.ZERO);
+        cart.setDiscountAmount(cappedDiscount);
 
         // Apriori Market Basket Analysis Recommendations
         if (cart.getItems() != null && !cart.getItems().isEmpty()) {
@@ -166,7 +167,7 @@ public class CartController {
             } catch (Exception ignored) {}
         }
 
-        BigDecimal finalAmount = subtotal.subtract(discount).add(cart.getShippingFee());
+        BigDecimal finalAmount = subtotal.subtract(cappedDiscount).add(cart.getShippingFee());
         if (finalAmount.compareTo(BigDecimal.ZERO) < 0) {
             finalAmount = BigDecimal.ZERO;
         }

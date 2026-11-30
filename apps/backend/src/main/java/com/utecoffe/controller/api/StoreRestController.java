@@ -20,6 +20,41 @@ public class StoreRestController {
     @Autowired
     private com.utecoffe.service.SpatialHuffGravityService spatialHuffGravityService;
 
+    @Autowired
+    private com.utecoffe.service.LaborEfficiencyFrontierService laborEfficiencyFrontierService;
+
+    @Autowired
+    private com.utecoffe.service.MinimumSpanningStoreNetworkService minimumSpanningStoreNetworkService;
+
+    @Autowired
+    private com.utecoffe.service.BellmanFordTransferRelayService bellmanFordTransferRelayService;
+
+    @Autowired
+    private com.utecoffe.service.KMeansStoreClusterService kMeansStoreClusterService;
+
+    @GetMapping("/archetype-clusters")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreTopologyClustersDto>> getArchetypeClusters(
+            @RequestParam(defaultValue = "3") int kClusters) {
+        return ResponseEntity.ok(ApiResponse.success(
+                kMeansStoreClusterService.clusterStoreArchetypes(kClusters),
+                "Phân cụm chi nhánh theo mô hình vận hành bằng K-Means++ & Silhouette"));
+    }
+
+    @GetMapping("/transfer-relays/{sourceStoreId}")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BranchTransferRelayDto>> getTransferRelays(
+            @PathVariable Long sourceStoreId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                bellmanFordTransferRelayService.computeMinCostTransferRelays(sourceStoreId),
+                "Tìm tuyến trung chuyển lạnh đa chặng Bellman-Ford tối thiểu hóa cước & hư hao"));
+    }
+
+    @GetMapping("/supply-mst")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreSupplyBackboneDto>> getSupplyMstBackbone() {
+        return ResponseEntity.ok(ApiResponse.success(
+                minimumSpanningStoreNetworkService.computeColdChainMstBackbone(),
+                "Xây dựng cây khung nhỏ nhất (Kruskal MST) tối ưu tuyến xe lạnh liên chi nhánh"));
+    }
+
     @GetMapping("/catchment-gravity")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpatialHuffCatchmentDto>> getCatchmentGravity(
             @RequestParam(defaultValue = "1.15") double alpha,
@@ -27,6 +62,13 @@ public class StoreRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 spatialHuffGravityService.evaluateCatchmentAndOptimalExpansion(alpha, lambda),
                 "Phân tích thị phần vùng phủ sóng trọng lực Huff & đề xuất tọa độ mở chi nhánh mới tối ưu"));
+    }
+
+    @GetMapping("/dea-benchmark")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreDeaBenchmarkDto>> getDeaBenchmark() {
+        return ResponseEntity.ok(ApiResponse.success(
+                laborEfficiencyFrontierService.evaluateDeaStoreFrontier(),
+                "Đánh giá đường biên hiệu quả chi nhánh theo Data Envelopment Analysis (DEA CCR)"));
     }
 
     @GetMapping

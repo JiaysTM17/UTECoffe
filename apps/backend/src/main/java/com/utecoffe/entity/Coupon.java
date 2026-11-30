@@ -7,7 +7,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "coupons")
+@Table(name = "coupons", indexes = {
+    @Index(name = "idx_coupons_active_dates", columnList = "isActive, startDate, endDate")
+})
 @Getter
 @Setter
 @NoArgsConstructor

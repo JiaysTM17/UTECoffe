@@ -94,7 +94,11 @@ public class StoreMvcController {
         } else if (specialRequest != null && !specialRequest.isBlank()) {
             noteBuilder.append(specialRequest);
         }
-        req.setNote(noteBuilder.toString());
+        String builtNote = noteBuilder.toString().replaceAll("<[^>]*>", "").trim();
+        if (builtNote.length() > 490) {
+            builtNote = builtNote.substring(0, 490);
+        }
+        req.setNote(builtNote);
 
         TableReservation saved;
         try {

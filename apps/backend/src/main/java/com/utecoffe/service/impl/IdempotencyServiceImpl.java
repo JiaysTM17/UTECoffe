@@ -27,6 +27,9 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     private static final Duration COMMITTED_TTL = Duration.ofHours(24);
     private static final Duration STALE_IN_FLIGHT_TIMEOUT = Duration.ofSeconds(120);
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.utecoffe.repository.IdempotencyKeyRepository idempotencyKeyRepository;
+
     private static class IdempotencyRecord {
         final String payloadHash;
         final Instant createdAt;
@@ -87,34 +90,43 @@ public class IdempotencyServiceImpl implements IdempotencyService {
 
     private static final long DEFAULT_BUCKET_CAPACITY = 60;
     private static final double DEFAULT_REFILL_RATE = 1.0;
+    private static final int MAX_MEMORY_STORE_SIZE = 10_000;
+    private final java.util.concurrent.atomic.AtomicInteger opsCounter = new java.util.concurrent.atomic.AtomicInteger(0);
 
     @Override
     public IdempotencyCheckResult checkAndLock(String idempotencyKey, String requestHash) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             return IdempotencyCheckResult.acquired();
         }
+        if ((opsCounter.incrementAndGet() & 255) == 0 || idempotencyStore.size() >= MAX_MEMORY_STORE_SIZE) {
+            cleanupExpiredRecords();
+        }
+        String boundedKey = idempotencyKey.length() > 200 ? computeSha256(idempotencyKey) : idempotencyKey;
 
         String safeHash = requestHash != null ? requestHash : "";
         Instant now = Instant.now();
 
         while (true) {
+            if (idempotencyStore.size() >= MAX_MEMORY_STORE_SIZE && !idempotencyStore.containsKey(boundedKey)) {
+                cleanupExpiredRecords();
+            }
             IdempotencyRecord newRecord = new IdempotencyRecord(safeHash);
-            IdempotencyRecord existing = idempotencyStore.putIfAbsent(idempotencyKey, newRecord);
+            IdempotencyRecord existing = idempotencyStore.putIfAbsent(boundedKey, newRecord);
 
             if (existing == null) {
-                log.info("Idempotency lock acquired for key: {}", idempotencyKey);
+                log.info("Idempotency lock acquired for key: {}", boundedKey);
                 return IdempotencyCheckResult.acquired();
             }
 
             // Evict expired committed record or stale crashed in-flight lock atomically
             if (existing.isExpired(now)) {
-                if (idempotencyStore.remove(idempotencyKey, existing)) {
+                if (idempotencyStore.remove(boundedKey, existing)) {
                     continue;
                 }
             }
 
             if (!existing.payloadHash.equals(safeHash)) {
-                log.warn("Idempotency conflict detected for key: {}", idempotencyKey);
+                log.warn("Idempotency conflict detected for key: {}", boundedKey);
                 return IdempotencyCheckResult.conflict("IDEMPOTENCY_CONFLICT: Key was previously submitted with different payload parameters.");
             }
 
@@ -223,6 +235,20 @@ public class IdempotencyServiceImpl implements IdempotencyService {
         }
         long nowMs = System.currentTimeMillis();
         rateLimiters.entrySet().removeIf(e -> e.getValue().isIdleSince(nowMs, 30 * 60 * 1000L));
+        if (idempotencyKeyRepository != null) {
+            try {
+                java.time.LocalDateTime cutoff = java.time.LocalDateTime.now();
+                java.util.List<com.utecoffe.entity.IdempotencyKey> staleDbKeys = idempotencyKeyRepository.findAll().stream()
+                        .filter(k -> k != null && k.getExpiresAt() != null && k.getExpiresAt().isBefore(cutoff))
+                        .toList();
+                if (!staleDbKeys.isEmpty()) {
+                    idempotencyKeyRepository.deleteAll(staleDbKeys);
+                    removed += staleDbKeys.size();
+                }
+            } catch (Exception ex) {
+                log.warn("Could not prune expired DB idempotency keys: {}", ex.getMessage());
+            }
+        }
         return removed;
     }
 

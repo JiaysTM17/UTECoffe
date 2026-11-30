@@ -52,11 +52,19 @@ public class VnPayServiceImpl implements VnPayService {
         vnpParams.put("vnp_Locale", "vn");
         vnpParams.put("vnp_ReturnUrl", returnUrl);
 
-        String ip = request != null ? request.getHeader("X-Forwarded-For") : null;
-        if (ip != null && !ip.isBlank() && !"unknown".equalsIgnoreCase(ip)) {
-            ip = ip.split(",")[0].trim();
-        } else if (request != null) {
-            ip = request.getRemoteAddr();
+        String rawXff = request != null ? request.getHeader("X-Forwarded-For") : null;
+        String ip = null;
+        if (rawXff != null && !rawXff.isBlank() && !"unknown".equalsIgnoreCase(rawXff)) {
+            String first = rawXff.split(",")[0].trim();
+            if (!first.isEmpty() && first.length() <= 45 && first.matches("[0-9a-fA-F:.]+")) {
+                ip = first;
+            }
+        }
+        if (ip == null && request != null) {
+            String remote = request.getRemoteAddr();
+            if (remote != null && !remote.isBlank()) {
+                ip = remote.length() > 45 ? remote.substring(0, 45) : remote;
+            }
         }
         vnpParams.put("vnp_IpAddr", (ip != null && !ip.isBlank()) ? ip : "127.0.0.1");
 

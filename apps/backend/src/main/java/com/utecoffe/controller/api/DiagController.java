@@ -138,10 +138,10 @@ public class DiagController {
                 dbTest.put("dbProduct", conn.getMetaData().getDatabaseProductName());
                 dbTest.put("dbVersion", conn.getMetaData().getDatabaseProductVersion());
 
-                // Check active queries and locks in PostgreSQL
+                // Check active queries and locks in PostgreSQL for the active database
                 java.util.List<Map<String, Object>> activities = new java.util.ArrayList<>();
                 try (java.sql.Statement stmt = conn.createStatement();
-                     java.sql.ResultSet rs = stmt.executeQuery("SELECT pid, state, wait_event_type, wait_event, query FROM pg_stat_activity WHERE datname = 'utecoffe_db'")) {
+                     java.sql.ResultSet rs = stmt.executeQuery("SELECT pid, state, wait_event_type, wait_event, query FROM pg_stat_activity WHERE datname = current_database()")) {
                     while (rs.next()) {
                         Map<String, Object> act = new LinkedHashMap<>();
                         act.put("pid", rs.getInt("pid"));

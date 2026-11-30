@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "store_tables")
+@Table(name = "store_tables", indexes = {
+    @Index(name = "idx_store_tables_store_active", columnList = "store_id, isActive")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,6 +19,7 @@ public class StoreTable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private Store store;
 
     @Column(nullable = false, length = 50)

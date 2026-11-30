@@ -34,7 +34,7 @@ public class StoreServiceImpl implements StoreService {
     @Override
     public Store getStoreById(Long id) {
         return storeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Chi nhanh khong ton tai: " + id));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Chi nhanh khong ton tai: " + id));
     }
 
     @Override

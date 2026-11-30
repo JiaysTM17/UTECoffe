@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "product_toppings")
+@Table(name = "product_toppings", indexes = {
+    @Index(name = "idx_product_toppings_prod", columnList = "product_id")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,6 +19,7 @@ public class ProductTopping {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private Product product;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -8,7 +8,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "orders")
+@Table(name = "orders", indexes = {
+    @Index(name = "idx_orders_store_status_created", columnList = "store_id, status, createdAt"),
+    @Index(name = "idx_orders_user_created", columnList = "user_id, createdAt"),
+    @Index(name = "idx_orders_created_at", columnList = "createdAt")
+})
 @Getter
 @Setter
 @NoArgsConstructor

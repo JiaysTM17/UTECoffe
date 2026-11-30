@@ -12,12 +12,24 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // SockJS fallback for browsers without native WebSocket
         registry.addEndpoint("/ws-utecoffe")
-                .setAllowedOriginPatterns("*")
+                .setAllowedOriginPatterns(
+                        "https://utecoffe.io.vn",
+                        "https://*.utecoffe.io.vn",
+                        "http://utecoffe.io.vn",
+                        "http://localhost:*",
+                        "http://127.0.0.1:*"
+                )
                 .withSockJS();
 
         // Native WebSocket endpoint
         registry.addEndpoint("/ws-utecoffe")
-                .setAllowedOriginPatterns("*");
+                .setAllowedOriginPatterns(
+                        "https://utecoffe.io.vn",
+                        "https://*.utecoffe.io.vn",
+                        "http://utecoffe.io.vn",
+                        "http://localhost:*",
+                        "http://127.0.0.1:*"
+                );
     }
 
     @Override

@@ -5,7 +5,9 @@ import lombok.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "toppings")
+@Table(name = "toppings", indexes = {
+    @Index(name = "idx_toppings_available", columnList = "isAvailable")
+})
 @Getter
 @Setter
 @NoArgsConstructor

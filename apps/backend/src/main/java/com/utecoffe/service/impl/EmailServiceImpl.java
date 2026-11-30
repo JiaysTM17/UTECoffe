@@ -54,7 +54,7 @@ public class EmailServiceImpl implements EmailService {
 
             helper.setFrom(fromEmail, "UTECOFFE Specialty Roastery");
             helper.setTo(recipientEmail);
-            helper.setSubject("[UTECOFFE] Xác nhận đơn hàng #" + safeOrderCode);
+            helper.setSubject("[UTECOFFE] Xác nhận đơn hàng #" + sanitizeSubjectToken(order.getOrderCode()));
 
             List<OrderItem> items = order.getId() != null ? orderItemRepository.findByOrderId(order.getId()) : List.of();
             StringBuilder itemsHtml = new StringBuilder();
@@ -122,7 +122,8 @@ public class EmailServiceImpl implements EmailService {
 
             helper.setFrom(fromEmail, "UTECOFFE Specialty Roastery");
             helper.setTo(recipientEmail);
-            helper.setSubject("[UTECOFFE] Xác nhận yêu cầu đặt bàn tại " + safeStoreName);
+            helper.setSubject("[UTECOFFE] Xác nhận yêu cầu đặt bàn tại " + sanitizeSubjectToken(
+                    reservation.getStore() != null ? reservation.getStore().getName() : "UTECoffe Flagship"));
 
             String htmlContent = "<div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #D4AF37; border-radius: 8px;'>"
                     + "<h2 style='color: #1A1715;'>UTE<span style='color: #D4AF37;'>COFFE</span> Đặt Bàn</h2>"
@@ -136,6 +137,12 @@ public class EmailServiceImpl implements EmailService {
         } catch (Exception ex) {
             log.warn("Notice: Could not dispatch reservation confirmation email: {}", ex.getMessage());
         }
+    }
+
+    public static String sanitizeSubjectToken(String input) {
+        if (input == null) return "";
+        String cleaned = input.replaceAll("[\\r\\n\\t]+", " ").trim();
+        return cleaned.length() > 100 ? cleaned.substring(0, 100) : cleaned;
     }
 
     public static String escapeHtml(String input) {

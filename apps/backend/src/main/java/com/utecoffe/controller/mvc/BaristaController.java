@@ -59,15 +59,23 @@ public class BaristaController {
     public ResponseEntity<Map<String, Object>> updateStatus(@PathVariable Long orderId,
                                                             @RequestParam OrderStatus status,
                                                             @RequestParam(required = false) String note) {
-        Order updated = orderService.updateOrderStatus(orderId, status, note);
-        if (notificationService != null) {
-            notificationService.notifyOrderStatusChanged(updated, note);
+        try {
+            Order updated = orderService.updateOrderStatus(orderId, status, note);
+            if (notificationService != null) {
+                notificationService.notifyOrderStatusChanged(updated, note);
+            }
+            Map<String, Object> resp = new HashMap<>();
+            resp.put("success", true);
+            resp.put("orderId", orderId);
+            resp.put("status", updated.getStatus().name());
+            resp.put("message", "Cập nhật trạng thái thành công");
+            return ResponseEntity.ok(resp);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "orderId", orderId,
+                    "message", ex.getMessage() != null ? ex.getMessage() : "Không thể chuyển trạng thái đơn hàng"
+            ));
         }
-        Map<String, Object> resp = new HashMap<>();
-        resp.put("success", true);
-        resp.put("orderId", orderId);
-        resp.put("status", updated.getStatus().name());
-        resp.put("message", "Cập nhật trạng thái thành công");
-        return ResponseEntity.ok(resp);
     }
 }

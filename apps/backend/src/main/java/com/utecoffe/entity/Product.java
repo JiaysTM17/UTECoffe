@@ -7,7 +7,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "products")
+@Table(name = "products", indexes = {
+    @Index(name = "idx_products_available_featured", columnList = "isAvailable, isFeatured"),
+    @Index(name = "idx_products_category_available", columnList = "category_id, isAvailable")
+})
 @Getter
 @Setter
 @NoArgsConstructor

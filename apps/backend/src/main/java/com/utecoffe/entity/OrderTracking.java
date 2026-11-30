@@ -6,7 +6,9 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "order_tracking")
+@Table(name = "order_tracking", indexes = {
+    @Index(name = "idx_order_tracking_order_created", columnList = "order_id, createdAt")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,6 +21,7 @@ public class OrderTracking {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private Order order;
 
     @Enumerated(EnumType.STRING)
@@ -30,6 +33,7 @@ public class OrderTracking {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "updated_by")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private User updatedBy;
 
     private LocalDateTime createdAt;

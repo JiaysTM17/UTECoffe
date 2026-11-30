@@ -51,6 +51,45 @@ public class ProductRestController {
     private com.utecoffe.service.CaffeinePharmacokineticsService caffeinePharmacokineticsService;
 
     @Autowired
+    private com.utecoffe.service.MenuDemandShiftService menuDemandShiftService;
+
+    @Autowired
+    private com.utecoffe.service.SvdLatentFactorRecommenderService svdLatentFactorRecommenderService;
+
+    @Autowired
+    private com.utecoffe.service.ProductAffinitiesCommunityService productAffinitiesCommunityService;
+
+    @Autowired
+    private com.utecoffe.service.VickreyComboAuctionService vickreyComboAuctionService;
+
+    @Autowired
+    private com.utecoffe.service.PageRankMenuInfluenceService pageRankMenuInfluenceService;
+
+    @Autowired
+    private com.utecoffe.service.ColdBrewSteepDiffusionService coldBrewSteepDiffusionService;
+
+    @Autowired
+    private com.utecoffe.service.QuadraticMarkowitzMenuService quadraticMarkowitzMenuService;
+
+    @Autowired
+    private com.utecoffe.service.SpectralMenuEmbeddingService spectralMenuEmbeddingService;
+
+    @Autowired
+    private com.utecoffe.service.PrincipalComponentMenuPcaService principalComponentMenuPcaService;
+
+    @Autowired
+    private com.utecoffe.service.ContextualLinUcbPairingService contextualLinUcbPairingService;
+
+    @Autowired
+    private com.utecoffe.service.ShapleyBundleAttributionService shapleyBundleAttributionService;
+
+    @Autowired
+    private com.utecoffe.service.ParetoSkylineMenuService paretoSkylineMenuService;
+
+    @Autowired
+    private com.utecoffe.service.ChebyshevBlendCenterService chebyshevBlendCenterService;
+
+    @Autowired
     private com.utecoffe.service.AuthService authService;
 
     @GetMapping
@@ -183,5 +222,111 @@ public class ProductRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 caffeinePharmacokineticsService.analyzeCaffeineProfileAndRecommend(userId, hour, bedtimeHour, halfLifeHours),
                 "Hồ sơ dược động học Caffeine cá nhân hóa & gợi ý món bảo vệ giấc ngủ"));
+    }
+
+    @GetMapping("/demand-drift")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuDemandDriftDto>> getMenuDemandDrift(
+            @RequestParam(value = "limit", defaultValue = "8") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuDemandShiftService.analyzeDemandShiftAndTrends(limit),
+                "Cảnh báo dịch chuyển xu hướng thực đơn Jensen-Shannon & Mann-Kendall"));
+    }
+
+    @GetMapping("/svd-recommendations")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LatentFactorRecommendationDto>> getSvdRecommendations(
+            @RequestParam(value = "limit", defaultValue = "6") int limit,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        Long userId = null;
+        if (userDetails != null) {
+            var user = authService.getByEmail(userDetails.getUsername());
+            if (user != null) userId = user.getId();
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                svdLatentFactorRecommenderService.recommendViaAlsMatrixFactorization(userId, limit),
+                "Gợi ý cá nhân hóa theo phân rã ma trận nhân tử ẩn Biased SVD"));
+    }
+
+    @GetMapping("/tasting-communities")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuCommunityGraphDto>> getTastingCommunities() {
+        return ResponseEntity.ok(ApiResponse.success(
+                productAffinitiesCommunityService.detectMenuCommunities(),
+                "Phân cụm cộng đồng hương vị thực đơn theo thuật toán Louvain"));
+    }
+
+    @GetMapping("/vcg-combos")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuBundleVickreyAuctionDto>> getVcgCombos() {
+        return ResponseEntity.ok(ApiResponse.success(
+                vickreyComboAuctionService.evaluateVcgComboAuction(),
+                "Đấu giá combo Vickrey-Clarke-Groves (VCG) trung thực kích cầu giờ vắng"));
+    }
+
+    @GetMapping("/pagerank-anchors")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuPageRankReportDto>> getMenuPageRank(
+            @RequestParam(value = "topK", defaultValue = "8") int topK) {
+        return ResponseEntity.ok(ApiResponse.success(
+                pageRankMenuInfluenceService.rankMenuTrafficAnchors(topK),
+                "Xếp hạng món mỏ neo thực đơn theo thuật toán PageRank"));
+    }
+
+    @GetMapping("/cold-brew-steep")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ColdBrewSteepPlanDto>> getColdBrewSteep(
+            @RequestParam(value = "beanProfile", required = false) String beanProfile,
+            @RequestParam(value = "steepTempCelsius", defaultValue = "5.0") double steepTempCelsius) {
+        return ResponseEntity.ok(ApiResponse.success(
+                coldBrewSteepDiffusionService.optimizeColdBrewSteep(beanProfile, steepTempCelsius),
+                "Tối ưu thời gian ủ Cold Brew Golden-Section theo nhiệt độ kho lạnh"));
+    }
+
+    @GetMapping("/markowitz-mix")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MarkowitzMenuFrontierDto>> getMarkowitzMenuMix(
+            @RequestParam(value = "riskAversionLambda", defaultValue = "1.5") double riskAversionLambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                quadraticMarkowitzMenuService.optimizeMenuPortfolio(riskAversionLambda),
+                "Tối ưu danh mục sản phẩm biên lợi nhuận theo Markowitz Simplex QP"));
+    }
+
+    @GetMapping("/spectral-map")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpectralMenuMapDto>> getSpectralMap() {
+        return ResponseEntity.ok(ApiResponse.success(
+                spectralMenuEmbeddingService.embedMenuSpectralManifold(),
+                "Nhúng bản đồ phổ thực đơn 2D bằng vectơ riêng Laplacian chuẩn hóa"));
+    }
+
+    @GetMapping("/pca-biplot")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuPcaBiplotDto>> getPcaBiplot() {
+        return ResponseEntity.ok(ApiResponse.success(
+                principalComponentMenuPcaService.projectMenuOntoPrincipalComponents(),
+                "Giảm chiều dữ liệu 4D sản phẩm về không gian thành phần chính PCA"));
+    }
+
+    @GetMapping("/linucb-contextual")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LinUcbDaypartSlateDto>> getLinUcbContextual(
+            @RequestParam(value = "hour", defaultValue = "9") int hour,
+            @RequestParam(value = "rainy", defaultValue = "false") boolean rainy,
+            @RequestParam(value = "alpha", defaultValue = "0.45") double alpha) {
+        return ResponseEntity.ok(ApiResponse.success(
+                contextualLinUcbPairingService.recommendContextualLinUcb(hour, rainy, alpha),
+                "Đề xuất đồ uống theo ngữ cảnh với LinUCB Disjoint Ridge Bandit"));
+    }
+
+    @GetMapping("/shapley-fairness")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ShapleyMarginFairnessDto>> getShapleyFairness() {
+        return ResponseEntity.ok(ApiResponse.success(
+                shapleyBundleAttributionService.computeShapleyComboFairness(),
+                "Phân bổ giá trị đóng góp công bằng của từng thành phần Combo bằng Shapley Value"));
+    }
+
+    @GetMapping("/pareto-skyline")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ParetoSkylineMenuDto>> getParetoSkyline() {
+        return ResponseEntity.ok(ApiResponse.success(
+                paretoSkylineMenuService.computeParetoMenuFrontier(),
+                "Phân tích đường biên tối ưu đa mục tiêu Pareto Skyline & NSGA-II Crowding Distance"));
+    }
+
+    @GetMapping("/chebyshev-blend")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.PolytopeBlendMarginDto>> getChebyshevBlend() {
+        return ResponseEntity.ok(ApiResponse.success(
+                chebyshevBlendCenterService.solveRobustChebyshevBlend(),
+                "Tối ưu phối trộn hương vị hạt nội vùng an toàn bằng Chebyshev Polytope Center"));
     }
 }

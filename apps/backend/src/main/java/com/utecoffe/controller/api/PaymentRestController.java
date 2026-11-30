@@ -72,24 +72,27 @@ public class PaymentRestController {
     }
 
     @PostMapping("/vietqr/verify/{orderCode}")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<ApiResponse<Map<String, Object>>> verifyVietQr(@PathVariable String orderCode) {
         Order order = orderService.getOrderByCode(orderCode);
         if (order.getStatus() == OrderStatus.CANCELLED) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng đã hủy, không thể xác nhận thanh toán."));
         }
 
-        Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
+        Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
+                .or(() -> paymentRepository.findByOrderId(order.getId()))
+                .orElse(null);
         boolean alreadyPaid = payment != null && payment.getStatus() == PaymentStatus.PAID;
         if (payment != null && !alreadyPaid) {
             payment.setStatus(PaymentStatus.PAID);
             payment.setPaymentTime(LocalDateTime.now());
-            payment.setTransactionId("VQR-" + System.currentTimeMillis());
+            payment.setTransactionId("VQR-" + order.getOrderCode() + "-" + System.currentTimeMillis());
             paymentRepository.save(payment);
         }
 
         if (order.getStatus() == OrderStatus.PENDING || order.getStatus() == OrderStatus.CONFIRMED) {
-            orderService.updateOrderStatus(order.getId(), OrderStatus.PREPARING, "Xac nhan thanh toan VietQR thanh cong! Barista dang pha che.");
-            notificationService.notifyOrderStatusChanged(order, "Thanh toan VietQR thanh cong! Don hang da duoc chuyen sang quay pha che.");
+            orderService.updateOrderStatus(order.getId(), OrderStatus.PREPARING, "Xác nhận thanh toán VietQR thành công! Barista đang pha chế.");
+            notificationService.notifyOrderStatusChanged(order, "Thanh toán VietQR thành công! Đơn hàng đã được chuyển sang quầy pha chế.");
             notificationService.notifyNewOrderToKds(order);
         }
 
@@ -116,6 +119,7 @@ public class PaymentRestController {
     }
 
     @GetMapping("/vnpay/callback")
+    @org.springframework.transaction.annotation.Transactional
     public void vnpayCallback(@RequestParam Map<String, String> queryParams, HttpServletResponse response) throws IOException {
         boolean valid = vnPayService.verifyCallback(queryParams);
         String orderCode = queryParams.get("vnp_TxnRef");
@@ -139,7 +143,9 @@ public class PaymentRestController {
                 } catch (NumberFormatException ignored) {}
             }
 
-            Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
+            Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
+                    .or(() -> paymentRepository.findByOrderId(order.getId()))
+                    .orElse(null);
             if (payment != null && payment.getStatus() != PaymentStatus.PAID) {
                 payment.setStatus(PaymentStatus.PAID);
                 payment.setTransactionId(queryParams.get("vnp_TransactionNo"));
@@ -147,8 +153,8 @@ public class PaymentRestController {
                 paymentRepository.save(payment);
             }
             if (order.getStatus() == OrderStatus.PENDING) {
-                orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toan VNPAY thanh cong");
-                notificationService.notifyOrderStatusChanged(order, "Thanh toan VNPAY thanh cong, don hang da duoc xac nhan!");
+                orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toán VNPAY thành công");
+                notificationService.notifyOrderStatusChanged(order, "Thanh toán VNPAY thành công, đơn hàng đã được xác nhận!");
             }
 
             response.sendRedirect("/orders/tracking/" + orderCode + "?payment=success");
@@ -172,6 +178,7 @@ public class PaymentRestController {
     }
 
     @PostMapping("/momo/callback")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> momoCallback(@RequestBody Map<String, String> payload) {
         boolean valid = moMoPaymentService.verifySignature(payload);
         String orderCode = payload.get("orderId");
@@ -195,7 +202,9 @@ public class PaymentRestController {
                 } catch (NumberFormatException ignored) {}
             }
 
-            Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
+            Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
+                    .or(() -> paymentRepository.findByOrderId(order.getId()))
+                    .orElse(null);
             if (payment != null && payment.getStatus() != PaymentStatus.PAID) {
                 payment.setStatus(PaymentStatus.PAID);
                 payment.setTransactionId(payload.get("transId"));
@@ -203,8 +212,8 @@ public class PaymentRestController {
                 paymentRepository.save(payment);
             }
             if (order.getStatus() == OrderStatus.PENDING) {
-                orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toan MoMo thanh cong");
-                notificationService.notifyOrderStatusChanged(order, "Thanh toan MoMo thanh cong!");
+                orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toán MoMo thành công");
+                notificationService.notifyOrderStatusChanged(order, "Thanh toán MoMo thành công!");
             }
             resp.put("message", "Success");
             return ResponseEntity.ok(resp);
