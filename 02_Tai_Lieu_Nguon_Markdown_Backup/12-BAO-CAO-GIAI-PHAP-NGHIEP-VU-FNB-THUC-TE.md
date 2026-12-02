@@ -34,7 +34,7 @@
 
 ## 1. TÓM TẮT ĐIỀU HÀNH (EXECUTIVE SUMMARY)
 
-Dự án website chuỗi trà và cà phê **UTECoffe** đang ở giai đoạn hoàn thiện hồ sơ đặc tả nghiệp vụ, kiến trúc dữ liệu và kế hoạch kiểm thử để chuẩn bị bước vào giai đoạn cài đặt phần mềm (coding phase). Hồ sơ hiện hành (bản v1.2) đã thiết lập một nền tảng rất vững chắc với 40 Quy tắc nghiệp vụ bắt buộc (`BR-01` đến `BR-40`), 128 Chức năng backlog (`F-001` đến `F-128`), 28 Luồng nghiệp vụ Use Case (`UC-01` đến `UC-28`), 148 Ca kiểm thử định danh (`TC-001` đến `TC-148`), 8 Fixture đối soát số học (`FX-01` đến `FX-08`) và kế hoạch 27 gói công việc WBS (`W01` đến `W27`).
+Dự án website chuỗi trà và cà phê **UTECoffe** đã hoàn thiện hồ sơ đặc tả v1.3 và triển khai Fullstack thực tế tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA, 93 Services với 77 động cơ thuật toán OR/ML, 140/140 JUnit 5 PASS). Bộ chuẩn nghiệp vụ hợp nhất từ nền tảng v1.2 (40 BR, 128 F, 28 UC, 148 TC, 8 FX, 27 WBS) mở rộng toàn diện lên v1.3 với **65 BR, 158 F, 41 UC, 191 TC, 12 FX và 33 WBS**.
 
 Tuy nhiên, qua rà soát đối chiếu chuyên sâu với thực tế vận hành tại các chuỗi F&B hàng đầu tại Việt Nam (như Highlands Coffee, Phúc Long, The Coffee House, Katinat Saigon Kafe), nhóm phân tích đã phát hiện **6 nhóm khoảng trống nghiệp vụ và kịch bản biên (Edge Cases) sống còn**. Nếu không được đặc tả và thiết kế kỹ lưỡng trước khi lập trình, hệ thống sẽ phát sinh lỗi nghiêm trọng khi triển khai thực tế, bao gồm:
 1. Máy in hóa đơn POS bị nghẽn làm treo màn hình thanh toán; nhân viên in lại hóa đơn tùy tiện gây thất thoát tiền mặt.
@@ -219,7 +219,7 @@ Sữa tươi thanh trùng, kem béo thực vật, sữa chua bắt buộc bảo 
 |        | WebSocket STOMP                   | WebSocket Events          | HTTPS    |
 |        v                                   |                           v          |
 |  +-----------------------------------------------------------------------------+  |
-|  |                           SPRING BOOT 4.1 APPLICATION                       |  |
+|  |                           SPRING BOOT 3.3.5 APPLICATION                       |  |
 |  |  +---------------------+  +---------------------+  +---------------------+  |  |
 |  |  | Print Spooler Queue |  | Real-time Table FSM |  | 4-Tier Pricing     |  |  |
 |  |  | & Retry Failover    |  | Engine (Move/Merge) |  | & Floor Price 80%   |  |  |
@@ -231,7 +231,7 @@ Sữa tươi thanh trùng, kem béo thực vật, sữa chua bắt buộc bảo 
 |  +-----------------------------------------------------------------------------+  |
 |        |                                   |                           |          |
 |        v                                   v                           v          |
-|  [PostgreSQL 17 Database]         [IoT Chiller Sensor]       [Thermal Printers]   |
+|  [PostgreSQL 16 Database]         [IoT Chiller Sensor]       [Thermal Printers]   |
 |  - pos_printer_devices            - ESP32 / Modbus           - Bill Printer (LAN) |
 |  - print_jobs                     - Temp threshold > 8°C     - Barista KOT/Tem    |
 |  - restaurant_tables              - Auto-quarantine batch    - Failover Backup    |

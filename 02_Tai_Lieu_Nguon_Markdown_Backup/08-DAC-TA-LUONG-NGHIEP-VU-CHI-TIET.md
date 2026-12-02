@@ -1,6 +1,6 @@
 # 08. Đặc tả luồng nghiệp vụ chi tiết để triển khai
 
-**Phiên bản 1.2 — 18/11/2026.** 28 luồng dưới đây bổ sung bước xử lý cho các chức năng trong tài liệu 02. Mọi lệnh ghi phải kiểm quyền ở server, kiểm version, ghi audit và idempotency khi có tác động đơn/tiền/kho. Trạng thái hiển thị không thay thế các sự kiện nghiệp vụ. Tất cả thông số thời gian/số lượng là cấu hình demo, chưa phải chính sách vận hành thật.
+**Phiên bản 1.2 — 18/11/2026.** 41 luồng dưới đây (UC-01 đến UC-41) bổ sung bước xử lý cho các chức năng trong tài liệu 02. Mọi lệnh ghi phải kiểm quyền ở server, kiểm version, ghi audit và idempotency khi có tác động đơn/tiền/kho. Trạng thái hiển thị không thay thế các sự kiện nghiệp vụ. Tất cả thông số thời gian/số lượng là cấu hình demo, chưa phải chính sách vận hành thật.
 
 ## 1. UC-01 — Tài khoản, xác minh, phục hồi và phiên
 

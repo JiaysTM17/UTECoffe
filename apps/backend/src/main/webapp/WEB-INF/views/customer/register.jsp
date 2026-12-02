@@ -12,22 +12,28 @@
                 <p class="text-secondary small" data-i18n="reg.subtitle">Gia nhập cộng đồng người yêu trà &amp; cà phê đặc sản</p>
             </div>
 
-            <form action="${pageContext.request.contextPath}/api/auth/register" method="post">
+            <c:if test="${not empty errorMessage}">
+                <div class="alert alert-danger small py-2 px-3 rounded-3 mb-3 border-0 bg-danger-subtle text-danger">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> <c:out value="${errorMessage}"/>
+                </div>
+            </c:if>
+
+            <form action="${pageContext.request.contextPath}/auth/register" method="post">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 
                 <div class="mb-3">
                     <label class="form-label text-gold small fw-bold" data-i18n="reg.name_label">Họ và Tên:</label>
-                    <input type="text" name="fullName" class="form-control form-control-luxury" placeholder="Nguyễn Văn A" data-i18n-placeholder="res.placeholder_name" required>
+                    <input type="text" name="fullName" value="<c:out value='${registerForm.fullName}'/>" class="form-control form-control-luxury" placeholder="Nguyễn Văn A" data-i18n-placeholder="res.placeholder_name" required>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label text-gold small fw-bold" data-i18n="reg.email_label">Địa Chỉ Email:</label>
-                    <input type="email" name="email" class="form-control form-control-luxury" placeholder="email@gmail.com" data-i18n-placeholder="reg.placeholder_email" required>
+                    <input type="email" name="email" value="<c:out value='${registerForm.email}'/>" class="form-control form-control-luxury" placeholder="email@gmail.com" data-i18n-placeholder="reg.placeholder_email" required>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label text-gold small fw-bold" data-i18n="reg.phone_label">Số Điện Thoại:</label>
-                    <input type="tel" name="phoneNumber" class="form-control form-control-luxury" placeholder="0901234567" data-i18n-placeholder="res.placeholder_phone" required>
+                    <input type="tel" name="phoneNumber" value="<c:out value='${registerForm.phoneNumber}'/>" class="form-control form-control-luxury" placeholder="0901234567" data-i18n-placeholder="res.placeholder_phone" required>
                 </div>
 
                 <div class="mb-4">

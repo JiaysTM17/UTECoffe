@@ -127,7 +127,7 @@ public class SecurityConfig {
                 .logoutUrl("/auth/logout")
                 .logoutSuccessUrl("/auth/login?logout=true")
                 .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
+                .deleteCookies("UTECOFFE_SESSION", "JSESSIONID")
                 .permitAll()
             );
 

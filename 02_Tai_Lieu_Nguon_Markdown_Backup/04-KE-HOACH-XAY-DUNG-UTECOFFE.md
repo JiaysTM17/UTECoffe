@@ -1,6 +1,6 @@
 # 04. Kế hoạch xây dựng UTECoffe từ phân tích đến bàn giao
 
-**Phiên bản 1.2 — 18/11/2026. Nguyên tắc:** lập kế hoạch theo một người thực hiện, dù đề tài đăng ký theo nhóm. Chưa biết hạn nộp; lịch dưới đây là tuần tương đối, không phải cam kết ngày hoàn thành. Tất cả bước “tạo”, “code”, “test”, “deploy” trong tài liệu là công việc tương lai.
+**Phiên bản 1.2 — 18/11/2026. Nguyên tắc:** lập kế hoạch theo một người thực hiện, dù đề tài đăng ký theo nhóm. Chưa biết hạn nộp; lịch dưới đây là tuần tương đối, không phải cam kết ngày hoàn thành. Trạng thái cập nhật (02/12/2026): Giai đoạn cài đặt phần mềm, kiểm thử JUnit 5 (140/140 PASS) và đóng gói triển khai (`apps/backend/app.war`, Docker, Render) đã hoàn thành; kế hoạch WBS dưới đây được lưu giữ làm hồ sơ đối chiếu tiến độ.
 
 ## 1. Phương án tiến độ và phạm vi cam kết
 
@@ -11,7 +11,7 @@
 | G0 — cuối tuần 3 | Thiết kế và spike công nghệ | ERD lõi, state machine, WAR/JSP/SiteMesh/JWT/WS/DB/media kiểm chứng |
 | G1 — cuối tuần 6 | Menu và nguyên liệu | Hai cơ sở bán khác nhau; tùy chỉnh và availability đúng |
 | G2 — cuối tuần 9 | Hành trình mua–pha–nhận | Đơn, tiền, giữ/tiêu hao, queue realtime, bàn giao, hủy chạy xuyên suốt |
-| G3 — cuối tuần 12 | Lõi P0 đủ nghiệm thu | Có hậu mãi/partial, báo cáo, audit, job, 128 chức năng phân scope, test P0 và restore |
+| G3 — cuối tuần 12 | Lõi P0 đủ nghiệm thu | Có hậu mãi/partial, báo cáo, audit, job, 158 chức năng (90 P0, 62 P1, 6 P2) phân scope, test P0 và restore |
 | G4 — cuối tuần 20 | Hoàn thiện P1 | Voucher/điểm, kho/recall, giao/tại chỗ, combo/bánh, tiền, nội dung, MFA/privacy |
 | G5 — cuối tuần 24 | Bàn giao đồ án | Staging, báo cáo, video/demo, kết quả test và giới hạn được ghi rõ |
 | G6 — sau dự phòng | Quyết định thí điểm | Chỉ khi đạt điều kiện vận hành, không chỉ có demo đẹp |
@@ -91,7 +91,7 @@ Bootstrap giúp có component và layout, nhưng không tự bảo đảm trợ 
 |---|---|---|---|---|---|
 | W01 | Chốt glossary, phạm vi, BR, prototype giấy | Không | P0 | 3–4 ngày | Luồng, màn hình chính, danh sách quyết định |
 | W02 | ERD lõi, state machine, hợp đồng API | W01 | P0 | 3–4 | Model đủ cho đơn–tiền–kho và lỗi |
-| W03 | Spike Boot4/WAR/JSP/include, môi trường, CI nền | W01 | P0 | 4–6 | Đủ stack chạy ngoài IDE |
+| W03 | Spike Spring Boot 3.3.5/WAR/JSP/include, môi trường, CI nền | W01 | P0 | 4–6 | Đủ stack chạy ngoài IDE |
 | W04 | Identity, cookie JWT, CSRF, scope | W02,W03 | P0 | 4–6 | Auth/refresh/reset/role HTTP+WS |
 | W05 | Cơ sở, lịch và capacity | W04 | P0 | 2–3 | Chặn đơn ngoài giờ/tải |
 | W06 | Menu, options, giá, media | W04,W05 | P0 | 4–6 | Menu theo cơ sở, upload kiểm quyền |
@@ -132,7 +132,7 @@ Bootstrap giúp có component và layout, nhưng không tự bảo đảm trợ 
 | Tuần | Công việc chính | Đầu ra kiểm tra được |
 |---|---|---|
 | 1 | Đọc đề, RQ/F/UC, glossary, prototype mobile/quầy, ERD nháp | W01; danh sách quyết định, một đơn một cơ sở |
-| 2 | ERD/state/API, bootstrap spike Boot4/JSP/JSTL/SiteMesh/WAR | W02/W03; dependencies và risk register |
+| 2 | ERD/state/API, bootstrap spike Spring Boot 3.3.5/JSP/JSTL/SiteMesh/WAR | W02/W03; dependencies và risk register |
 | 3 | Hoàn spike packaged, JWT SSR/WS/JPA/Cloudinary, CI nền | G0; TC-109–114 trên artifact, chưa làm hàng loạt CRUD nếu fail |
 | 4 | Identity/refresh/reset, branch membership, lịch/kênh | W04/W05; quyền HTTP/WS và test owner/branch |
 | 5 | Catalog/options/giá/media, publish readiness, mobile | W06; form errors và menu từng cơ sở |
@@ -150,7 +150,7 @@ Bootstrap giúp có component và layout, nhưng không tự bảo đảm trợ 
 | 17 | Bánh/combo/tại chỗ, picking/packaging | W24; FX-07, không bỏ sót thành phần |
 | 18 | CMS/review/SLA/notification, favorites/mua lại | W19 và phần W27; moderation/consent và menu stale |
 | 19 | MFA/privacy/hold/session/emailchange, supplier returns | W25 và phần W27; quyền tiền/dữ liệu và credit refs |
-| 20 | Checklist/incident/handover, import preview/version; tích hợp P1 | W27, G4; toàn122 F thuộc P0/P1 có bằng chứng theo test |
+| 20 | Checklist/incident/handover, import preview/version; tích hợp P1 | W27, G4; toàn bộ 152 F thuộc P0/P1 có bằng chứng theo test |
 | 21 | Security/IDOR/CSRF/WS/concurrency/load | W20; báo cáo lỗi có mức và actual result |
 | 22 | Hồi quy/UI mobile/accessibility, khắc phục lỗi chặn | W20;148 mã/subcase theo scope, không gắn PASS cho P2 chưa làm |
 | 23 | Staging/TLS/artifact/migrations/backup restore/runbook | W21; diễn tập và rollback tương thích |

@@ -340,7 +340,10 @@ Khi cửa hàng đột ngột mất điện toàn phần, ngập lụt, cháy ho
 Khách hàng phải đăng ký ngày sinh trên hồ sơ thành viên trước ngày sinh nhật ít nhất **30 ngày** mới đủ điều kiện nhận Voucher Sinh Nhật của năm đó. Ngày sinh chỉ được chỉnh sửa tối đa **1 lần duy nhất** trong đời tài khoản (sửa lần 2 bắt buộc xuất trình CCCD cho CSKH). Voucher có giá trị trong tháng sinh ($01/M$ đến cuối tháng $M$). Tại quầy POS, áp dụng voucher sinh nhật giá trị cao bắt buộc thu ngân đối chiếu CCCD/VNeID trùng khớp tên và ngày sinh mới được giảm giá. Voucher không thể chuyển nhượng.
 
 ### BR-56. Ma trận xếp chồng ưu đãi 4 cấp và Giá sàn bảo vệ giá vốn 80%
-Thứ tự áp dụng ưu đãi: Cấp 1 (`ITEM_DISCOUNT` - giảm giá từng món) $ightarrow$ Cấp 2 (`ORDER_DISCOUNT` - voucher giảm giá hóa đơn, chỉ tính trên phần nguyên giá) $ightarrow$ Cấp 3 (`SHIPPING_DISCOUNT` - mã giảm ship) $ightarrow$ Cấp 4 (`LOYALTY_POINTS` - điểm thành viên trừ trên số tiền còn lại sau Cấp 1, 2, 3). Cùng cấp không cộng dồn (chỉ 1 voucher đơn + 1 mã ship). **Ràng buộc Giá sàn**: Tổng chiết khấu không vượt quá **80%** giá trị đơn ban đầu; số tiền thực thu tối thiểu của đơn giao thành công không nhỏ hơn $5.000	ext{đ}$.
+Thứ tự áp dụng ưu đãi: Cấp 1 (`ITEM_DISCOUNT` - giảm giá từng món) $
+ightarrow$ Cấp 2 (`ORDER_DISCOUNT` - voucher giảm giá hóa đơn, chỉ tính trên phần nguyên giá) $
+ightarrow$ Cấp 3 (`SHIPPING_DISCOUNT` - mã giảm ship) $
+ightarrow$ Cấp 4 (`LOYALTY_POINTS` - điểm thành viên trừ trên số tiền còn lại sau Cấp 1, 2, 3). Cùng cấp không cộng dồn (chỉ 1 voucher đơn + 1 mã ship). **Ràng buộc Giá sàn**: Tổng chiết khấu không vượt quá **80%** giá trị đơn ban đầu; số tiền thực thu tối thiểu của đơn giao thành công không nhỏ hơn $5.000	ext{đ}$.
 
 ### BR-57. Khóa giữ Voucher trong phiên thanh toán (TTL 15 phút)
 Khi khách nhấn "Tiến hành thanh toán", hệ thống chuyển voucher sang `RESERVED` với TTL chính xác **15 phút**. Ưu đãi được bảo lưu trọn vẹn trong suốt 15 phút kể cả khi đồng hồ hệ thống chạy qua hạn chót của chiến dịch marketing. Nếu cổng thanh toán trả về `PAID` trong 15 phút, voucher chuyển sang `COMMITTED`. Nếu khách hủy hoặc quá 15 phút không thanh toán, Background Job tự động chuyển voucher về `RELEASED`.
@@ -369,7 +372,10 @@ Hao hụt chế biến bình thường trong định mức được phân bổ v
 Khi đứt mạng Internet cáp quang, POS tự động chuyển sang Offline Mode: cho phép bán hàng tiền mặt, in hóa đơn/KOT mạng LAN nội bộ, tối đa 500 đơn hoặc 30 triệu đồng/phiên. Đơn hàng lưu SQLite cục bộ có mã `[Branch]-POS01-OFF-[Seq]` và ký số điện tử HMAC SHA-256 bằng secret key phần cứng. Khi có mạng lại, POS Agent đồng bộ FIFO lên server. Xung đột hết hàng với đơn Web: **ƯU TIÊN ĐƠN QUẦY**, đơn Web online bị đánh dấu xung đột `STOCK_OUT_CONFLICT_REJECTED`, tự động hoàn tiền 100% kèm voucher đền bù 20%.
 
 ### BR-65. Sổ cái thanh toán kết hợp nhiều hình thức (Split Payment)
-Một đơn hàng được phép thanh toán bằng nhiều nguồn tiền theo trình tự: Điểm/Voucher $ightarrow$ Cổng ví MoMo/VNPAY $ightarrow$ Quẹt thẻ ngân hàng $ightarrow$ Tiền mặt thu cuối cùng. Mỗi nguồn tiền sinh 1 bản ghi `PaymentTransaction` độc lập. Đơn hàng chỉ chuyển `PAID` khi `remainingBalance == 0`. Nếu thanh toán dở dang thất bại (ví dụ quẹt thẻ lỗi), thu ngân bấm "Hủy giao dịch dở dang": hệ thống tự động gọi API Refund hoàn tiền các cổng đã trừ và hoàn điểm về ví khách, hủy đơn an toàn.
+Một đơn hàng được phép thanh toán bằng nhiều nguồn tiền theo trình tự: Điểm/Voucher $
+ightarrow$ Cổng ví MoMo/VNPAY $
+ightarrow$ Quẹt thẻ ngân hàng $
+ightarrow$ Tiền mặt thu cuối cùng. Mỗi nguồn tiền sinh 1 bản ghi `PaymentTransaction` độc lập. Đơn hàng chỉ chuyển `PAID` khi `remainingBalance == 0`. Nếu thanh toán dở dang thất bại (ví dụ quẹt thẻ lỗi), thu ngân bấm "Hủy giao dịch dở dang": hệ thống tự động gọi API Refund hoàn tiền các cổng đã trừ và hoàn điểm về ví khách, hủy đơn an toàn.
 
 ## 6. Máy trạng thái
 
@@ -412,7 +418,7 @@ Không gộp paid, delivered và completed thành một cờ boolean. Hai thanh 
 
 ## 7. Kịch bản tổng quan và liên kết luồng chi tiết
 
-Bản1.2 đổi nhãn14 kịch bản tóm tắt cũ từ UC sang SC để tránh trùng với28 luồng chi tiết tại tài liệu08. Đối chiếu: SC01/03→UC03; SC02→UC05; SC04→UC07; SC05→UC08; SC06→UC10/11; SC07→UC12; SC08/09/10→UC13; SC11→UC18; SC12→UC22; SC13→UC14; SC14→UC28.
+Bản1.2 đổi nhãn14 kịch bản tóm tắt cũ từ UC sang SC để tránh trùng với 41 luồng chi tiết tại tài liệu08. Đối chiếu: SC01/03→UC03; SC02→UC05; SC04→UC07; SC05→UC08; SC06→UC10/11; SC07→UC12; SC08/09/10→UC13; SC11→UC18; SC12→UC22; SC13→UC14; SC14→UC28.
 
 | Mã | Tác nhân và đầu vào | Luồng chính | Ngoại lệ và điều kiện đạt |
 |---|---|---|---|

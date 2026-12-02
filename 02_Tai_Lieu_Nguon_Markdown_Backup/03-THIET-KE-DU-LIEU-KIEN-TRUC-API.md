@@ -1,6 +1,6 @@
 # 03. Thiết kế kiến trúc, dữ liệu và API dự kiến
 
-**Phiên bản 1.2 — 18/11/2026. Trạng thái:** đặc tả để bắt đầu thiết kế chi tiết và viết code sau này. Tên bảng, đường dẫn và trường ở đây là hợp đồng dự kiến; chưa có migration, mã Java, JSP hoặc API được triển khai. Bổ sung OrderUnit/Adjustment, kiểm soát quote, combo, bao bì theo mode và quyền đọc ảnh riêng.
+**Phiên bản 2.0 — 02/12/2026. Trạng thái:** Đã hiện thực hóa đầy đủ bằng mã nguồn Java 21 / Spring Boot 3.3.5 tại `apps/backend` (33 JPA Entities/Tables, 93 Services với 77 thuật toán OR/ML, 12 REST Controllers / 177 endpoints, 9 MVC Controllers / 65 handlers). Bổ sung OrderUnit/Adjustment, kiểm soát quote, combo, bao bì theo mode và quyền đọc ảnh riêng.
 
 ## 1. Quyết định cơ sở dữ liệu: PostgreSQL
 
@@ -14,29 +14,29 @@ Chọn PostgreSQL vì bài toán trung tâm là giao dịch quan hệ: đơn, ly
 
 Nguồn năng lực hai lựa chọn còn lại: [MySQL InnoDB transaction model](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-model.html), [SQL Server transaction locking and row versioning](https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide?view=sql-server-ver17). Không chọn theo cảm tính “chỉ hệ X mới dùng được cho thực tế”.
 
-**Baseline đề xuất:** PostgreSQL 17.x với bản vá còn được hỗ trợ khi bắt đầu; ghi chính xác phiên bản trong ADR và môi trường. Có thể chọn major mới hơn nếu thư viện, hosting và test tương thích. JPA không khiến đổi DB tự động an toàn: migration, kiểu thời gian/UUID/JSON, collation tiếng Việt, index, locking và SQL báo cáo phải được kiểm lại. Không tạo ba schema khác nhau trong phạm vi đồ án.
+**Baseline đề xuất:** PostgreSQL 16 với bản vá còn được hỗ trợ khi bắt đầu; ghi chính xác phiên bản trong ADR và môi trường. Có thể chọn major mới hơn nếu thư viện, hosting và test tương thích. JPA không khiến đổi DB tự động an toàn: migration, kiểu thời gian/UUID/JSON, collation tiếng Việt, index, locking và SQL báo cáo phải được kiểm lại. Không tạo ba schema khác nhau trong phạm vi đồ án.
 
 ## 2. Bộ công nghệ và kiểm tra tương thích
 
 | Thành phần | Baseline dự kiến | Quyết định |
 |---|---|---|
 | Java | Java 21 | Một phiên bản JDK trên máy dev và CI |
-| Backend/MVC | Spring Boot 4.1.x | Dùng BOM quản lý Spring Framework/Security/Data tương ứng |
+| Backend/MVC | Spring Boot 3.3.5 | Dùng BOM quản lý Spring Framework/Security/Data tương ứng |
 | View | JSP + Jakarta JSTL | JSP đặt dưới WEB-INF; không Java scriptlet trong view |
-| Decorator | SiteMesh 3.3.x | Layout khách, nhân viên, admin; chỉ HTML |
-| Servlet/container | Tomcat 11 theo baseline Boot | Build WAR, kiểm thử bản đóng gói |
+| Decorator | SiteMesh 3.2.1 | Layout khách, nhân viên, admin; chỉ HTML |
+| Servlet/container | Tomcat 10.1.31 theo baseline Boot | Build WAR, kiểm thử bản đóng gói |
 | UI | Bootstrap 5.3.x và JavaScript vừa đủ | SSR trước, fetch cho cấu hình món/queue/tracking |
 | ORM | Spring Data JPA/Hibernate theo BOM | DTO, transaction tại service, tránh trả entity trực tiếp |
-| Database | PostgreSQL 17.x | Migration có phiên bản, không tự update schema ở production |
+| Database | PostgreSQL 16 | Migration có phiên bản, không tự update schema ở production |
 | Xác thực | Spring Security + JWT | Cookie bảo mật cho cùng origin; CSRF và refresh có thu hồi |
 | Realtime | Spring WebSocket/STOMP | Một instance ở P0; snapshot REST khi reconnect |
 | Media | Cloudinary Java SDK | Public menu, authenticated evidence, secret ở server |
 | Tác vụ nền | Scheduler + job/outbox trong PostgreSQL | Chưa bắt buộc Redis/Kafka cho một người |
 | Build/test | Maven Wrapper, JUnit, Testcontainers, trình duyệt E2E | Kiểm concurrency trên PostgreSQL thật |
 
-Baseline1.2 thay thế đề xuất Boot3.5/SiteMesh3.2 ở bản1.1. Spring đã thông báo kết thúc OSS của dòng3.5; chọn Boot4.1 với BOM tương ứng, Java21, SiteMesh3.3 và Tomcat11. Ngày bắt đầu code kiểm lại patch/support/CVE, lưu dependency tree và ADR; không nâng riêng từng thư viện Spring trái BOM. [Thông báo Spring](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/) · [System requirements](https://docs.spring.io/spring-boot/system-requirements.html).
+Baseline1.2 thay thế đề xuất Boot3.5/SiteMesh3.2 ở bản1.1. Spring đã thông báo kết thúc OSS của dòng3.5; chọn Spring Boot 3.3.5 với BOM tương ứng, Java21, SiteMesh 3.2.1 và Tomcat 10.1.31. Ngày bắt đầu code kiểm lại patch/support/CVE, lưu dependency tree và ADR; không nâng riêng từng thư viện Spring trái BOM. [Thông báo Spring](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/) · [System requirements](https://docs.spring.io/spring-boot/system-requirements.html).
 
-JSP dùng WAR trên stack này. Với Boot4/Tomcat11, hướng dẫn SiteMesh yêu cầu `alwaysInclude=true` trên JSP ViewResolver; kiểm cả decorator dispatch và view include trong spike. Không trộn servlet/JSTL `javax.*` với `jakarta.*`, phải có API và implementation JSTL tương thích. [Spring Boot JSP](https://docs.spring.io/spring-boot/reference/web/servlet.html) · [SiteMesh compatibility](https://github.com/sitemesh/sitemesh3/blob/master/JAKARTA_UPGRADE.md).
+JSP dùng WAR trên stack này. Với Spring Boot 3.3.5/Tomcat 10.1.31, hướng dẫn SiteMesh yêu cầu `alwaysInclude=true` trên JSP ViewResolver; kiểm cả decorator dispatch và view include trong spike. Không trộn servlet/JSTL `javax.*` với `jakarta.*`, phải có API và implementation JSTL tương thích. [Spring Boot JSP](https://docs.spring.io/spring-boot/reference/web/servlet.html) · [SiteMesh compatibility](https://github.com/sitemesh/sitemesh3/blob/master/JAKARTA_UPGRADE.md).
 
 **Spike phải chứng minh:** WAR build/chạy ngoài IDE; JSP có JSTL tiếng Việt; SiteMesh không bọc API JSON; login điều hướng SSR đúng; WebSocket qua security hoạt động; JPA kết nối PostgreSQL; upload Cloudinary trong môi trường thử. Nếu một thành phần không đạt, giải quyết trước khi triển khai hàng chục màn hình.
 

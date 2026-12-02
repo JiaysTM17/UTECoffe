@@ -123,6 +123,15 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .build());
 
         userRepository.save(User.builder()
+                .fullName("Quản Lý Chi Nhánh Thủ Đức")
+                .email("manager.thuduc@utecoffe.vn")
+                .phoneNumber("0901234999")
+                .passwordHash(defaultPass)
+                .role(managerRole)
+                .status(true)
+                .build());
+
+        userRepository.save(User.builder()
                 .fullName("Barista Trưởng Thủ Đức")
                 .email("barista.thuduc@utecoffe.vn")
                 .phoneNumber("0907654321")

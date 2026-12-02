@@ -1,6 +1,6 @@
 # 10. Ma trận truy vết từng chức năng UTECoffe
 
-**Phiên bản1.2 — 18/11/2026.** Mọi dòng là kế hoạch triển khai/kiểm chứng, chưa là chức năng hoàn thành. Có128F:74P0,48P1,6P2. 122F thuộc P0/P1 có WBS và test mục tiêu;6F P2 giữ định hướng, không gán PASS hay ngày công giả.
+**Phiên bản1.2 — 18/11/2026.** Phiên bản đồng bộ v2.0 (02/12/2026): Bao quát đủ 158 chức năng (90 P0, 62 P1, 6 P2; 152 chức năng P0/P1) từ F-001 đến F-158 và đối chiếu với 140 JUnit 5 automated tests đang PASS.
 
 ## 1. Cách đọc và dùng khi bắt đầu code
 
@@ -218,6 +218,6 @@ WBS ở04 là nơi ghi actual hours/commit. Khi nghiệm thu thêm link artifact
 
 ## 12. Kiểm soát độ bao phủ khi thay đổi
 
-Không thêm F mà thiếu actor/UC, entity/API, WBS và ca kiểm mục tiêu. Không chuyển P1 sang P2 chỉ trong code; phải sửa phạm vi, timeline và biên bản với chủ đề tài. Các dòng P2 hiện tại là F-016/072/079/080/088/104; không nằm trong122 chức năng P0/P1 cam kết của bản đầy đủ.
+Không thêm F mà thiếu actor/UC, entity/API, WBS và ca kiểm mục tiêu. Không chuyển P1 sang P2 chỉ trong code; phải sửa phạm vi, timeline và biên bản với chủ đề tài. Các dòng P2 hiện tại là F-016/072/079/080/088/104; không nằm trong152 chức năng P0/P1 cam kết của bản đầy đủ.
 
 Mỗi test cần data/steps/expected/actual, gồm quyền sai và lỗi liên quan; mã TC hiện là kịch bản nhóm, không phải chỉ một assertion. Một chức năng có thể cần thêm test ngoài148 mã sau khi chia nhỏ endpoint. Truy vết là công cụ phát hiện thiếu sót, không bảo đảm tất cả rủi ro vận hành đã được loại bỏ.

@@ -140,7 +140,10 @@ public class PaymentRestController {
                         response.sendRedirect("/orders/tracking/" + orderCode + "?payment=amount_mismatch");
                         return;
                     }
-                } catch (NumberFormatException ignored) {}
+                } catch (NumberFormatException ex) {
+                    response.sendRedirect("/orders/tracking/" + orderCode + "?payment=amount_mismatch");
+                    return;
+                }
             }
 
             Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
@@ -177,6 +180,31 @@ public class PaymentRestController {
         return ResponseEntity.ok(ApiResponse.success(url, "Tao URL thanh toan MoMo thanh cong"));
     }
 
+    @GetMapping("/momo/return")
+    @org.springframework.transaction.annotation.Transactional
+    public void momoReturn(@RequestParam Map<String, String> queryParams, HttpServletResponse response) throws IOException {
+        boolean valid = moMoPaymentService.verifySignature(queryParams);
+        String rawOrderCode = queryParams.get("orderId");
+        String safeOrderCode = (rawOrderCode != null && rawOrderCode.matches("^[A-Za-z0-9\\-_]{1,64}$")) ? rawOrderCode : "";
+        String resultCode = queryParams.get("resultCode");
+
+        if (valid && "0".equals(resultCode) && !safeOrderCode.isEmpty()) {
+            Order order = orderService.getOrderByCode(safeOrderCode);
+            if (order.getStatus() == OrderStatus.CANCELLED) {
+                response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=cancelled");
+                return;
+            }
+            if (!isMoMoAmountValid(queryParams.get("amount"), order)) {
+                response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=amount_mismatch");
+                return;
+            }
+            markMoMoOrderPaid(order, queryParams.get("transId"));
+            response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=success");
+        } else {
+            response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=failed");
+        }
+    }
+
     @PostMapping("/momo/callback")
     @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> momoCallback(@RequestBody Map<String, String> payload) {
@@ -191,34 +219,43 @@ public class PaymentRestController {
                 resp.put("message", "Order was already cancelled");
                 return ResponseEntity.badRequest().body(resp);
             }
-            String amountStr = payload.get("amount");
-            if (amountStr != null && order.getFinalAmount() != null) {
-                try {
-                    long paidVnd = Long.parseLong(amountStr);
-                    if (paidVnd < order.getFinalAmount().longValue()) {
-                        resp.put("message", "Amount mismatch");
-                        return ResponseEntity.badRequest().body(resp);
-                    }
-                } catch (NumberFormatException ignored) {}
+            if (!isMoMoAmountValid(payload.get("amount"), order)) {
+                resp.put("message", "Amount mismatch");
+                return ResponseEntity.badRequest().body(resp);
             }
-
-            Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
-                    .or(() -> paymentRepository.findByOrderId(order.getId()))
-                    .orElse(null);
-            if (payment != null && payment.getStatus() != PaymentStatus.PAID) {
-                payment.setStatus(PaymentStatus.PAID);
-                payment.setTransactionId(payload.get("transId"));
-                payment.setPaymentTime(LocalDateTime.now());
-                paymentRepository.save(payment);
-            }
-            if (order.getStatus() == OrderStatus.PENDING) {
-                orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toán MoMo thành công");
-                notificationService.notifyOrderStatusChanged(order, "Thanh toán MoMo thành công!");
-            }
+            markMoMoOrderPaid(order, payload.get("transId"));
             resp.put("message", "Success");
             return ResponseEntity.ok(resp);
         }
         resp.put("message", "Invalid signature or failed transaction");
         return ResponseEntity.badRequest().body(resp);
+    }
+
+    private boolean isMoMoAmountValid(String amountStr, Order order) {
+        if (amountStr == null || order.getFinalAmount() == null) {
+            return true;
+        }
+        try {
+            long paidVnd = Long.parseLong(amountStr);
+            return paidVnd >= order.getFinalAmount().longValue();
+        } catch (NumberFormatException ex) {
+            return false;
+        }
+    }
+
+    private void markMoMoOrderPaid(Order order, String transId) {
+        Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
+                .or(() -> paymentRepository.findByOrderId(order.getId()))
+                .orElse(null);
+        if (payment != null && payment.getStatus() != PaymentStatus.PAID) {
+            payment.setStatus(PaymentStatus.PAID);
+            payment.setTransactionId(transId);
+            payment.setPaymentTime(LocalDateTime.now());
+            paymentRepository.save(payment);
+        }
+        if (order.getStatus() == OrderStatus.PENDING) {
+            orderService.updateOrderStatus(order.getId(), OrderStatus.CONFIRMED, "Thanh toán MoMo thành công");
+            notificationService.notifyOrderStatusChanged(order, "Thanh toán MoMo thành công!");
+        }
     }
 }

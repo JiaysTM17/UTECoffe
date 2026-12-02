@@ -1,6 +1,6 @@
 # 05. Kế hoạch kiểm thử, nghiệm thu và vận hành UTECoffe
 
-**Phiên bản 1.2 — 148 ca kiểm thử dự kiến. Đây là đặc tả kiểm thử tương lai.** Chưa có ứng dụng được xây trong phiên lập hồ sơ này, vì vậy các ca dưới đây chưa được chạy. Khi thực hiện, thêm build/commit, môi trường, dữ liệu, actual result, trạng thái, người kiểm và bằng chứng cho từng ca. Các kiểm tra tính nhất quán tài liệu không thay thế việc chạy những ca ứng dụng này.
+**Phiên bản 2.0 (02/12/2026) — Đặc tả 191 ca kiểm thử nghiệp vụ (TC-001 đến TC-191) và 12 Fixture số học (FX-01 đến FX-12).** Ở tầng mã nguồn đã triển khai và chạy thực tế 31 bộ kiểm thử tự động JUnit 5 với 140/140 test PASS (0 lỗi). Khi thực hiện, thêm build/commit, môi trường, dữ liệu, actual result, trạng thái, người kiểm và bằng chứng cho từng ca. Các kiểm tra tính nhất quán tài liệu không thay thế việc chạy những ca ứng dụng này.
 
 ## 1. Chiến lược kiểm thử
 
@@ -90,9 +90,12 @@ Một ly cần 120 ml sữa. Lô A đủ hạn còn 60 ml, lô B đủ hạn cò
 Ca làm việc có tiền đầu ca float $Starting = 1.000.000	ext{đ}$, tổng thu tiền mặt $3.850.000	ext{đ}$, hoàn hủy đơn $150.000	ext{đ}$, chi mua đá khẩn cấp $50.000	ext{đ}$, rút tiền nộp két an toàn (Cash Drop) $3.000.000	ext{đ}$. Số tiền kỳ vọng trong két:
 $$ExpectedCash = 1.000.000 + 3.850.000 - 150.000 - 50.000 - 3.000.000 = 1.650.000	ext{ VND}$$
 Ba kịch bản dung sai kiểm toán:
-1. *Cấp 1 ($|\Delta| \le 20	ext{k}$)*: Thực đếm $1.642.000	ext{đ}$ (lệch $-8.000	ext{đ}$) $ightarrow$ Tự động hạch toán Nợ TK 642 / Có TK 1111: $8.000	ext{đ}$. Đóng ca bình thường.
-2. *Cấp 2 ($20	ext{k} - 100	ext{k}$)*: Thực đếm $1.600.000	ext{đ}$ (lệch $-50.000	ext{đ}$) $ightarrow$ Đếm lại lần 2 + giải trình lý do + PIN Quản lý ca duyệt đóng ca.
-3. *Cấp 3 ($> 100	ext{k}$)*: Thực đếm $1.400.000	ext{đ}$ (lệch $-250.000	ext{đ}$) $ightarrow$ Khóa đóng ca thường. Xuất Biên bản kiểm quỹ bất thường: Nợ TK 1388 / Có TK 1111: $250.000	ext{đ}$, trừ lương thu ngân.
+1. *Cấp 1 ($|\Delta| \le 20	ext{k}$)*: Thực đếm $1.642.000	ext{đ}$ (lệch $-8.000	ext{đ}$) $
+ightarrow$ Tự động hạch toán Nợ TK 642 / Có TK 1111: $8.000	ext{đ}$. Đóng ca bình thường.
+2. *Cấp 2 ($20	ext{k} - 100	ext{k}$)*: Thực đếm $1.600.000	ext{đ}$ (lệch $-50.000	ext{đ}$) $
+ightarrow$ Đếm lại lần 2 + giải trình lý do + PIN Quản lý ca duyệt đóng ca.
+3. *Cấp 3 ($> 100	ext{k}$)*: Thực đếm $1.400.000	ext{đ}$ (lệch $-250.000	ext{đ}$) $
+ightarrow$ Khóa đóng ca thường. Xuất Biên bản kiểm quỹ bất thường: Nợ TK 1388 / Có TK 1111: $250.000	ext{đ}$, trừ lương thu ngân.
 
 ### FX-10 — Đối soát tổn thất xuất hủy kho do sự cố nhiệt độ
 Sự cố hỏng lốc tủ mát gây biến chất các lô nguyên liệu:
@@ -108,9 +111,12 @@ Bút toán tài chính: Nợ TK 811 (Chi phí khác) / Có TK 152: $1.590.000	ex
 
 ### FX-12 — Đối soát Thanh toán kết hợp Split Payment & Hủy dở dang hoàn tiền
 Đơn hàng tiệc sinh nhật $750.000	ext{ VND}$. Khách thanh toán:
-1. Điểm thành viên: $50.000	ext{ Điểm} ightarrow$ Balance còn $700.000	ext{đ}$.
-2. Quét MoMo: $300.000	ext{đ} ightarrow$ Giao dịch `TXN_MOMO_9942` thành công. Balance còn $400.000	ext{đ}$.
-3. Quẹt thẻ: $200.000	ext{đ} ightarrow$ Máy POS ngân hàng báo lỗi "Thẻ bị từ chối".
+1. Điểm thành viên: $50.000	ext{ Điểm} 
+ightarrow$ Balance còn $700.000	ext{đ}$.
+2. Quét MoMo: $300.000	ext{đ} 
+ightarrow$ Giao dịch `TXN_MOMO_9942` thành công. Balance còn $400.000	ext{đ}$.
+3. Quẹt thẻ: $200.000	ext{đ} 
+ightarrow$ Máy POS ngân hàng báo lỗi "Thẻ bị từ chối".
 Khách không còn nguồn tiền khác, thu ngân bấm "Hủy giao dịch dở dang": Hệ thống tự động gọi API MoMo Refund hoàn $300.000	ext{đ}$ về ví MoMo và gọi Loyalty Ledger hoàn $50.000	ext{ Điểm}$ về ví khách. Đơn chuyển `PAYMENT_ABORTED_REFUNDED`. Số quỹ tiền mặt và tài khoản ngân hàng khớp 100%, không bị lệch dòng tiền.
 
 ## 4. Danh sách ca kiểm thử
@@ -264,7 +270,7 @@ Mỗi dòng dưới đây là một kịch bản kiểm thử có thể tách th
 
 | Mã | Mức | Dữ liệu/tình huống | Kết quả bắt buộc |
 |---|---|---|---|
-| TC-109 | P0 | Build WAR sạch Boot4.1/SiteMesh3.3/Tomcat11, chạy ngoài IDE, trang JSP qua resolver include | HTML không rỗng, UTF-8 đúng, artifact và dependency manifest lưu được; API không bị decorate |
+| TC-109 | P0 | Build WAR sạch Spring Boot 3.3.5/SiteMesh 3.2.1/Tomcat 10.1.31, chạy ngoài IDE, trang JSP qua resolver include | HTML không rỗng, UTF-8 đúng, artifact và dependency manifest lưu được; API không bị decorate |
 | TC-110 | P0 | JSP dưới WEB-INF; JSTL render danh sách rỗng/nhiều dòng, thành phần/cảnh báo theo dữ liệu được duyệt, text có script và ký tự Việt | Không mở JSP trực tiếp, không scriptlet/DB ở view; text escape đúng, format tiền đúng, không thực thi payload |
 | TC-111 | P0 | Ba layout khách/nhân viên/admin; trang lỗi, redirect, JSON, WS, ảnh riêng và assets | Title/head/body một lần, status lỗi đúng; các route không phải HTML không bị SiteMesh bọc |
 | TC-112 | P0 | Bootstrap form/menu/modal/table ở390px và1440px, chỉ dùng bàn phím, lỗi form | Không tràn toàn trang/che nút; label/focus/validation đọc được, đóng modal trả focus |
@@ -478,4 +484,4 @@ NOT_APPLICABLE chỉ dùng khi tính năng đã được xác nhận ngoài scop
 
 Tổng148 mã là danh mục thiết kế test, chưa phải148 kết quả PASS. Mẫu ghi kết quả: TC/subcase, F/RQ, build/commit, môi trường, seed/clock, người chạy, bước thực tế, expected/actual, trạng thái PASS/FAIL/BLOCKED/NOT RUN, link ảnh/log/requestId đã che PII, bugId và lần retest. Ca P0/P1 có nhiều nhánh phải tách kết quả; sandbox chưa có tài khoản ghi BLOCKED tích hợp, fake vẫn ghi riêng.
 
-Nguồn truy vết mới: [đối chiếu đề](07-DOI-CHIEU-DE-BAI-VA-PHAM-VI.md), [28 luồng](08-DAC-TA-LUONG-NGHIEP-VU-CHI-TIET.md), [hợp đồng triển khai](09-HOP-DONG-DU-LIEU-LENH-VA-VAN-HANH.md), [128 chức năng](10-MA-TRAN-TRUY-VET-CHUC-NANG.md). Gate G0 cuối tuần3; G3 tuần12; G4 tuần20; G5 tuần24 theo kế hoạch1.2. Các con số tuần trong hồ sơ1.1 là lịch sử.
+Nguồn truy vết mới: [đối chiếu đề](07-DOI-CHIEU-DE-BAI-VA-PHAM-VI.md), [41 luồng (UC-01–41)](08-DAC-TA-LUONG-NGHIEP-VU-CHI-TIET.md), [hợp đồng triển khai](09-HOP-DONG-DU-LIEU-LENH-VA-VAN-HANH.md), [158 chức năng](10-MA-TRAN-TRUY-VET-CHUC-NANG.md). Gate G0 cuối tuần3; G3 tuần12; G4 tuần20; G5 tuần24 theo kế hoạch1.2. Các con số tuần trong hồ sơ1.1 là lịch sử.

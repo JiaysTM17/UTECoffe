@@ -1,6 +1,6 @@
 # 09. Hợp đồng dữ liệu, lệnh và vận hành trước khi code
 
-**Phiên bản 1.2 — 18/11/2026.** Tài liệu bổ sung cho kiến trúc ở tài liệu 03 và 28 luồng ở tài liệu 08. Tên endpoint/entity là thiết kế dự kiến. Chưa tạo schema, Java, JSP, migration hoặc API chạy thật.
+**Phiên bản 1.2 — 18/11/2026.** Tài liệu bổ sung cho kiến trúc ở tài liệu 03 và 41 luồng (UC-01–41) ở tài liệu 08. Bổ sung đối chiếu thực thi (02/12/2026): Đã tạo đủ 33 JPA Entity/bảng DB, JSP/JSTL + SiteMesh 3.2.1, 177 REST API endpoints và 65 MVC handlers chạy thật trên Spring Boot 3.3.5.
 
 ## 1. Quy ước dữ liệu và validation đầu vào
 
@@ -84,7 +84,7 @@ Các quyết định dùng Spring Security theo phiên bản BOM và tài liệu
 |---|---|---|
 | JSP/JSTL | ViewModel đã tính sẵn, view ở WEB-INF, JSTL loops/conditions/formatting, escape text theo context | Không scriptlet/SQL; input `<script>` hiển thị là text; UTF-8 form/render và VND đúng |
 | SiteMesh | Decorator khách/nhân viên/admin, exclude `/api/**`,`/ws/**`,`/media/**`, assets và health | JSON giữ content-type; title/head/body không lặp; trang lỗi có status đúng |
-| Boot4/Tomcat11 | WAR; JSP resolver `alwaysInclude=true` theo hướng dẫn SiteMesh, kiểm dispatch mode tương thích | Test artifact packaged, không chỉ IDE; response không rỗng; redirect/status/download không bị decorator can thiệp |
+| Spring Boot 3.3.5/Tomcat 10.1.31 | WAR; JSP resolver `alwaysInclude=true` theo hướng dẫn SiteMesh, kiểm dispatch mode tương thích | Test artifact packaged, không chỉ IDE; response không rỗng; redirect/status/download không bị decorator can thiệp |
 | Bootstrap | Thành phần có label/focus/validation feedback, breakpoint mobile-first, bảng cuộn ngang có nhãn | 390px không tràn trang; keyboard mở/đóng modal và focus quay lại; error không chỉ bằng màu |
 | JavaScript | Chỉ tương tác UI; không chứa secret/logic giá có thẩm quyền; JSON encode đúng context | Không chèn JSON thô vào inline script dễ thoát tag; policy CSP tương thích inline cần thiết |
 | JPA | Service transaction, DTO projections/pagination, explicit fetch plan, version/locks | Không LazyInitialization lỗi ở JSP, không N+1 vô hạn theo số dòng; test PostgreSQL thật |

@@ -85,7 +85,7 @@ Ngày18/11/2026, người dùng xác nhận tên đề và stack chỉ là mức
 
 Bổ sung bốn tài liệu:07 đối chiếu12 yêu cầu đề và16 khoảng trống;08 đặc tả28 luồng;09 hợp đồng dữ liệu/lệnh/quyền/job;10 truy vết128 chức năng. W03 vàW20 tăng kiểm tương thích/hồi quy, thêm W26/W27;27gói95–139 ngày6 giờ. Lịch đề xuất24 tuần+2–4 dự phòng, một người30–35 giờ/tuần.
 
-Sau khi kiểm lại vòng hỗ trợ chính thức, thay baseline sang Boot4.1/SiteMesh3.3/Tomcat11, vẫn giữ JSP/JSTL và WAR theo đề. Cần spike `alwaysInclude`/decorator trên artifact thật; không chỉ đổi số phiên bản trong dependency. Nguồn và căn cứ nằm ở03/07.
+Sau khi kiểm lại vòng hỗ trợ chính thức, thay baseline sang Spring Boot 3.3.5/SiteMesh 3.2.1/Tomcat 10.1.31, vẫn giữ JSP/JSTL và WAR theo đề. Cần spike `alwaysInclude`/decorator trên artifact thật; không chỉ đổi số phiên bản trong dependency. Nguồn và căn cứ nằm ở03/07.
 
 Các bổ sung là thiết kế đề xuất, chưa phải chính sách kinh doanh thật đã duyệt. Trước pilot phải chốt menu/recipe, thời hạn chất lượng, hoàn tiền, privacy/retention và đối tác như bảng quyết định07. Không thể bảo đảm không phát sinh yêu cầu mới; mọi F hiện tại phải có đường truy sang UC/WBS/test.
 

@@ -18,6 +18,12 @@
                 </div>
             </c:if>
 
+            <c:if test="${param.registered != null}">
+                <div class="alert alert-success small py-2 px-3 rounded-3 mb-3 border-0 bg-success-subtle text-success">
+                    <i class="fa-solid fa-circle-check me-1"></i> Đăng ký thành viên UTEClub thành công! Vui lòng đăng nhập.
+                </div>
+            </c:if>
+
             <c:if test="${param.logout != null}">
                 <div class="alert alert-success small py-2 px-3 rounded-3 mb-3 border-0 bg-success-subtle text-success" data-i18n="login.logout_msg">
                     <i class="fa-solid fa-circle-check me-1"></i> Bạn đã đăng xuất an toàn.

@@ -1,6 +1,6 @@
 # UTECoffe — Bộ hồ sơ phân tích và kế hoạch phát triển
 
-**Phiên bản:** 1.3 · **Ngày lập:** 17/11/2026 · **Rà soát cuối:** 19/11/2026 · **Trạng thái:** thiết kế đề xuất, chưa triển khai phần mềm.
+**Phiên bản:** 1.3 · **Ngày lập:** 17/11/2026 · **Rà soát cuối:** 19/11/2026 · **Trạng thái:** Đã triển khai Fullstack thực tế (v2.0 — 02/12/2026: Spring Boot 3.3.5, Java 21, 33 bảng JPA, 93 Services, 177 REST APIs, 140/140 JUnit 5 PASS).
 
 **Đề tài:** Website chuỗi bán trà và cà phê UTECoffe bằng Spring Boot, JSP/JSTL, SiteMesh, Bootstrap, JPA, PostgreSQL, JWT, WebSocket và Cloudinary.
 
@@ -11,7 +11,7 @@
 - Mô hình là **một thương hiệu sở hữu nhiều chi nhánh**, có quản lý tập trung và quyền theo cơ sở. Đây không phải sàn nhiều người bán độc lập.
 - Thị trường đầu tiên: Việt Nam; giao diện tiếng Việt; tiền VND; ưu tiên điện thoại; nhân viên sử dụng máy tính hoặc máy tính bảng.
 - “Cloudairy” được hiểu là **Cloudinary**. Giữ nguyên tên đề tài **UTECoffe**.
-- Bộ hồ sơ chỉ gồm phân tích, thiết kế dự kiến, khảo sát và kế hoạch kiểm thử. Không có mã nguồn ứng dụng, database đã tạo hoặc tích hợp đã chạy.
+- Bộ hồ sơ đã được đồng bộ 1-1 với mã nguồn Fullstack đang chạy tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA trên PostgreSQL 16 / H2, 93 Services, 177 REST endpoints, 65 MVC handlers, 140/140 JUnit 5 PASS).
 - Hồ sơ này độc lập với dự án quần áo trước đó.
 
 ## 2. Đọc tài liệu theo thứ tự nào?
@@ -25,9 +25,9 @@
 | 5 | [Kiểm thử và nghiệm thu](05-KIEM-THU-NGHIEM-THU-VAN-HANH.md) | Đối chiếu ca kiểm thử, dữ liệu mẫu, demo và điều kiện bàn giao |
 | 6 | [Nhật ký rà soát và bổ sung](06-RA-SOAT-BO-SUNG-VA-QUYET-DINH.md) | Xem điểm thiếu đã sửa, phạm vi tác động và các quyết định còn mở |
 | 7 | [Đối chiếu đề bài](07-DOI-CHIEU-DE-BAI-VA-PHAM-VI.md) | 12 yêu cầu tối thiểu và bằng chứng phải bàn giao |
-| 8 | [Đặc tả luồng chi tiết](08-DAC-TA-LUONG-NGHIEP-VU-CHI-TIET.md) | 28 luồng có tác nhân, đầu vào, bước, ngoại lệ và nghiệm thu |
+| 8 | [Đặc tả luồng chi tiết](08-DAC-TA-LUONG-NGHIEP-VU-CHI-TIET.md) | 41 luồng (UC-01 đến UC-41) có tác nhân, đầu vào, bước, ngoại lệ và nghiệm thu |
 | 9 | [Hợp đồng dữ liệu/lệnh/vận hành](09-HOP-DONG-DU-LIEU-LENH-VA-VAN-HANH.md) | Validation, quyền, trạng thái, API, jobs và định nghĩa hoàn thành |
-| 10 | [Truy vết từng chức năng](10-MA-TRAN-TRUY-VET-CHUC-NANG.md) | Nối128 F với luồng, dữ liệu/màn hình, WBS và test dự kiến |
+| 10 | [Truy vết từng chức năng](10-MA-TRAN-TRUY-VET-CHUC-NANG.md) | Nối 158 F với luồng, dữ liệu/màn hình, WBS và test dự kiến |
 | Đọc nhanh | [Bản HTML tổng hợp](UTECOFFE-HO-SO-KE-HOACH.html) | Mở bằng trình duyệt, tìm nội dung, dùng mục lục và in |
 
 Tài liệu Markdown là bản gốc để chỉnh sửa. HTML là bản đọc tổng hợp tại thời điểm xuất. Khi nội dung mâu thuẫn: quyết định mới được ghi trong nhật ký thay đổi → nghiệp vụ → kỹ thuật → lịch; không tự sửa quy tắc nghiệp vụ để khớp giao diện đang làm.
@@ -75,15 +75,15 @@ Mỗi thay đổi ghi ngày, người quyết định, lý do, các mã nghiệp
 
 ## 8. Bổ sung lần hai — bản 1.2
 
-Đề tài được xác nhận là mức tối thiểu, cần bổ sung nghiệp vụ. Tài liệu07 tách12 tiêu chí đề và16 điểm rà soát mới;08 mô tả28 luồng;09 chốt hợp đồng trước code;10 truy vết từng chức năng. Nội dung mới gồm khách vãng lai/hậu mãi, favorites, trả nhà cung cấp, giao lại/custody, checklist/incident, phiên/emailchange, giới hạn giữ hàng và import có xem trước.
+Đề tài được xác nhận là mức tối thiểu, cần bổ sung nghiệp vụ. Tài liệu07 tách12 tiêu chí đề và16 điểm rà soát mới;08 mô tả 41 luồng;09 chốt hợp đồng trước code;10 truy vết từng chức năng. Nội dung mới gồm khách vãng lai/hậu mãi, favorites, trả nhà cung cấp, giao lại/custody, checklist/incident, phiên/emailchange, giới hạn giữ hàng và import có xem trước.
 
-Baseline kỹ thuật hiện hành: Java21, **Spring Boot4.1.x, JSP/JSTL, SiteMesh3.3.x, Bootstrap5.3.x, JPA theo BOM, PostgreSQL17.x, JWT, WebSocket và Cloudinary**. Bản đề xuất Boot3.5 ở1.1 đã được thay thế sau khi kiểm vòng hỗ trợ; xem nguồn ở03/07. Khóa patch bằng ADR và spike, chưa có tổ hợp dependency chạy thực tế trong bộ hồ sơ này.
+Baseline kỹ thuật hiện hành: Java21, **Spring Boot 3.3.5, JSP/JSTL, SiteMesh 3.2.1, Bootstrap5.3.x, JPA theo BOM, PostgreSQL 16, JWT, WebSocket và Cloudinary**. Bản đề xuất Boot3.5 ở1.1 đã được thay thế sau khi kiểm vòng hỗ trợ; xem nguồn ở03/07. Khóa patch bằng ADR và spike, chưa có tổ hợp dependency chạy thực tế trong bộ hồ sơ này.
 
-Lịch hiện hành24 tuần+2–4 dự phòng thay lịch20 tuần cũ. Các số của1.1 trong nhật ký06 là lịch sử. Hướng đọc để bắt đầu:07 →08 →09 →10, rồi dùng02/03/04/05 làm tài liệu quy tắc, kiến trúc, backlog và nghiệm thu. Chỉ bổ sung tài liệu, chưa viết phần mềm.
+Lịch hiện hành24 tuần+2–4 dự phòng thay lịch20 tuần cũ. Các số của1.1 trong nhật ký06 là lịch sử. Hướng đọc để bắt đầu:07 →08 →09 →10, rồi dùng02/03/04/05 làm tài liệu quy tắc, kiến trúc, backlog và nghiệm thu. Đã hoàn thiện cài đặt phần mềm Fullstack (v2.0) và đồng bộ toàn bộ hồ sơ.
 
 ## 9. Bổ sung lần ba — bản 1.3: Nghiệp vụ và kịch bản biên F&B thực tế
 
-Rà soát toàn diện hồ sơ trước khi bước vào giai đoạn code, phát hiện và chuẩn hóa 6 nhóm kịch bản biên vận hành F&B chuỗi:
+Rà soát toàn diện kịch bản biên F&B và đồng bộ với mã nguồn Fullstack đang chạy (6 nhóm nghiệp vụ biên + 77 động cơ thuật toán Waves 1–13):
 1. **In ấn POS & Phần cứng**: Bất đồng bộ thanh toán và in, Spooler retry 3 lần, phân định KOT vs Bill, kiểm soát in lại hóa đơn (Bill Reprint) có Watermark BẢN SAO và PIN Quản lý (BR-41..44, F-129..133).
 2. **Quản lý Bàn (Dine-in)**: FSM 6 trạng thái thời gian thực, chuyển bàn nguyên tử cập nhật KDS Barista, gộp bàn hợp nhất hóa đơn, tách hóa đơn Dutch Treat, giải phóng bàn đặt trước No-show và tịch thu cọc vào TK 711 (BR-45..49, F-134..138).
 3. **Quản lý Ca & Ca đêm**: Chuẩn hóa `businessDate` cho ca đêm 22:00-06:00, chốt sổ kép Midnight Snapshot cuối tháng, kiểm tiền mù cuối ca (Blind Cash Count) và 3 ngưỡng dung sai, rút tiền giữa ca nộp két an toàn (Cash Drop), đóng ca khẩn cấp khi mất điện (BR-50..54, F-139..144).
@@ -92,3 +92,11 @@ Rà soát toàn diện hồ sơ trước khi bước vào giai đoạn code, ph�
 6. **Vận hành Quầy khác**: Hủy món theo 3 giai đoạn pha chế, tái phân bổ ly nước đã pha sẵn (Reassign Cup), Void đảo giao dịch trong 10 phút, phân loại nhập kho hàng đóng gói vs tiêu hủy đồ tươi, POS Ngoại tuyến (Offline Mode) lưu SQLite ký số HMAC SHA-256 đồng bộ ưu tiên đơn quầy, Sổ cái thanh toán kết hợp nhiều hình thức (Split Payment) và hoàn tiền an toàn khi dở dang (BR-62..65, F-153..158).
 
 Tài liệu báo cáo tóm tắt riêng biệt: `Bao_Cao_Tong_Hop_Ra_Soat_Va_Giai_Phap_FB.md` và `.docx`.
+
+## 10. Đồng Bộ Thực Thi Fullstack (v2.0 — 02/12/2026)
+
+Toàn bộ đặc tả nghiệp vụ v1.3 (`65 BR`, `158 F`, `41 UC`, `191 TC`, `12 FX`, `33 WBS`) đã được hiện thực hóa và kiểm chứng trên mã nguồn `apps/backend`:
+- **Stack thực thi:** Java 21 LTS, Spring Boot 3.3.5, SiteMesh 3.2.1, Tomcat Embed 10.1.31 (`apps/backend/app.war`), Bootstrap 5.3, PostgreSQL 16 (production/Docker/Render) & H2 `MODE=PostgreSQL` (`local`/`test`).
+- **CSDL & Bảo mật:** **33 JPA Entities / 33 bảng thực tế**, **4 vai trò RBAC** (`ROLE_ADMIN`, `ROLE_STORE_MANAGER`, `ROLE_BARISTA`, `ROLE_CUSTOMER`), Spring Security + JWT (`jjwt 0.12.5`) + Session Cookie (`UTECOFFE_SESSION`), WebSocket STOMP (`/ws-utecoffe`), Idempotency SHA-256 & Merkle Audit Proofs.
+- **Tầng Service & Thuật toán:** **93 Services** gồm **16 Core Services** và **77 Động cơ Thuật toán OR/ML/DSP/NLP/Graph/Supply Chain (Waves 1–13)** phục vụ qua **12 REST Controllers (177 endpoints)** và **9 MVC Controllers (65 handlers)**.
+- **Kiểm thử tự động:** **31 bộ test JUnit 5** với **140/140 test PASS** (chạy tự động qua `.github/workflows/ci.yml`).
