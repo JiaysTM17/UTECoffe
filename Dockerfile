@@ -1,20 +1,29 @@
 # ============================================================================
-# Minimal Production JRE Runtime with Pre-compiled Exploded WAR
-# Monorepo compatibility: builds apps/backend/app.war
+# Multi-stage Production Build (Maven + Java 21 JRE Exploded WAR)
 # ============================================================================
-FROM eclipse-temurin:21-jdk-jammy
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
+
+WORKDIR /build
+COPY apps/backend/pom.xml apps/backend/settings.xml ./
+RUN mvn -s settings.xml dependency:go-offline -B
+
+COPY apps/backend/src ./src
+RUN mvn -s settings.xml package -DskipTests -B && \
+    mkdir -p /app/exploded && \
+    cd /app/exploded && jar -xf /build/target/*.war
+
+# ============================================================================
+# Minimal Production JRE Runtime
+# ============================================================================
+FROM eclipse-temurin:21-jre-jammy
 
 WORKDIR /app
 
 # Non-root user for security
 RUN groupadd -r utecoffe && useradd -r -g utecoffe utecoffe
 
-# Copy production WAR package from apps/backend
-COPY apps/backend/app.war /app/app.war
-RUN mkdir -p /app/exploded /app/tomcat-work && \
-    cd /app/exploded && jar -xf /app/app.war && \
-    rm /app/app.war && \
-    chown -R utecoffe:utecoffe /app
+COPY --from=builder /app/exploded /app/exploded
+RUN mkdir -p /app/tomcat-work && chown -R utecoffe:utecoffe /app
 
 USER utecoffe
 WORKDIR /app/exploded

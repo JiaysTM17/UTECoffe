@@ -1,14 +1,18 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-*.log
+# Exclude non-backend files from Docker build context
 .git
 .gitignore
-.idea
+.github/
+.idea/
+.vscode/
 *.iml
-.vscode
-01_Tai_Lieu_Bao_Cao_Word/
-02_Tai_Lieu_Nguon_Markdown_Backup/
+*.log
+docs/
+infra/
+scripts/
+tools/
+backups/
 apps/frontend/
 node_modules/
 .next/
-
+**/target/
+**/tomcat-work/

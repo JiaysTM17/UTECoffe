@@ -36,9 +36,21 @@ Các loại commit hợp lệ:
 
 ---
 
-## 3. Kiến Trúc Mã Nguồn (Architecture & Clean Code)
+## 3. Cấu Trúc Thư Mục & Kiến Trúc Mã Nguồn
 
-Dự án tuân theo chuẩn kiến trúc **Layered Domain-Driven Architecture**:
+```
+├── .github/          # CI/CD workflows & GitHub templates
+├── apps/
+│   ├── backend/      # Java 21 / Spring Boot 3.3.5 Layered Monolith (Maven)
+│   └── frontend/     # Next.js 14 Edge Proxy & Static CDN (Vercel)
+├── docs/             # reports/ (.docx), specs/ (.md), brand/, deployment/
+├── infra/            # nginx/, fly/, railway/ configs (render.yaml & Dockerfile tại root)
+└── scripts/          # dev/, qa/, windows/ helper scripts
+```
+
+Quy ước đặt tên file: sử dụng **`kebab-case` viết thường** cho tài liệu, cấu hình và script; không đưa artifact build (`*.war`, `*.jar`, `target/`), log (`*.log`) hay binary (`*.exe`) vào Git.
+
+Tầng mã nguồn `apps/backend` tuân theo chuẩn **Layered Domain-Driven Architecture**:
 1. `controller.api`: RESTful Controller trả về định dạng `ApiResponse<T>`.
 2. `controller.mvc`: MVC Controller phục vụ giao diện JSP kèm SiteMesh layout.
 3. `service`: Interface định nghĩa nghiệp vụ và các thuật toán toán học.
@@ -54,6 +66,7 @@ Dự án tuân theo chuẩn kiến trúc **Layered Domain-Driven Architecture**:
 
 Trước khi gửi PR lên `main` hoặc `develop`, đảm bảo:
 ```powershell
-mvn clean test
+cd apps/backend
+./mvnw test
 ```
-Toàn bộ các bài kiểm thử thuật toán và bảo mật phải đạt trạng thái **BUILD SUCCESS**.
+Toàn bộ các bài kiểm thử thuật toán và bảo mật (`140` JUnit 5 tests) phải đạt trạng thái **BUILD SUCCESS**.

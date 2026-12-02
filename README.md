@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="03_Thiet_Ke_Thuong_Hieu_Logo/logo_chinh_ngang_dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="03_Thiet_Ke_Thuong_Hieu_Logo/logo_chinh_ngang_light.svg">
-    <img alt="UTECOFFE Master Logo" src="03_Thiet_Ke_Thuong_Hieu_Logo/logo_chinh_ngang_dark.svg" width="680">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-horizontal-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo-horizontal-light.svg">
+    <img alt="UTECOFFE Master Logo" src="docs/brand/logo-horizontal-dark.svg" width="680">
   </picture>
 </p>
 
@@ -29,7 +29,7 @@
   <a href="#-kiến-trúc-hệ-thống">Kiến Trúc</a> •
   <a href="#-77-động-cơ-thuật-toán-doanh-nghiệp-waves-113">77 Thuật Toán</a> •
   <a href="#-cơ-sở-dữ-liệu-33-bảng-chuẩn-3nf">CSDL 33 Bảng</a> •
-  <a href="#-tài-liệu-báo-cáo-word">Hồ Sơ Báo Cáo</a> •
+  <a href="#-cấu-trúc-dự-án--hồ-sơ-báo-cáo">Cấu Trúc & Báo Cáo</a> •
   <a href="#-hướng-dẫn-cài-đặt--chạy-thử-getting-started">Cài Đặt</a> •
   <a href="#-tác-giả--bản-quyền">Tác Giả</a>
 </p>
@@ -39,12 +39,12 @@
 ## 🌐 Tên Miền Chính Thức: utecoffe.io.vn & Triển Khai 24/7
 
 Hệ thống đã được thiết lập sẵn sàng để chạy trực tiếp trên tên miền chính thức **[https://utecoffe.io.vn](https://utecoffe.io.vn)** hoạt động 24/7 trên toàn thế giới:
-- **Triển khai 24/7 Cloud (Render Blueprint):** Đã cấu hình sẵn file [`render.yaml`](render.yaml) và [`railway.json`](railway.json) hỗ trợ 1-click deploy Web + PostgreSQL database miễn phí chạy 24/24. Xem chi tiết tại [Hướng Dẫn Triển Khai 24/7](deployment/HUONG_DAN_CHAY_247_INTERNET_RENDER.md).
+- **Triển khai 24/7 Cloud (Render Blueprint):** Đã cấu hình sẵn file [`render.yaml`](render.yaml) và [`infra/railway/railway.json`](infra/railway/railway.json) hỗ trợ 1-click deploy Web + PostgreSQL database miễn phí chạy 24/24. Xem chi tiết tại [Hướng Dẫn Triển Khai 24/7](docs/deployment/render-24x7-deploy-guide.md).
 - **DNS Records:** A Record `@` trỏ về IP máy chủ / VPS / Cloud, CNAME `www` trỏ về `utecoffe.io.vn`.
-- **Nginx Reverse Proxy & SSL:** Đã tích hợp cấu hình mẫu tại [`deployment/nginx/utecoffe.io.vn.conf`](deployment/nginx/utecoffe.io.vn.conf) hỗ trợ tự động chuyển hướng HTTPS, HTTP/2, WebSocket STOMP (`/ws-utecoffe`), và nén Gzip.
+- **Nginx Reverse Proxy & SSL:** Đã tích hợp cấu hình mẫu tại [`infra/nginx/utecoffe.io.vn.conf`](infra/nginx/utecoffe.io.vn.conf) hỗ trợ tự động chuyển hướng HTTPS, HTTP/2, WebSocket STOMP (`/ws-utecoffe`), và nén Gzip.
 - **SEO & Meta Tags:** Thẻ Canonical, OpenGraph, Twitter Card, `robots.txt` và `sitemap.xml` đã được cấu hình trỏ chuẩn xác về domain chính thức `https://utecoffe.io.vn`.
 - **CORS & Cookies:** Đã cấp quyền CORS và cấu hình Session Cookie phân giải an toàn trên domain `utecoffe.io.vn`.
-- **Tài liệu hướng dẫn triển khai:** Xem chi tiết tại [`deployment/DOMAIN_SETUP_GUIDE.md`](deployment/DOMAIN_SETUP_GUIDE.md) và [`deployment/HUONG_DAN_CHAY_247_INTERNET_RENDER.md`](deployment/HUONG_DAN_CHAY_247_INTERNET_RENDER.md).
+- **Tài liệu hướng dẫn triển khai:** Xem chi tiết tại [`docs/deployment/domain-setup-guide.md`](docs/deployment/domain-setup-guide.md) và [`docs/deployment/render-24x7-deploy-guide.md`](docs/deployment/render-24x7-deploy-guide.md).
 
 ---
 
@@ -262,25 +262,42 @@ stateDiagram-v2
 
 ---
 
-## 📁 Hồ Sơ Báo Cáo Đồ Án (Thư Mục `01_Tai_Lieu_Bao_Cao_Word`)
+## 📁 Cấu Trúc Dự Án & Hồ Sơ Báo Cáo
 
-Hệ thống tài liệu đồ án được biên soạn đầy đủ, khoa học bằng định dạng Microsoft Word (.docx) và đồng bộ 1-1 với bản Markdown nguồn (`02_Tai_Lieu_Nguon_Markdown_Backup`):
+### Cấu trúc Monorepo chuẩn doanh nghiệp
+```text
+├── .github/                  # GitHub Actions CI (mvn test + package WAR) & PR/Issue templates
+├── apps/
+│   ├── backend/              # Spring Boot 3.3.5 / Java 21 / JSP + SiteMesh 3.2.1 (Maven)
+│   └── frontend/             # Next.js 14 Edge Proxy & Static CDN (Vercel)
+├── docs/                     # Tài liệu dự án thống nhất (docs/README.md)
+│   ├── reports/              # 13 báo cáo Word (.docx)
+│   ├── specs/                # 12 tài liệu đặc tả Markdown nguồn
+│   ├── brand/                # Hệ thống nhận diện thương hiệu & logo SVG/PNG
+│   └── deployment/           # Hướng dẫn cấu hình domain & deploy Cloud 24/7
+├── infra/                    # Cấu hình Nginx, Fly.io, Railway (render.yaml & Dockerfile tại root)
+└── scripts/                  # Tiện ích dev/, qa/ và windows/
+```
+
+### Hồ Sơ Báo Cáo Đồ Án (Thư Mục `docs/reports/`)
+
+Hệ thống tài liệu đồ án được biên soạn đầy đủ, khoa học bằng định dạng Microsoft Word (`.docx`) trong `docs/reports/` và đồng bộ 1-1 với bản Markdown nguồn (`docs/specs/`):
 
 | Tệp Báo Cáo | Tên Tài Liệu & Nội Dung Trọng Tâm |
 | :---: | :--- |
-| **00** | [00_Bao_Cao_Tong_Hop_Toan_Bo_Do_An_UTECOFFE.docx](01_Tai_Lieu_Bao_Cao_Word/00_Bao_Cao_Tong_Hop_Toan_Bo_Do_An_UTECOFFE.docx)<br><em>Báo cáo tổng hợp toàn bộ đề tài, tích hợp logo chính thức và đồng bộ trạng thái triển khai thực tế.</em> |
-| **01** | [01_Khao_Sat_Thuc_Te_Cac_Chuoi_FNB.docx](01_Tai_Lieu_Bao_Cao_Word/01_Khao_Sat_Thuc_Te_Cac_Chuoi_FNB.docx)<br><em>Khảo sát thực trạng quy trình vận hành của các chuỗi F&B lớn (Highlands, Phúc Long, The Coffee House, % Arabica).</em> |
-| **02** | [02_Phan_Tich_Nghiep_Vu_Va_65_Quy_Tac_BR.docx](01_Tai_Lieu_Bao_Cao_Word/02_Phan_Tich_Nghiep_Vu_Va_65_Quy_Tac_BR.docx)<br><em>Từ điển nghiệp vụ, phạm vi P0/P1/P2 và đặc tả 65 quy tắc kinh doanh bắt buộc (BR-01 đến BR-65).</em> |
-| **03** | [03_Thiet_Ke_Kien_Truc_CSDL_32_Bang_Va_API.docx](01_Tai_Lieu_Bao_Cao_Word/03_Thiet_Ke_Kien_Truc_CSDL_32_Bang_Va_API.docx)<br><em>Thiết kế cơ sở dữ liệu chuẩn 3NF (32 bảng thiết kế nền -> 33 JPA Entities thực tế), cấu hình Spring Data JPA và 177 REST API.</em> |
-| **04** | [04_Ke_Hoach_WBS_33_Goi_Va_Tien_Do_24_Tuan.docx](01_Tai_Lieu_Bao_Cao_Word/04_Ke_Hoach_WBS_33_Goi_Va_Tien_Do_24_Tuan.docx)<br><em>Cấu trúc phân rã công việc (33 gói WBS), phân bổ Sprint và biểu đồ tiến độ triển khai chi tiết 24 tuần.</em> |
-| **05** | [05_Ke_Hoach_Kiem_Thu_Chat_Luong_191_TC.docx](01_Tai_Lieu_Bao_Cao_Word/05_Ke_Hoach_Kiem_Thu_Chat_Luong_191_TC.docx)<br><em>Kế hoạch kiểm thử nghiệm thu toàn diện với 191 Test Cases (Kiểm thử chức năng, tải, an ninh và kịch bản biên).</em> |
-| **06** | [06_Nhat_Ky_Ra_Soat_Va_Quan_Ly_Quyet_Dinh.docx](01_Tai_Lieu_Bao_Cao_Word/06_Nhat_Ky_Ra_Soat_Va_Quan_Ly_Quyet_Dinh.docx)<br><em>Nhật ký kiểm soát thay đổi, quản trị rủi ro và các quyết định kiến trúc công nghệ (ADR).</em> |
-| **07** | [07_Doi_Chieu_12_Tieu_Chi_De_Bai_Va_Cong_Nghe.docx](01_Tai_Lieu_Bao_Cao_Word/07_Doi_Chieu_12_Tieu_Chi_De_Bai_Va_Cong_Nghe.docx)<br><em>Ma trận đối chiếu đáp ứng 12 tiêu chí công nghệ đề bài yêu cầu (Spring Boot, JSP, Sitemesh, JPA, JWT, WebSocket...).</em> |
-| **08** | [08_Dac_Ta_Chi_Tiet_41_Luong_Nghiep_Vu_UC.docx](01_Tai_Lieu_Bao_Cao_Word/08_Dac_Ta_Chi_Tiet_41_Luong_Nghiep_Vu_UC.docx)<br><em>Đặc tả chi tiết 41 luồng ca sử dụng (Use Cases UC-01 đến UC-41) gồm luồng chính, luồng phụ và xử lý ngoại lệ.</em> |
-| **09** | [09_Hop_Dong_Du_Lieu_Lenh_Va_Van_Hanh_He_Thong.docx](01_Tai_Lieu_Bao_Cao_Word/09_Hop_Dong_Du_Lieu_Lenh_Va_Van_Hanh_He_Thong.docx)<br><em>Đặc tả cấu trúc sự kiện Payload, WebSocket STOMP Topics, cấu trúc Token JWT và cam kết chất lượng dịch vụ (SLA).</em> |
-| **10** | [10_Ma_Tran_Truy_Vet_158_Chuc_Nang_F.docx](01_Tai_Lieu_Bao_Cao_Word/10_Ma_Tran_Truy_Vet_158_Chuc_Nang_F.docx)<br><em>Ma trận truy vết 158 yêu cầu chức năng (F-001 đến F-158) nối kết hai chiều giữa BR, Use Case và Test Case.</em> |
-| **11** | [11_Quy_Chuan_Logo_Va_Nhan_Dien_Thuong_Hieu.docx](01_Tai_Lieu_Bao_Cao_Word/11_Quy_Chuan_Logo_Va_Nhan_Dien_Thuong_Hieu.docx)<br><em>Bản thuyết minh ý nghĩa biểu tượng The Golden Drop, tâm lý màu sắc, quy tắc Typography và khoảng cách an toàn.</em> |
-| **12** | [12_Bao_Cao_Giai_Phap_Nghiep_Vu_FNB_Thuc_Te.docx](01_Tai_Lieu_Bao_Cao_Word/12_Bao_Cao_Giai_Phap_Nghiep_Vu_FNB_Thuc_Te.docx)<br><em>Báo cáo chuyên sâu giải quyết 6 nhóm kịch bản biên thực tế (POS Offline, KDS Barista, tồn kho đa chi nhánh, ca làm việc).</em> |
+| **00** | [00-bao-cao-tong-hop-toan-bo-do-an-utecoffe.docx](docs/reports/00-bao-cao-tong-hop-toan-bo-do-an-utecoffe.docx)<br><em>Báo cáo tổng hợp toàn bộ đề tài, tích hợp logo chính thức và đồng bộ trạng thái triển khai thực tế.</em> |
+| **01** | [01-khao-sat-thuc-te-cac-chuoi-fnb.docx](docs/reports/01-khao-sat-thuc-te-cac-chuoi-fnb.docx)<br><em>Khảo sát thực trạng quy trình vận hành của các chuỗi F&B lớn (Highlands, Phúc Long, The Coffee House, % Arabica).</em> |
+| **02** | [02-phan-tich-nghiep-vu-va-65-quy-tac-br.docx](docs/reports/02-phan-tich-nghiep-vu-va-65-quy-tac-br.docx)<br><em>Từ điển nghiệp vụ, phạm vi P0/P1/P2 và đặc tả 65 quy tắc kinh doanh bắt buộc (BR-01 đến BR-65).</em> |
+| **03** | [03-thiet-ke-kien-truc-csdl-va-api.docx](docs/reports/03-thiet-ke-kien-truc-csdl-va-api.docx)<br><em>Thiết kế cơ sở dữ liệu chuẩn 3NF (32 bảng thiết kế nền -> 33 JPA Entities thực tế), cấu hình Spring Data JPA và 177 REST API.</em> |
+| **04** | [04-ke-hoach-wbs-33-goi-va-tien-do-24-tuan.docx](docs/reports/04-ke-hoach-wbs-33-goi-va-tien-do-24-tuan.docx)<br><em>Cấu trúc phân rã công việc (33 gói WBS), phân bổ Sprint và biểu đồ tiến độ triển khai chi tiết 24 tuần.</em> |
+| **05** | [05-ke-hoach-kiem-thu-chat-luong-191-tc.docx](docs/reports/05-ke-hoach-kiem-thu-chat-luong-191-tc.docx)<br><em>Kế hoạch kiểm thử nghiệm thu toàn diện với 191 Test Cases nghiệp vụ & 140 JUnit 5 automated tests PASS.</em> |
+| **06** | [06-nhat-ky-ra-soat-va-quan-ly-quyet-dinh.docx](docs/reports/06-nhat-ky-ra-soat-va-quan-ly-quyet-dinh.docx)<br><em>Nhật ký kiểm soát thay đổi, quản trị rủi ro và các quyết định kiến trúc công nghệ (ADR).</em> |
+| **07** | [07-doi-chieu-12-tieu-chi-de-bai-va-cong-nghe.docx](docs/reports/07-doi-chieu-12-tieu-chi-de-bai-va-cong-nghe.docx)<br><em>Ma trận đối chiếu đáp ứng 12 tiêu chí công nghệ đề bài yêu cầu (Spring Boot 3.3.5, JSP, SiteMesh 3.2.1, JPA, JWT, WebSocket...).</em> |
+| **08** | [08-dac-ta-chi-tiet-41-luong-nghiep-vu-uc.docx](docs/reports/08-dac-ta-chi-tiet-41-luong-nghiep-vu-uc.docx)<br><em>Đặc tả chi tiết 41 luồng ca sử dụng (Use Cases UC-01 đến UC-41) gồm luồng chính, luồng phụ và xử lý ngoại lệ.</em> |
+| **09** | [09-hop-dong-du-lieu-lenh-va-van-hanh-he-thong.docx](docs/reports/09-hop-dong-du-lieu-lenh-va-van-hanh-he-thong.docx)<br><em>Đặc tả cấu trúc sự kiện Payload, WebSocket STOMP Topics, cấu trúc Token JWT và cam kết chất lượng dịch vụ (SLA).</em> |
+| **10** | [10-ma-tran-truy-vet-158-chuc-nang-f.docx](docs/reports/10-ma-tran-truy-vet-158-chuc-nang-f.docx)<br><em>Ma trận truy vết 158 yêu cầu chức năng (F-001 đến F-158) nối kết hai chiều giữa BR, Use Case và Test Case.</em> |
+| **11** | [11-quy-chuan-logo-va-nhan-dien-thuong-hieu.docx](docs/reports/11-quy-chuan-logo-va-nhan-dien-thuong-hieu.docx)<br><em>Bản thuyết minh ý nghĩa biểu tượng The Golden Drop, tâm lý màu sắc, quy tắc Typography và khoảng cách an toàn.</em> |
+| **12** | [12-bao-cao-giai-phap-nghiep-vu-fnb-thuc-te.docx](docs/reports/12-bao-cao-giai-phap-nghiep-vu-fnb-thuc-te.docx)<br><em>Báo cáo chuyên sâu giải quyết 6 nhóm kịch bản biên thực tế (POS Offline, KDS Barista, tồn kho đa chi nhánh, ca làm việc).</em> |
 
 ---
 
@@ -289,9 +306,9 @@ Hệ thống tài liệu đồ án được biên soạn đầy đủ, khoa họ
 Hệ thống biểu tượng **UTECOFFE** được thiết kế theo phong cách tối giản hiện đại (*Contemporary Minimalist*), nền trong suốt (*Transparent Background*) và tương thích với cả giao diện tối (*Dark Theme*) lẫn giao diện sáng (*Light Theme*):
 
 <p align="center">
-  <img src="03_Thiet_Ke_Thuong_Hieu_Logo/logo_chinh_ngang_dark.svg" alt="Logo Nền Tối" width="48%"/>
+  <img src="docs/brand/logo-horizontal-dark.svg" alt="Logo Nền Tối" width="48%"/>
   &nbsp;
-  <img src="03_Thiet_Ke_Thuong_Hieu_Logo/logo_chinh_ngang_light.svg" alt="Logo Nền Sáng" width="48%"/>
+  <img src="docs/brand/logo-horizontal-light.svg" alt="Logo Nền Sáng" width="48%"/>
 </p>
 
 ### Ý Nghĩa Biểu Tượng (The Golden Drop & Camellia Leaf):
@@ -353,13 +370,17 @@ jwt.expiration=${JWT_EXPIRATION_MS:86400000}
 
 #### Cách 1: Chạy Thử Nhanh Không Cần Cài Đặt CSDL (Chế độ Local H2 In-Memory)
 Dự án tích hợp sẵn cấu hình Zero-Config (`application-local.properties`) kèm `DatabaseSeeder` tự động nạp 36+ sản phẩm và tài khoản mẫu:
-```bash
-# Chạy trực tiếp file WAR đóng gói sẵn
-java -jar apps/backend/app.war --server.port=8080 --spring.profiles.active=local --server.tomcat.basedir=./tomcat-work
+```powershell
+# Khởi chạy nhanh bằng script chuẩn hóa (Windows)
+.\scripts\dev\run-backend.ps1
 
-# Hoặc chạy qua Maven Wrapper trong thư mục apps/backend
+# Hoặc chạy trực tiếp qua Maven Wrapper
 cd apps/backend
 .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
+
+# Hoặc đóng gói WAR rồi chạy độc lập
+.\mvnw.cmd package -DskipTests
+java -jar target/utecoffe-platform-1.0.0-SNAPSHOT.war --spring.profiles.active=local
 ```
 
 #### Cách 2: Chạy Với Cơ Sở Dữ Liệu PostgreSQL Đầy Đủ

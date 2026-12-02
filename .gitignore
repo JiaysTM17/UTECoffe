@@ -18,6 +18,7 @@
 *.zip
 *.tar.gz
 *.rar
+*.exe
 
 # virtual machine crash logs
 hs_err_pid*
@@ -76,5 +77,6 @@ apps/frontend/node_modules/
 backups/
 tomcat-work/
 **/tomcat-work/
-apps/backend/run_tests.ps1
+tools/*.exe
+tools/*.log
 
