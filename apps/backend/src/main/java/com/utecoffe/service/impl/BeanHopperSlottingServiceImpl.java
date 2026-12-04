@@ -10,6 +10,7 @@ import com.utecoffe.repository.ProductRepository;
 import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.service.BeanHopperSlottingService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -61,12 +62,12 @@ public class BeanHopperSlottingServiceImpl implements BeanHopperSlottingService 
      * Greedy Submodular Initialization + Teitz-Bart 1-for-1 Swap Local Search for exact p-Median Slotting.
      */
     public static PMedianHopperSolution solveTeitzBartPMedian(List<OriginLot> lots, List<DrinkDemand> drinks, int hCount) {
+        if (lots == null || drinks == null || lots.isEmpty() || drinks.isEmpty()) {
+            return new PMedianHopperSolution(List.of(), 0.0, 0.0, new int[0]);
+        }
         int L = lots.size();
         int D = drinks.size();
         int H = Math.max(1, Math.min(L, hCount));
-        if (L == 0 || D == 0) {
-            return new PMedianHopperSolution(List.of(), 0.0, 0.0, new int[0]);
-        }
 
         double[][] dist = new double[D][L];
         for (int i = 0; i < D; i++) {
@@ -155,8 +156,10 @@ public class BeanHopperSlottingServiceImpl implements BeanHopperSlottingService 
     }
 
     private static double euclidean(double[] a, double[] b) {
+        if (a == null || b == null) return 0.0;
         double s = 0.0;
-        for (int k = 0; k < Math.min(a.length, b.length); k++) {
+        int len = Math.min(a.length, b.length);
+        for (int k = 0; k < len; k++) {
             double d = a[k] - b[k];
             s += d * d;
         }
@@ -164,8 +167,9 @@ public class BeanHopperSlottingServiceImpl implements BeanHopperSlottingService 
     }
 
     @Override
+    @Transactional(readOnly = true)
     public GrinderHopperPlanDto optimizeGrinderHoppers(Long storeId, int hopperCount) {
-        Store store = (storeRepository != null && storeId != null)
+        Store store = (storeRepository != null && storeId != null && storeId > 0)
                 ? storeRepository.findById(storeId).orElse(null)
                 : null;
         if (store == null && storeRepository != null) {
@@ -176,22 +180,34 @@ public class BeanHopperSlottingServiceImpl implements BeanHopperSlottingService 
 
         Map<Long, Double> soldQtyByProd = new HashMap<>();
         if (orderItemRepository != null) {
-            List<OrderItem> allItems = orderItemRepository.findAll();
-            if (allItems != null) {
-                for (OrderItem oi : allItems) {
+            List<OrderItem> scopedItems = orderItemRepository.findNonCancelledByStoreId(resolvedStoreId);
+            if (scopedItems != null && !scopedItems.isEmpty()) {
+                for (OrderItem oi : scopedItems) {
                     if (oi == null || oi.getProduct() == null || oi.getProduct().getId() == null) continue;
-                    if (oi.getOrder() != null && oi.getOrder().getStatus() == OrderStatus.CANCELLED) continue;
-                    if (storeId != null && oi.getOrder() != null && oi.getOrder().getStore() != null
-                            && !storeId.equals(oi.getOrder().getStore().getId())) continue;
                     soldQtyByProd.merge(oi.getProduct().getId(),
                             oi.getQuantity() != null ? oi.getQuantity().doubleValue() : 1.0, Double::sum);
+                }
+            } else {
+                List<OrderItem> allItems = orderItemRepository.findAll();
+                if (allItems != null) {
+                    for (OrderItem oi : allItems) {
+                        if (oi == null || oi.getProduct() == null || oi.getProduct().getId() == null) continue;
+                        if (oi.getOrder() != null && oi.getOrder().getStatus() == OrderStatus.CANCELLED) continue;
+                        if (oi.getOrder() != null && oi.getOrder().getStore() != null
+                                && !resolvedStoreId.equals(oi.getOrder().getStore().getId())) continue;
+                        soldQtyByProd.merge(oi.getProduct().getId(),
+                                oi.getQuantity() != null ? oi.getQuantity().doubleValue() : 1.0, Double::sum);
+                    }
                 }
             }
         }
 
         List<DrinkDemand> drinks = new ArrayList<>();
         if (productRepository != null) {
-            List<Product> products = productRepository.findByIsAvailableTrue();
+            List<Product> products = productRepository.findAvailableWithCategory();
+            if (products == null || products.isEmpty()) {
+                products = productRepository.findByIsAvailableTrue();
+            }
             if (products != null) {
                 for (Product p : products) {
                     if (p == null) continue;
