@@ -7,6 +7,7 @@ import com.utecoffe.repository.ProductRepository;
 import com.utecoffe.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
 import java.util.*;
@@ -16,6 +17,9 @@ import java.util.stream.Collectors;
 @Service
 public class ProductServiceImpl implements ProductService {
 
+    private static final Pattern DIACRITICS_PATTERN = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
+    private static final int MAX_SEARCH_KEYWORD_LENGTH = 120;
+
     @Autowired
     private ProductRepository productRepository;
 
@@ -23,28 +27,38 @@ public class ProductServiceImpl implements ProductService {
     private CategoryRepository categoryRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public List<Product> getAllAvailable() {
-        return productRepository.findByIsAvailableTrue();
+        List<Product> list = productRepository.findByIsAvailableTrue();
+        return list != null ? list : Collections.emptyList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Product> getFeaturedProducts() {
-        return productRepository.findByIsFeaturedTrueAndIsAvailableTrue();
+        List<Product> list = productRepository.findByIsFeaturedTrueAndIsAvailableTrue();
+        return list != null ? list : Collections.emptyList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Product> getProductsByCategory(Long categoryId) {
-        return productRepository.findByCategoryIdAndIsAvailableTrue(categoryId);
+        if (categoryId == null || categoryId <= 0) {
+            return Collections.emptyList();
+        }
+        List<Product> list = productRepository.findByCategoryIdAndIsAvailableTrue(categoryId);
+        return list != null ? list : Collections.emptyList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Product getProductBySlug(String slug) {
         if (slug == null || slug.trim().isEmpty()) {
             List<Product> available = getAllAvailable();
             return available.isEmpty() ? null : available.get(0);
         }
 
-        String clean = slug.trim().toLowerCase();
+        String clean = slug.trim().toLowerCase(Locale.ROOT);
 
         // 1. Exact slug match
         Optional<Product> opt = productRepository.findBySlug(clean);
@@ -72,14 +86,20 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Product getProductById(Long id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("Ma san pham khong hop le");
+        }
         return productRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("San pham khong ton tai voi id: " + id));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Category> getAllCategories() {
-        return categoryRepository.findByIsActiveTrueOrderByDisplayOrderAsc();
+        List<Category> list = categoryRepository.findByIsActiveTrueOrderByDisplayOrderAsc();
+        return list != null ? list : Collections.emptyList();
     }
 
     /**
@@ -89,29 +109,36 @@ public class ProductServiceImpl implements ProductService {
      * 3. Sort by computed relevance / similarity score.
      */
     @Override
+    @Transactional(readOnly = true)
     public List<Product> search(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
             return getAllAvailable();
         }
 
-        String query = keyword.trim().toLowerCase();
+        String query = keyword.trim().toLowerCase(Locale.ROOT);
+        if (query.length() > MAX_SEARCH_KEYWORD_LENGTH) {
+            query = query.substring(0, MAX_SEARCH_KEYWORD_LENGTH);
+        }
         String queryUnaccented = removeAccents(query);
 
         // 1. Initial SQL Search
         List<Product> exactMatches = productRepository.searchProducts(query);
-        Set<Long> seenIds = exactMatches.stream().map(Product::getId).collect(Collectors.toSet());
+        Set<Long> seenIds = exactMatches != null
+                ? exactMatches.stream().filter(Objects::nonNull).map(Product::getId).filter(Objects::nonNull).collect(Collectors.toSet())
+                : Collections.emptySet();
 
         // 2. Levenshtein Fuzzy Search across all available products
         List<Product> allProducts = getAllAvailable();
         List<ScoredProduct> scored = new ArrayList<>();
 
         for (Product p : allProducts) {
-            if (seenIds.contains(p.getId())) {
+            if (p == null) continue;
+            if (p.getId() != null && seenIds.contains(p.getId())) {
                 scored.add(new ScoredProduct(p, 1.0)); // Perfect match
                 continue;
             }
 
-            String name = p.getName() != null ? p.getName().toLowerCase() : "";
+            String name = p.getName() != null ? p.getName().toLowerCase(Locale.ROOT) : "";
             String nameUnaccented = removeAccents(name);
 
             double maxScore = 0.0;
@@ -122,15 +149,18 @@ public class ProductServiceImpl implements ProductService {
             maxScore = Math.max(maxScore, Math.max(simExact, simUnacc));
 
             // Word token similarity
-            String[] tokens = nameUnaccented.split("\\s+");
-            for (String token : tokens) {
-                double tokenSim = computeSimilarity(queryUnaccented, token);
-                if (tokenSim > maxScore) maxScore = tokenSim;
-            }
+            if (!queryUnaccented.isEmpty()) {
+                String[] tokens = nameUnaccented.split("\\s+");
+                for (String token : tokens) {
+                    if (token.isEmpty()) continue;
+                    double tokenSim = computeSimilarity(queryUnaccented, token);
+                    if (tokenSim > maxScore) maxScore = tokenSim;
+                }
 
-            // Substring check in unaccented text
-            if (nameUnaccented.contains(queryUnaccented)) {
-                maxScore = Math.max(maxScore, 0.85);
+                // Substring check in unaccented text (only when queryUnaccented is non-empty)
+                if (nameUnaccented.contains(queryUnaccented)) {
+                    maxScore = Math.max(maxScore, 0.85);
+                }
             }
 
             if (maxScore >= 0.45) {
@@ -154,6 +184,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     public static double computeSimilarity(String s1, String s2) {
+        if (s1 == null || s2 == null) return 0.0;
         if (s1.equalsIgnoreCase(s2)) return 1.0;
         int maxLen = Math.max(s1.length(), s2.length());
         if (maxLen == 0) return 1.0;
@@ -162,6 +193,9 @@ public class ProductServiceImpl implements ProductService {
     }
 
     public static int levenshteinDistance(String a, String b) {
+        if (a == null && b == null) return 0;
+        if (a == null) return b.length();
+        if (b == null) return a.length();
         int[] costs = new int[b.length() + 1];
         for (int j = 0; j < costs.length; j++) costs[j] = j;
         for (int i = 1; i <= a.length(); i++) {
@@ -180,7 +214,6 @@ public class ProductServiceImpl implements ProductService {
     private static String removeAccents(String text) {
         if (text == null) return "";
         String normalized = Normalizer.normalize(text, Normalizer.Form.NFD);
-        Pattern pattern = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
-        return pattern.matcher(normalized).replaceAll("").replace('đ', 'd').replace('Đ', 'D');
+        return DIACRITICS_PATTERN.matcher(normalized).replaceAll("").replace('đ', 'd').replace('Đ', 'D');
     }
 }
