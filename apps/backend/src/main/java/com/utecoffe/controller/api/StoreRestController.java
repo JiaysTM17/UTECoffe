@@ -35,8 +35,9 @@ public class StoreRestController {
     @GetMapping("/archetype-clusters")
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.StoreTopologyClustersDto>> getArchetypeClusters(
             @RequestParam(defaultValue = "3") int kClusters) {
+        int safeK = Math.max(1, Math.min(10, kClusters));
         return ResponseEntity.ok(ApiResponse.success(
-                kMeansStoreClusterService.clusterStoreArchetypes(kClusters),
+                kMeansStoreClusterService.clusterStoreArchetypes(safeK),
                 "Phân cụm chi nhánh theo mô hình vận hành bằng K-Means++ & Silhouette"));
     }
 
@@ -59,8 +60,10 @@ public class StoreRestController {
     public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SpatialHuffCatchmentDto>> getCatchmentGravity(
             @RequestParam(defaultValue = "1.15") double alpha,
             @RequestParam(defaultValue = "1.75") double lambda) {
+        double safeAlpha = Double.isFinite(alpha) ? Math.max(0.1, Math.min(5.0, alpha)) : 1.15;
+        double safeLambda = Double.isFinite(lambda) ? Math.max(0.1, Math.min(5.0, lambda)) : 1.75;
         return ResponseEntity.ok(ApiResponse.success(
-                spatialHuffGravityService.evaluateCatchmentAndOptimalExpansion(alpha, lambda),
+                spatialHuffGravityService.evaluateCatchmentAndOptimalExpansion(safeAlpha, safeLambda),
                 "Phân tích thị phần vùng phủ sóng trọng lực Huff & đề xuất tọa độ mở chi nhánh mới tối ưu"));
     }
 
@@ -78,6 +81,9 @@ public class StoreRestController {
 
     @GetMapping("/nearest")
     public ResponseEntity<ApiResponse<List<StoreDistanceDto>>> getNearest(@RequestParam double lat, @RequestParam double lng) {
+        if (!Double.isFinite(lat) || lat < -90.0 || lat > 90.0 || !Double.isFinite(lng) || lng < -180.0 || lng > 180.0) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Tọa độ lat/lng không hợp lệ."));
+        }
         return ResponseEntity.ok(ApiResponse.success(storeService.findNearestStoresWithDistance(lat, lng), "Danh sách chi nhánh gần bạn nhất"));
     }
 

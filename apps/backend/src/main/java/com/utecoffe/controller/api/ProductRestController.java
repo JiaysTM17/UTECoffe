@@ -122,8 +122,11 @@ public class ProductRestController {
             @RequestParam("q") String q,
             @RequestParam(value = "threshold", defaultValue = "0.35") double threshold,
             @RequestParam(value = "limit", defaultValue = "8") int limit) {
+        String safeQ = (q != null && q.length() > 120) ? q.substring(0, 120) : (q != null ? q : "");
+        double safeThreshold = Double.isFinite(threshold) ? Math.max(0.05, Math.min(0.99, threshold)) : 0.35;
+        int safeLimit = Math.max(1, Math.min(50, limit));
         return ResponseEntity.ok(ApiResponse.success(
-                fuzzySearchService.fuzzySearch(q, threshold, limit),
+                fuzzySearchService.fuzzySearch(safeQ, safeThreshold, safeLimit),
                 "Kết quả tìm kiếm sản phẩm"));
     }
 
@@ -135,8 +138,14 @@ public class ProductRestController {
             @RequestParam(value = "bitterness", defaultValue = "3.5") double bitterness,
             @RequestParam(value = "aroma", defaultValue = "3.5") double aroma,
             @RequestParam(value = "limit", defaultValue = "4") int limit) {
+        double a = Double.isFinite(acidity) ? Math.max(0.0, Math.min(5.0, acidity)) : 3.5;
+        double b = Double.isFinite(body) ? Math.max(0.0, Math.min(5.0, body)) : 3.5;
+        double s = Double.isFinite(sweetness) ? Math.max(0.0, Math.min(5.0, sweetness)) : 3.5;
+        double bi = Double.isFinite(bitterness) ? Math.max(0.0, Math.min(5.0, bitterness)) : 3.5;
+        double ar = Double.isFinite(aroma) ? Math.max(0.0, Math.min(5.0, aroma)) : 3.5;
+        int safeLimit = Math.max(1, Math.min(30, limit));
         return ResponseEntity.ok(ApiResponse.success(
-                tasteProfileService.matchPalate(acidity, body, sweetness, bitterness, aroma, limit),
+                tasteProfileService.matchPalate(a, b, s, bi, ar, safeLimit),
                 "Gợi ý hương vị cà phê phù hợp với gu thưởng thức"));
     }
 
