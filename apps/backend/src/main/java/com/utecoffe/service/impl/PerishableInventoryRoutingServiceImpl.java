@@ -13,6 +13,7 @@ import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.repository.SupplierRepository;
 import com.utecoffe.service.PerishableInventoryRoutingService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -62,12 +63,14 @@ public class PerishableInventoryRoutingServiceImpl implements PerishableInventor
             String supplyChannel) {}
 
     @Override
+    @Transactional(readOnly = true)
     public PerishableInventoryPlanDto optimizePerishableReplenishment(Long storeId) {
-        Store store = storeRepository.findById(storeId != null ? storeId : 1L)
-                .orElse(Store.builder().id(1L).name("UTECoffe Flagship Thủ Đức").build());
+        Long effectiveStoreId = (storeId != null && storeId > 0) ? storeId : 1L;
+        Store store = storeRepository.findById(effectiveStoreId)
+                .orElse(Store.builder().id(effectiveStoreId).name("UTECoffe Flagship Thủ Đức").build());
 
         List<StoreInventory> inventories = (storeId != null && storeId > 0)
-                ? storeInventoryRepository.findByStoreId(storeId)
+                ? storeInventoryRepository.findByStoreId(effectiveStoreId)
                 : storeInventoryRepository.findAll();
 
         if (inventories == null || inventories.isEmpty()) {
@@ -75,7 +78,10 @@ public class PerishableInventoryRoutingServiceImpl implements PerishableInventor
             inventories = new ArrayList<>();
             if (allIngredients != null) {
                 for (Ingredient ing : allIngredients) {
-                    BigDecimal minT = ing.getMinThreshold() != null ? ing.getMinThreshold() : BigDecimal.valueOf(500);
+                    if (ing == null) continue;
+                    BigDecimal minT = (ing.getMinThreshold() != null && ing.getMinThreshold().signum() > 0)
+                            ? ing.getMinThreshold()
+                            : BigDecimal.valueOf(500);
                     inventories.add(StoreInventory.builder()
                             .store(store)
                             .ingredient(ing)
@@ -239,10 +245,12 @@ public class PerishableInventoryRoutingServiceImpl implements PerishableInventor
     }
 
     public static double computeWeibullSurvivalPercent(double ageDays, double scaleEtaDays, double shapeBeta) {
-        if (ageDays <= 0.0) return 100.0;
-        double ratio = ageDays / Math.max(0.5, scaleEtaDays);
-        double survival = Math.exp(-Math.pow(ratio, Math.max(0.5, shapeBeta))) * 100.0;
-        return round1(Math.max(0.0, Math.min(100.0, survival)));
+        if (!Double.isFinite(ageDays) || ageDays <= 0.0) return 100.0;
+        double safeEta = (Double.isFinite(scaleEtaDays) && scaleEtaDays > 0.5) ? scaleEtaDays : 0.5;
+        double safeBeta = (Double.isFinite(shapeBeta) && shapeBeta > 0.5) ? shapeBeta : 0.5;
+        double ratio = ageDays / safeEta;
+        double survival = Math.exp(-Math.pow(ratio, safeBeta)) * 100.0;
+        return Double.isFinite(survival) ? round1(Math.max(0.0, Math.min(100.0, survival))) : 0.0;
     }
 
     /**
@@ -250,7 +258,7 @@ public class PerishableInventoryRoutingServiceImpl implements PerishableInventor
      * hold peak cupping aromatics around days 6..18, then oxidize gradually after day 21.
      */
     public static double computeCoffeeDegassingCuppingScore(double daysPostRoast) {
-        if (daysPostRoast < 0) return 85.0;
+        if (!Double.isFinite(daysPostRoast) || daysPostRoast < 0) return 85.0;
         if (daysPostRoast <= 6.0) {
             return round1(82.0 + (16.0 * (daysPostRoast / 6.0)));
         }
@@ -262,12 +270,16 @@ public class PerishableInventoryRoutingServiceImpl implements PerishableInventor
     }
 
     public static double computePerishableEoq(double annualDemand, double setupCost, double annualHoldingCost, double annualSpoilageCost) {
-        double effectiveCarrying = Math.max(1.0, annualHoldingCost + Math.max(0.0, annualSpoilageCost));
-        return Math.sqrt((2.0 * Math.max(0.0, annualDemand) * Math.max(0.0, setupCost)) / effectiveCarrying);
+        double safeDemand = (Double.isFinite(annualDemand) && annualDemand > 0.0) ? annualDemand : 0.0;
+        double safeSetup = (Double.isFinite(setupCost) && setupCost > 0.0) ? setupCost : 0.0;
+        double safeHolding = (Double.isFinite(annualHoldingCost) && annualHoldingCost > 0.0) ? annualHoldingCost : 0.0;
+        double safeSpoilage = (Double.isFinite(annualSpoilageCost) && annualSpoilageCost > 0.0) ? annualSpoilageCost : 0.0;
+        double effectiveCarrying = Math.max(1.0, safeHolding + safeSpoilage);
+        return Math.sqrt((2.0 * safeDemand * safeSetup) / effectiveCarrying);
     }
 
     private PerishabilityProfile classifyIngredient(Ingredient ing) {
-        String n = ing.getName() != null ? ing.getName().toLowerCase() : "";
+        String n = ing.getName() != null ? ing.getName().toLowerCase(Locale.ROOT) : "";
         if (n.contains("sữa") || n.contains("milk") || n.contains("kem") || n.contains("cream") || n.contains("phô mai") || n.contains("bơ")) {
             return new PerishabilityProfile("COLD_CHAIN_DAIRY", 6.5, 2.2, 0.16, 1, "COLD_CHAIN_DAIRY_HUB");
         }
@@ -283,7 +295,7 @@ public class PerishableInventoryRoutingServiceImpl implements PerishableInventor
     private Supplier pickSupplierForChannel(List<Supplier> suppliers, String channel, int fallbackIdx) {
         if (suppliers != null && !suppliers.isEmpty()) {
             for (Supplier s : suppliers) {
-                String sn = s.getName() != null ? s.getName().toLowerCase() : "";
+                String sn = s.getName() != null ? s.getName().toLowerCase(Locale.ROOT) : "";
                 if ("CAU_DAT_SPECIALTY_ROASTERY".equals(channel) && (sn.contains("cầu đất") || sn.contains("farm") || sn.contains("roast") || sn.contains("cà phê"))) {
                     return s;
                 }
