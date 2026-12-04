@@ -37,4 +37,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Query("SELECT o FROM Order o WHERE o.store.id = :storeId AND o.status <> com.utecoffe.enums.OrderStatus.CANCELLED")
     List<Order> findNonCancelledByStoreId(@Param("storeId") Long storeId);
+
+    long countByStoreIdAndStatusNot(Long storeId, OrderStatus status);
+
+    long countByStatusNot(OrderStatus status);
 }

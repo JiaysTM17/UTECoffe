@@ -6,6 +6,7 @@ import com.utecoffe.enums.OrderStatus;
 import com.utecoffe.repository.OrderRepository;
 import com.utecoffe.service.SeasonalHoltWintersDaypartService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -52,28 +53,37 @@ public class SeasonalHoltWintersDaypartServiceImpl implements SeasonalHoltWinter
             return new HoltWintersResult(fallback, ones, 20.0, 0.0);
         }
 
+        double safeAlpha = (Double.isFinite(alpha) && alpha >= 0.0 && alpha <= 1.0) ? alpha : 0.35;
+        double safeBeta = (Double.isFinite(beta) && beta >= 0.0 && beta <= 1.0) ? beta : 0.15;
+        double safeGamma = (Double.isFinite(gamma) && gamma >= 0.0 && gamma <= 1.0) ? gamma : 0.40;
+
+        double[] cleanSeries = new double[series.length];
+        for (int i = 0; i < series.length; i++) {
+            cleanSeries[i] = (Double.isFinite(series[i]) && series[i] > 0.0) ? series[i] : 0.5;
+        }
+
         double sumFirstCycle = 0.0;
-        for (int i = 0; i < m; i++) sumFirstCycle += series[i];
+        for (int i = 0; i < m; i++) sumFirstCycle += cleanSeries[i];
         double level = Math.max(1.0, sumFirstCycle / m);
 
         double trendSum = 0.0;
         for (int i = 0; i < m; i++) {
-            trendSum += (series[i + m] - series[i]) / (double) m;
+            trendSum += (cleanSeries[i + m] - cleanSeries[i]) / (double) m;
         }
         double trend = trendSum / m;
 
-        double[] seasonals = new double[series.length];
+        double[] seasonals = new double[cleanSeries.length];
         for (int i = 0; i < m; i++) {
-            seasonals[i] = Math.max(0.15, series[i] / level);
+            seasonals[i] = Math.max(0.15, cleanSeries[i] / level);
         }
 
-        for (int t = m; t < series.length; t++) {
-            double y = Math.max(0.5, series[t]);
+        for (int t = m; t < cleanSeries.length; t++) {
+            double y = Math.max(0.5, cleanSeries[t]);
             double prevS = seasonals[t - m];
-            double newLevel = alpha * (y / prevS) + (1.0 - alpha) * (level + trend);
+            double newLevel = safeAlpha * (y / prevS) + (1.0 - safeAlpha) * (level + trend);
             newLevel = Math.max(1.0, newLevel);
-            double newTrend = beta * (newLevel - level) + (1.0 - beta) * trend;
-            double newS = gamma * (y / newLevel) + (1.0 - gamma) * prevS;
+            double newTrend = safeBeta * (newLevel - level) + (1.0 - safeBeta) * trend;
+            double newS = safeGamma * (y / newLevel) + (1.0 - safeGamma) * prevS;
             level = newLevel;
             trend = newTrend;
             seasonals[t] = Math.max(0.15, newS);
@@ -82,7 +92,7 @@ public class SeasonalHoltWintersDaypartServiceImpl implements SeasonalHoltWinter
         double[] lastCycleS = new double[m];
         double sSum = 0.0;
         for (int i = 0; i < m; i++) {
-            lastCycleS[i] = seasonals[series.length - m + i];
+            lastCycleS[i] = seasonals[cleanSeries.length - m + i];
             sSum += lastCycleS[i];
         }
         // Normalize seasonal indices to sum exactly to m
@@ -96,16 +106,16 @@ public class SeasonalHoltWintersDaypartServiceImpl implements SeasonalHoltWinter
     }
 
     @Override
+    @Transactional(readOnly = true)
     public HoltWintersIntradayDto forecastIntradayDayparts(Long storeId) {
+        Long effectiveStoreId = (storeId != null && storeId > 0) ? storeId : null;
         double[] cycleWeights = {1.55, 1.10, 1.35, 0.72, 0.28};
         double baseScale = 26.0;
         if (orderRepository != null) {
-            List<Order> orders = orderRepository.findAll();
-            if (orders != null && !orders.isEmpty()) {
-                long valid = orders.stream()
-                        .filter(o -> o != null && o.getStatus() != OrderStatus.CANCELLED)
-                        .filter(o -> storeId == null || (o.getStore() != null && storeId.equals(o.getStore().getId())))
-                        .count();
+            long valid = effectiveStoreId != null
+                    ? orderRepository.countByStoreIdAndStatusNot(effectiveStoreId, OrderStatus.CANCELLED)
+                    : orderRepository.countByStatusNot(OrderStatus.CANCELLED);
+            if (valid > 0) {
                 baseScale = Math.max(22.0, Math.min(60.0, 22.0 + valid * 0.8));
             }
         }
