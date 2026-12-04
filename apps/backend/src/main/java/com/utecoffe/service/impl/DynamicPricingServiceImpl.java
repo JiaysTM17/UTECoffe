@@ -7,6 +7,7 @@ import com.utecoffe.service.DynamicPricingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -29,13 +30,38 @@ public class DynamicPricingServiceImpl implements DynamicPricingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public DynamicPricingResultDto calculateDynamicPrice(Long productId) {
+        if (productId == null) {
+            throw new IllegalArgumentException("Product ID must not be null");
+        }
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + productId));
+        return calculateDynamicPriceForProduct(product, LocalTime.now());
+    }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<DynamicPricingResultDto> evaluateStorewidePricing() {
         LocalTime now = LocalTime.now();
-        BigDecimal base = product.getBasePrice();
-        String catSlug = product.getCategory() != null ? product.getCategory().getSlug() : "";
+        return productRepository.findAvailableWithCategory().stream()
+                .map(product -> calculateDynamicPriceForProduct(product, now))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Pure, deterministic pricing evaluation for a preloaded Product at a specific LocalTime.
+     * Inclusive start boundaries ensure exact window transitions (e.g. 14:00, 20:30, 07:30)
+     * never fall through to standard pricing.
+     */
+    public DynamicPricingResultDto calculateDynamicPriceForProduct(Product product, LocalTime now) {
+        LocalTime effectiveNow = now != null ? now : LocalTime.now();
+        BigDecimal base = product.getBasePrice() != null
+                ? product.getBasePrice().max(BigDecimal.ZERO)
+                : BigDecimal.ZERO;
+        String catSlug = product.getCategory() != null && product.getCategory().getSlug() != null
+                ? product.getCategory().getSlug()
+                : "";
         boolean isPastry = "banh-ngot-thu-cong".equals(catSlug) || "banh-nghe-nhan".equals(catSlug);
 
         double discountRate = 0.0;
@@ -44,29 +70,29 @@ public class DynamicPricingServiceImpl implements DynamicPricingService {
         boolean isHappyHour = false;
         boolean isClearance = false;
 
-        // Condition 1: Evening Pastry Clearance (20:30 - 23:00) -> 25% discount to prevent waste
-        if (isPastry && (now.isAfter(LocalTime.of(20, 30)) || now.isBefore(LocalTime.of(6, 0)))) {
+        // Condition 1: Evening Pastry Clearance (20:30 - 06:00) -> 25% discount to prevent waste
+        if (isPastry && (!effectiveNow.isBefore(LocalTime.of(20, 30)) || effectiveNow.isBefore(LocalTime.of(6, 0)))) {
             discountRate = 0.25;
             reason = "Chương trình Giờ Vàng Xanh (Anti-Food Waste): Giảm 25% bánh nướng tươi trong ngày";
             window = "Evening Clearance (20:30 - 23:00)";
             isClearance = true;
         }
         // Condition 2: Afternoon Coffee Happy Hour (14:00 - 16:30) -> 12% discount to boost off-peak traffic
-        else if (!isPastry && now.isAfter(LocalTime.of(14, 0)) && now.isBefore(LocalTime.of(16, 30))) {
+        else if (!isPastry && !effectiveNow.isBefore(LocalTime.of(14, 0)) && effectiveNow.isBefore(LocalTime.of(16, 30))) {
             discountRate = 0.12;
             reason = "Artisan Happy Hour: Ưu đãi 12% giờ thưởng trà & cà phê chiều thư giãn";
             window = "Afternoon Happy Hour (14:00 - 16:30)";
             isHappyHour = true;
         }
         // Condition 3: Morning Peak Rush (07:30 - 09:30) -> High demand baseline
-        else if (now.isAfter(LocalTime.of(7, 30)) && now.isBefore(LocalTime.of(9, 30))) {
+        else if (!effectiveNow.isBefore(LocalTime.of(7, 30)) && effectiveNow.isBefore(LocalTime.of(9, 30))) {
             reason = "Giờ cao điểm phục vụ điểm tâm & cà phê sáng";
             window = "Morning Rush (07:30 - 09:30)";
         }
 
         BigDecimal discountAmount = base.multiply(BigDecimal.valueOf(discountRate))
                 .setScale(0, RoundingMode.HALF_UP);
-        BigDecimal dynamicPrice = base.subtract(discountAmount);
+        BigDecimal dynamicPrice = base.subtract(discountAmount).max(BigDecimal.ZERO);
 
         return new DynamicPricingResultDto(
                 product.getId(),
@@ -81,12 +107,5 @@ public class DynamicPricingServiceImpl implements DynamicPricingService {
                 isHappyHour,
                 isClearance
         );
-    }
-
-    @Override
-    public List<DynamicPricingResultDto> evaluateStorewidePricing() {
-        return productRepository.findByIsAvailableTrue().stream()
-                .map(p -> calculateDynamicPrice(p.getId()))
-                .collect(Collectors.toList());
     }
 }

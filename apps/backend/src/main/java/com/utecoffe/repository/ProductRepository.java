@@ -16,6 +16,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByIsFeaturedTrueAndIsAvailableTrue();
     List<Product> findByIsAvailableTrue();
 
+    @Query("SELECT p FROM Product p LEFT JOIN FETCH p.category WHERE p.isAvailable = true")
+    List<Product> findAvailableWithCategory();
+
     @Query("SELECT p FROM Product p WHERE p.isAvailable = true AND " +
            "(LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%')))")
