@@ -43,6 +43,10 @@ public class ReservationRestController {
             @RequestParam(value = "guestCount", defaultValue = "2") int guestCount,
             @RequestParam(value = "desiredTime", required = false) String desiredTime,
             @AuthenticationPrincipal UserDetails userDetails) {
+        if (storeId == null || storeId <= 0) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Mã chi nhánh không hợp lệ"));
+        }
+        int safeGuestCount = Math.max(1, Math.min(50, guestCount));
         Long userId = null;
         if (userDetails != null) {
             User user = authService.getByEmail(userDetails.getUsername());
@@ -50,10 +54,14 @@ public class ReservationRestController {
         }
         java.time.LocalDateTime parsed = null;
         if (desiredTime != null && !desiredTime.isBlank()) {
-            try { parsed = java.time.LocalDateTime.parse(desiredTime); } catch (Exception ignored) {}
+            try {
+                parsed = java.time.LocalDateTime.parse(desiredTime.trim());
+            } catch (java.time.format.DateTimeParseException ex) {
+                return ResponseEntity.badRequest().body(ApiResponse.error("Định dạng thời gian desiredTime không hợp lệ (ISO-8601)"));
+            }
         }
         return ResponseEntity.ok(ApiResponse.success(
-                reservationYieldService.optimizeReservationSlots(storeId, guestCount, parsed, userId),
+                reservationYieldService.optimizeReservationSlots(storeId, safeGuestCount, parsed, userId),
                 "Đề xuất khung giờ bàn trống tối ưu theo đồ thị khoảng"));
     }
 
@@ -74,14 +82,17 @@ public class ReservationRestController {
     public ResponseEntity<ApiResponse<TableReservation>> getReservation(
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails userDetails) {
+        if (id == null || id <= 0) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Mã đặt bàn không hợp lệ"));
+        }
         TableReservation res = reservationService.getReservationById(id);
         if (res.getUser() != null && !isStaffPrincipal(userDetails)) {
-            User caller = (userDetails != null) ? authService.getByEmail(userDetails.getUsername()) : null;
-            if (userDetails != null && (caller == null || !res.getUser().getId().equals(caller.getId()))) {
-                return ResponseEntity.status(403).body(ApiResponse.error("Bạn không có quyền xem lịch đặt bàn của người dùng khác"));
-            }
             if (userDetails == null) {
-                res.setNote("Đã ẩn ghi chú bảo mật");
+                return ResponseEntity.status(401).body(ApiResponse.error("Vui lòng đăng nhập để xem lịch đặt bàn"));
+            }
+            User caller = authService.getByEmail(userDetails.getUsername());
+            if (caller == null || !res.getUser().getId().equals(caller.getId())) {
+                return ResponseEntity.status(403).body(ApiResponse.error("Bạn không có quyền xem lịch đặt bàn của người dùng khác"));
             }
         }
         return ResponseEntity.ok(ApiResponse.success(res, "Chi tiết thông tin đặt bàn"));
@@ -98,8 +109,11 @@ public class ReservationRestController {
                 User user = authService.getByEmail(userDetails.getUsername());
                 if (user != null) userId = user.getId();
             }
-            String reason = (body != null) ? body.get("reason") : "Khách hàng yêu cầu hủy đặt bàn";
-            TableReservation res = reservationService.cancelReservation(id, userId, reason);
+            String rawReason = (body != null && body.get("reason") != null)
+                    ? body.get("reason").trim()
+                    : "Khách hàng yêu cầu hủy đặt bàn";
+            String safeReason = rawReason.length() > 500 ? rawReason.substring(0, 500) : rawReason;
+            TableReservation res = reservationService.cancelReservation(id, userId, safeReason);
             return ResponseEntity.ok(ApiResponse.success(res, "Hủy lịch đặt bàn thành công"));
         } catch (IllegalArgumentException | IllegalStateException ex) {
             return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
@@ -110,11 +124,15 @@ public class ReservationRestController {
     public ResponseEntity<ApiResponse<java.util.List<TableReservation>>> getStoreReservations(
             @PathVariable Long storeId,
             @AuthenticationPrincipal UserDetails userDetails) {
+        if (storeId == null || storeId <= 0) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Mã chi nhánh không hợp lệ"));
+        }
         java.util.List<TableReservation> list = reservationService.getStoreReservations(storeId);
         if (!isStaffPrincipal(userDetails) && list != null) {
             for (TableReservation r : list) {
                 if (r != null) {
                     r.setNote(null);
+                    r.setUser(null);
                 }
             }
         }
