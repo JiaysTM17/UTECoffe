@@ -48,6 +48,41 @@ public class KdsDispatchServiceImpl implements KdsDispatchService {
         List<KdsPriorityOrderDto> priorityList = new ArrayList<>();
         LocalDateTime now = LocalDateTime.now();
 
+        // Batch-preload OrderItems & LoyaltyCards in 2 queries to eliminate 2N+1 polling overhead
+        List<Long> orderIds = activeOrders.stream()
+                .map(Order::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        Map<Long, List<OrderItem>> itemsByOrderId = new HashMap<>();
+        if (!orderIds.isEmpty()) {
+            List<OrderItem> batchItems = orderItemRepository.findByOrderIdIn(orderIds);
+            if (batchItems != null) {
+                for (OrderItem it : batchItems) {
+                    if (it != null && it.getOrder() != null && it.getOrder().getId() != null) {
+                        itemsByOrderId.computeIfAbsent(it.getOrder().getId(), k -> new ArrayList<>()).add(it);
+                    }
+                }
+            }
+        }
+
+        Set<Long> userIds = new LinkedHashSet<>();
+        for (Order o : activeOrders) {
+            if (o.getUser() != null && o.getUser().getId() != null) {
+                userIds.add(o.getUser().getId());
+            }
+        }
+        Map<Long, LoyaltyCard> cardByUserId = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            List<LoyaltyCard> batchCards = loyaltyCardRepository.findByUserIdIn(userIds);
+            if (batchCards != null) {
+                for (LoyaltyCard lc : batchCards) {
+                    if (lc != null && lc.getUser() != null && lc.getUser().getId() != null) {
+                        cardByUserId.put(lc.getUser().getId(), lc);
+                    }
+                }
+            }
+        }
+
         for (Order order : activeOrders) {
             long waitingMins = 0;
             if (order.getCreatedAt() != null) {
@@ -58,9 +93,12 @@ public class KdsDispatchServiceImpl implements KdsDispatchService {
             double tierPoints = 0.0;
             User user = order.getUser();
             if (user != null) {
-                Optional<LoyaltyCard> cardOpt = loyaltyCardRepository.findByUserId(user.getId());
-                if (cardOpt.isPresent() && cardOpt.get().getTier() != null) {
-                    tier = cardOpt.get().getTier().name();
+                LoyaltyCard card = cardByUserId.get(user.getId());
+                if (card == null) {
+                    card = loyaltyCardRepository.findByUserId(user.getId()).orElse(null);
+                }
+                if (card != null && card.getTier() != null) {
+                    tier = card.getTier().name();
                     switch (tier) {
                         case "DIAMOND" -> tierPoints = 35.0;
                         case "GOLD" -> tierPoints = 20.0;
@@ -81,7 +119,13 @@ public class KdsDispatchServiceImpl implements KdsDispatchService {
 
             int totalPrepSeconds = 0;
             String dominantStation = "ESPRESSO_BAR";
-            List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
+            List<OrderItem> items = itemsByOrderId.get(order.getId());
+            if (items == null) {
+                items = orderItemRepository.findByOrderId(order.getId());
+            }
+            if (items == null) {
+                items = Collections.emptyList();
+            }
             int itemCount = items.size();
 
             if (!items.isEmpty()) {

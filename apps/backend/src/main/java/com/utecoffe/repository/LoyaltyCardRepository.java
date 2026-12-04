@@ -8,11 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface LoyaltyCardRepository extends JpaRepository<LoyaltyCard, Long> {
     Optional<LoyaltyCard> findByUserId(Long userId);
+    List<LoyaltyCard> findByUserIdIn(Collection<Long> userIds);
     Optional<LoyaltyCard> findByCardNumber(String cardNumber);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
