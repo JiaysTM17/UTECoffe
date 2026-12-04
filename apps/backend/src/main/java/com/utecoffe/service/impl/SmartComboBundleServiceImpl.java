@@ -8,6 +8,7 @@ import com.utecoffe.repository.ProductRepository;
 import com.utecoffe.repository.RecipeRepository;
 import com.utecoffe.service.SmartComboBundleService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -37,10 +38,11 @@ public class SmartComboBundleServiceImpl implements SmartComboBundleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public SmartComboBundleDto synthesizeParetoCombos(int limit) {
         int safeLimit = Math.max(1, Math.min(limit, 15));
-        List<Product> available = productRepository.findByIsAvailableTrue();
-        if (available == null || available.size() < 2) {
+        List<Product> available = loadAvailableProducts();
+        if (available.size() < 2) {
             return SmartComboBundleDto.builder()
                     .totalCandidatePairsEvaluated(0)
                     .paretoSkylineBundlesCount(0)
@@ -52,9 +54,10 @@ public class SmartComboBundleServiceImpl implements SmartComboBundleService {
         List<Product> beverages = new ArrayList<>();
         List<Product> pastries = new ArrayList<>();
         for (Product p : available) {
+            if (p == null) continue;
             String catSlug = (p.getCategory() != null && p.getCategory().getSlug() != null)
-                    ? p.getCategory().getSlug().toLowerCase() : "";
-            String pName = p.getName() != null ? p.getName().toLowerCase() : "";
+                    ? p.getCategory().getSlug().toLowerCase(Locale.ROOT) : "";
+            String pName = p.getName() != null ? p.getName().toLowerCase(Locale.ROOT) : "";
             if (catSlug.contains("banh") || pName.contains("croissant") || pName.contains("tart")
                     || pName.contains("cheesecake") || pName.contains("mousse") || pName.contains("danish") || pName.contains("canele")) {
                 pastries.add(p);
@@ -70,16 +73,29 @@ public class SmartComboBundleServiceImpl implements SmartComboBundleService {
             pastries = available.subList(Math.max(1, half), available.size());
         }
 
+        Map<Long, List<Recipe>> recipesByProduct = preloadRecipesByProduct(available);
+        Map<Long, BigDecimal> pastryPrices = new HashMap<>();
+        Map<Long, BigDecimal> pastryCogsMap = new HashMap<>();
+        for (Product pas : pastries) {
+            BigDecimal pasPrice = (pas.getBasePrice() != null && pas.getBasePrice().signum() > 0)
+                    ? pas.getBasePrice()
+                    : BigDecimal.valueOf(45_000);
+            pastryPrices.put(pas.getId(), pasPrice);
+            pastryCogsMap.put(pas.getId(), estimateCogs(pas, pasPrice, 0.33, recipesByProduct.get(pas.getId())));
+        }
+
         List<CandidateCombo> candidates = new ArrayList<>();
         int seq = 1;
         for (Product bev : beverages) {
-            BigDecimal bevPrice = bev.getBasePrice() != null ? bev.getBasePrice() : BigDecimal.valueOf(55_000);
-            BigDecimal bevCogs = estimateCogs(bev, bevPrice, 0.25);
+            BigDecimal bevPrice = (bev.getBasePrice() != null && bev.getBasePrice().signum() > 0)
+                    ? bev.getBasePrice()
+                    : BigDecimal.valueOf(55_000);
+            BigDecimal bevCogs = estimateCogs(bev, bevPrice, 0.25, recipesByProduct.get(bev.getId()));
 
             for (Product pas : pastries) {
                 if (Objects.equals(bev.getId(), pas.getId())) continue;
-                BigDecimal pasPrice = pas.getBasePrice() != null ? pas.getBasePrice() : BigDecimal.valueOf(45_000);
-                BigDecimal pasCogs = estimateCogs(pas, pasPrice, 0.33);
+                BigDecimal pasPrice = pastryPrices.get(pas.getId());
+                BigDecimal pasCogs = pastryCogsMap.get(pas.getId());
 
                 BigDecimal combinedListPrice = bevPrice.add(pasPrice);
                 BigDecimal totalCogs = bevCogs.add(pasCogs);
@@ -246,27 +262,60 @@ public class SmartComboBundleServiceImpl implements SmartComboBundleService {
         return scores;
     }
 
-    private BigDecimal estimateCogs(Product p, BigDecimal price, double fallbackRatio) {
-        if (recipeRepository != null && p.getId() != null) {
-            List<Recipe> recipes = recipeRepository.findByProductId(p.getId());
-            if (recipes != null && !recipes.isEmpty()) {
-                BigDecimal sum = BigDecimal.ZERO;
-                for (Recipe r : recipes) {
-                    if (r != null && r.getIngredient() != null && r.getIngredient().getCurrentCostPrice() != null && r.getQuantityRequired() != null) {
-                        sum = sum.add(r.getQuantityRequired().multiply(r.getIngredient().getCurrentCostPrice()));
-                    }
+    private List<Product> loadAvailableProducts() {
+        List<Product> withCat = productRepository.findAvailableWithCategory();
+        if (withCat != null && !withCat.isEmpty()) {
+            return withCat;
+        }
+        List<Product> fallback = productRepository.findByIsAvailableTrue();
+        return fallback != null ? fallback : Collections.emptyList();
+    }
+
+    private Map<Long, List<Recipe>> preloadRecipesByProduct(List<Product> products) {
+        Map<Long, List<Recipe>> map = new HashMap<>();
+        if (recipeRepository == null || products == null || products.isEmpty()) {
+            return map;
+        }
+        List<Long> ids = products.stream()
+                .map(Product::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (ids.isEmpty()) {
+            return map;
+        }
+        List<Recipe> batch = recipeRepository.findByProductIdIn(ids);
+        if (batch != null && !batch.isEmpty()) {
+            for (Recipe r : batch) {
+                if (r != null && r.getProduct() != null && r.getProduct().getId() != null) {
+                    map.computeIfAbsent(r.getProduct().getId(), k -> new ArrayList<>()).add(r);
                 }
-                if (sum.signum() > 0 && sum.compareTo(price) < 0) {
-                    return sum.setScale(0, RoundingMode.HALF_UP);
+            }
+        }
+        return map;
+    }
+
+    private BigDecimal estimateCogs(Product p, BigDecimal price, double fallbackRatio, List<Recipe> preloaded) {
+        List<Recipe> recipes = preloaded;
+        if ((recipes == null || recipes.isEmpty()) && recipeRepository != null && p.getId() != null) {
+            recipes = recipeRepository.findByProductId(p.getId());
+        }
+        if (recipes != null && !recipes.isEmpty()) {
+            BigDecimal sum = BigDecimal.ZERO;
+            for (Recipe r : recipes) {
+                if (r != null && r.getIngredient() != null && r.getIngredient().getCurrentCostPrice() != null && r.getQuantityRequired() != null) {
+                    sum = sum.add(r.getQuantityRequired().multiply(r.getIngredient().getCurrentCostPrice()));
                 }
+            }
+            if (sum.signum() > 0 && sum.compareTo(price) < 0) {
+                return sum.setScale(0, RoundingMode.HALF_UP);
             }
         }
         return price.multiply(BigDecimal.valueOf(fallbackRatio)).setScale(0, RoundingMode.HALF_UP);
     }
 
     private static double scoreSensoryHarmony(Product bev, Product pas) {
-        String bn = (bev.getName() != null ? bev.getName() : "").toLowerCase();
-        String pn = (pas.getName() != null ? pas.getName() : "").toLowerCase();
+        String bn = (bev.getName() != null ? bev.getName() : "").toLowerCase(Locale.ROOT);
+        String pn = (pas.getName() != null ? pas.getName() : "").toLowerCase(Locale.ROOT);
         if ((bn.contains("pour over") || bn.contains("geisha") || bn.contains("cam")) && (pn.contains("croissant") || pn.contains("tart") || pn.contains("danish"))) {
             return 0.96;
         }
