@@ -81,11 +81,15 @@ public class TableReservationServiceImpl implements TableReservationService {
         LocalDateTime windowStart = reqTime.minusMinutes(89);
         LocalDateTime windowEnd = reqTime.plusMinutes(89);
 
-        List<TableReservation> overlapping = reservationRepository.findByStoreId(store.getId()).stream()
-                .filter(r -> r.getStatus() != ReservationStatus.CANCELLED && r.getStatus() != ReservationStatus.COMPLETED)
-                .filter(r -> r.getReservationTime() != null)
-                .filter(r -> !r.getReservationTime().isBefore(windowStart) && !r.getReservationTime().isAfter(windowEnd))
-                .collect(Collectors.toList());
+        List<TableReservation> overlapping = reservationRepository.findOverlappingActiveReservations(
+                store.getId(), windowStart, windowEnd);
+        if (overlapping == null || overlapping.isEmpty()) {
+            overlapping = reservationRepository.findByStoreId(store.getId()).stream()
+                    .filter(r -> r.getStatus() != ReservationStatus.CANCELLED && r.getStatus() != ReservationStatus.COMPLETED)
+                    .filter(r -> r.getReservationTime() != null)
+                    .filter(r -> !r.getReservationTime().isBefore(windowStart) && !r.getReservationTime().isAfter(windowEnd))
+                    .collect(Collectors.toList());
+        }
 
         Set<Long> busyTableIds = overlapping.stream()
                 .map(TableReservation::getStoreTable)
@@ -105,7 +109,8 @@ public class TableReservationServiceImpl implements TableReservationService {
                     && !requestedTable.getStore().getId().equals(store.getId())) {
                 throw new IllegalArgumentException("Bàn " + requestedTable.getTableNumber() + " không thuộc chi nhánh " + store.getName());
             }
-            if (busyTableIds.contains(requestedTable.getId())) {
+            if (busyTableIds.contains(requestedTable.getId())
+                    || reservationRepository.existsOverlappingActiveForTable(requestedTable.getId(), windowStart, windowEnd)) {
                 throw new IllegalStateException("Bàn " + requestedTable.getTableNumber() + " đã có khách đặt trong khung giờ này. Vui lòng chọn bàn khác hoặc để hệ thống tự động sắp xếp.");
             }
             if (requestedTable.getCapacity() < guests) {
@@ -114,7 +119,7 @@ public class TableReservationServiceImpl implements TableReservationService {
             table = requestedTable;
         }
 
-        // Interval Scheduling & Multi-Criteria Best-Fit Table Allocation Algorithm
+        // Interval Scheduling & Multi-Criteria Best-Fit Table Allocation with Pessimistic Lock-and-Recheck
         if (table == null && reqTime != null) {
             List<StoreTable> candidateTables = tableRepository.findByStoreIdAndIsActiveTrue(store.getId()).stream()
                     .filter(t -> !busyTableIds.contains(t.getId()))
@@ -123,40 +128,19 @@ public class TableReservationServiceImpl implements TableReservationService {
 
             if (!candidateTables.isEmpty()) {
                 String pref = (zonePreference != null) ? zonePreference.toUpperCase() : "LOUNGE";
-                StoreTable bestCandidate = null;
-                int highestScore = Integer.MIN_VALUE;
+                candidateTables.sort((a, b) -> Integer.compare(
+                        scoreTableCandidate(b, pref, guests),
+                        scoreTableCandidate(a, pref, guests)));
 
                 for (StoreTable candidate : candidateTables) {
-                    String num = candidate.getTableNumber().toUpperCase();
-                    int score = 0;
-
-                    // Criterion 1: Zone Match (+100)
-                    boolean matchesZone = false;
-                    if (pref.contains("BAR") && (num.contains("BAR") || num.startsWith("B") || num.equals("T-01") || num.equals("Q1-01") || num.equals("BT-01"))) {
-                        matchesZone = true;
-                    } else if (pref.contains("LOUNGE") && (num.contains("VIP") || num.contains("LOUNGE") || num.startsWith("L"))) {
-                        matchesZone = true;
-                    } else if (pref.contains("GARDEN") && (num.contains("GARDEN") || num.startsWith("G") || num.startsWith("V"))) {
-                        matchesZone = true;
-                    } else if (pref.contains("WORK") && (num.contains("WORK") || num.startsWith("W") || num.startsWith("CW"))) {
-                        matchesZone = true;
-                    }
-
-                    if (matchesZone) {
-                        score += 100;
-                    }
-
-                    // Criterion 2: Minimum Capacity Waste (-10 per extra unused seat)
-                    int waste = candidate.getCapacity() - guests;
-                    score -= (waste * 10);
-
-                    if (score > highestScore) {
-                        highestScore = score;
-                        bestCandidate = candidate;
+                    StoreTable locked = tableRepository.findWithLockById(candidate.getId()).orElse(candidate);
+                    if (!reservationRepository.existsOverlappingActiveForTable(locked.getId(), windowStart, windowEnd)) {
+                        table = locked;
+                        break;
                     }
                 }
-                table = bestCandidate;
-            } else {
+            }
+            if (table == null) {
                 throw new IllegalStateException("Rất tiếc, tất cả các bàn phù hợp tại chi nhánh trong khung giờ này đã kín chỗ. Quý khách vui lòng chọn khung giờ khác hoặc chi nhánh lân cận.");
             }
         }
@@ -172,6 +156,27 @@ public class TableReservationServiceImpl implements TableReservationService {
                 .build();
 
         return reservationRepository.save(reservation);
+    }
+
+    private int scoreTableCandidate(StoreTable candidate, String pref, int guests) {
+        String num = candidate.getTableNumber() != null ? candidate.getTableNumber().toUpperCase() : "";
+        int score = 0;
+        boolean matchesZone = false;
+        if (pref.contains("BAR") && (num.contains("BAR") || num.startsWith("B") || num.equals("T-01") || num.equals("Q1-01") || num.equals("BT-01"))) {
+            matchesZone = true;
+        } else if (pref.contains("LOUNGE") && (num.contains("VIP") || num.contains("LOUNGE") || num.startsWith("L"))) {
+            matchesZone = true;
+        } else if (pref.contains("GARDEN") && (num.contains("GARDEN") || num.startsWith("G") || num.startsWith("V"))) {
+            matchesZone = true;
+        } else if (pref.contains("WORK") && (num.contains("WORK") || num.startsWith("W") || num.startsWith("CW"))) {
+            matchesZone = true;
+        }
+        if (matchesZone) {
+            score += 100;
+        }
+        int waste = candidate.getCapacity() - guests;
+        score -= (waste * 10);
+        return score;
     }
 
     @Override
