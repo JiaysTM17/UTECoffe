@@ -59,38 +59,30 @@ public class ReviewServiceImpl implements ReviewService {
 
         Order order = null;
         if (request.getOrderId() != null) {
-            order = orderRepository.findById(request.getOrderId()).orElse(null);
-            if (order != null) {
-                if (order.getUser() != null && !Objects.equals(order.getUser().getId(), userId)) {
-                    throw new IllegalArgumentException("Bạn không thể gắn đánh giá vào đơn hàng của người dùng khác");
-                }
-                if (order.getStatus() == OrderStatus.CANCELLED) {
-                    throw new IllegalStateException("Đơn hàng đã hủy không thể dùng để xác thực đánh giá mua hàng");
-                }
-                if (orderItemRepository != null && order.getId() != null) {
-                    List<com.utecoffe.entity.OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
-                    if (orderItems != null && !orderItems.isEmpty()) {
-                        boolean boughtThisProduct = orderItems.stream()
-                                .anyMatch(oi -> oi.getProduct() != null && Objects.equals(oi.getProduct().getId(), product.getId()));
-                        if (!boughtThisProduct) {
-                            throw new IllegalArgumentException("Đơn hàng này không chứa món '" + product.getName() + "' nên không thể gắn nhãn Đã mua hàng");
-                        }
-                    }
+            order = orderRepository.findById(request.getOrderId())
+                    .orElseThrow(() -> new IllegalArgumentException("Đơn hàng không tồn tại: " + request.getOrderId()));
+            if (order.getUser() == null || !Objects.equals(order.getUser().getId(), userId)) {
+                throw new IllegalArgumentException("Bạn không thể gắn đánh giá vào đơn hàng không thuộc tài khoản của mình");
+            }
+            if (order.getStatus() != OrderStatus.COMPLETED) {
+                throw new IllegalStateException("Chỉ đơn hàng đã hoàn thành mới có thể dùng để xác thực đánh giá mua hàng");
+            }
+            if (orderItemRepository != null && order.getId() != null) {
+                List<com.utecoffe.entity.OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
+                boolean boughtThisProduct = orderItems != null && orderItems.stream()
+                        .anyMatch(oi -> oi.getProduct() != null && Objects.equals(oi.getProduct().getId(), product.getId()));
+                if (!boughtThisProduct) {
+                    throw new IllegalArgumentException("Đơn hàng này không chứa món '" + product.getName() + "' nên không thể gắn nhãn Đã mua hàng");
                 }
             }
         }
 
-        // Prevent duplicate spam reviews on the same (user, product, order) tuple
-        List<Review> existingByUser = reviewRepository.findByUserId(userId);
-        if (existingByUser != null) {
-            for (Review existing : existingByUser) {
-                if (existing.getProduct() != null && Objects.equals(existing.getProduct().getId(), product.getId())) {
-                    Long existingOrderId = existing.getOrder() != null ? existing.getOrder().getId() : null;
-                    if (Objects.equals(existingOrderId, request.getOrderId())) {
-                        throw new IllegalStateException("Bạn đã gửi đánh giá cho món này trên đơn hàng này rồi");
-                    }
-                }
-            }
+        // Prevent duplicate spam reviews on the same (user, product, order) tuple via indexed DB EXISTS check
+        boolean alreadyReviewed = (request.getOrderId() != null)
+                ? reviewRepository.existsByUserIdAndProductIdAndOrderId(userId, product.getId(), request.getOrderId())
+                : reviewRepository.existsByUserIdAndProductIdAndOrderIsNull(userId, product.getId());
+        if (alreadyReviewed) {
+            throw new IllegalStateException("Bạn đã gửi đánh giá cho món này trên đơn hàng này rồi");
         }
 
         String sanitizedComment = request.getComment() != null
@@ -113,7 +105,11 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Review> getApprovedReviewsByProduct(Long productId) {
+        if (productId == null || productId <= 0) {
+            throw new IllegalArgumentException("Mã sản phẩm không hợp lệ");
+        }
         return reviewRepository.findByProductIdAndIsApprovedTrueOrderByCreatedAtDesc(productId);
     }
 
@@ -146,7 +142,11 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ProductReviewSummaryDto getProductReviewSummary(Long productId) {
+        if (productId == null || productId <= 0) {
+            throw new IllegalArgumentException("Mã sản phẩm không hợp lệ");
+        }
         Product product = productRepository.findById(productId).orElse(null);
         String productName = (product != null) ? product.getName() : "Sản Phẩm UTECoffe #" + productId;
 
@@ -196,7 +196,7 @@ public class ReviewServiceImpl implements ReviewService {
             if (verified) verifiedCount++;
 
             if (r.getComment() != null) {
-                String c = r.getComment().toLowerCase();
+                String c = r.getComment().toLowerCase(Locale.ROOT);
                 if (c.contains("thơm") || c.contains("aroma")) detectedNotes.add("Hương Thơm Nồng Nàn");
                 if (c.contains("chua") || c.contains("thanh")) detectedNotes.add("Độ Chua Thanh Tự Nhiên");
                 if (c.contains("ngọt") || c.contains("hậu")) detectedNotes.add("Ngọt Hậu Sâu Lắng");

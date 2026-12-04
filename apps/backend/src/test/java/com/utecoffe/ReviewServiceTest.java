@@ -52,7 +52,7 @@ class ReviewServiceTest {
     void setUp() {
         product = Product.builder().id(10L).name("Cold Brew Cam Vang Specialty").build();
         user = User.builder().id(1L).fullName("Nguyen Van A").build();
-        order = Order.builder().id(99L).orderCode("UTE-261126-0099").build();
+        order = Order.builder().id(99L).orderCode("UTE-261126-0099").user(user).status(com.utecoffe.enums.OrderStatus.COMPLETED).build();
     }
 
     @Test
