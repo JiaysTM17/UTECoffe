@@ -9,6 +9,7 @@ import com.utecoffe.repository.StoreInventoryRepository;
 import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.service.MultiEchelonSafetyStockService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -55,23 +56,27 @@ public class MultiEchelonSafetyStockServiceImpl implements MultiEchelonSafetySto
         int K = Math.max(2, branchesK);
         int l0 = Math.max(1, hubLeadDays);
         int lb = Math.max(1, branchLeadDays);
+        double safeSigma = (Double.isFinite(dailyBranchSigma) && dailyBranchSigma > 0.0) ? dailyBranchSigma : 0.0;
+        double safeCost = (Double.isFinite(unitCost) && unitCost > 0.0) ? unitCost : 0.0;
+        double safeZ = (Double.isFinite(serviceZ) && serviceZ > 0.0) ? serviceZ : 1.96;
+
         double hubHoldingRatio = 0.72; // Central warehouse cheaper per unit holding than downtown café backroom
-        double h0 = unitCost * hubHoldingRatio;
-        double hb = unitCost;
+        double h0 = safeCost * hubHoldingRatio;
+        double hb = safeCost;
 
         // Naive decoupled: each echelon holds its full local lead time independently (hub holds L0, branch holds L0+Lb)
-        double naiveHub = serviceZ * Math.sqrt(K) * dailyBranchSigma * Math.sqrt(l0);
-        double naiveBranch = serviceZ * dailyBranchSigma * Math.sqrt(l0 + lb);
+        double naiveHub = safeZ * Math.sqrt(K) * safeSigma * Math.sqrt(l0);
+        double naiveBranch = safeZ * safeSigma * Math.sqrt(l0 + lb);
         double naiveCost = h0 * naiveHub + K * hb * naiveBranch;
 
         int bestS = 0;
         double bestHubSs = naiveHub;
-        double bestBranchSs = serviceZ * dailyBranchSigma * Math.sqrt(lb);
+        double bestBranchSs = safeZ * safeSigma * Math.sqrt(lb);
         double bestCost = Double.POSITIVE_INFINITY;
 
         for (int s = 0; s <= l0; s++) {
-            double ssHub = serviceZ * Math.sqrt(K) * dailyBranchSigma * Math.sqrt(Math.max(0, l0 - s));
-            double ssBranch = serviceZ * dailyBranchSigma * Math.sqrt(s + lb);
+            double ssHub = safeZ * Math.sqrt(K) * safeSigma * Math.sqrt(Math.max(0, l0 - s));
+            double ssBranch = safeZ * safeSigma * Math.sqrt(s + lb);
             double totalCost = h0 * ssHub + K * hb * ssBranch;
             if (totalCost < bestCost) {
                 bestCost = totalCost;
@@ -84,8 +89,11 @@ public class MultiEchelonSafetyStockServiceImpl implements MultiEchelonSafetySto
     }
 
     @Override
+    @Transactional(readOnly = true)
     public MultiEchelonInventoryDto optimizeClarkScarfEchelon(double targetServiceZ) {
-        double safeZ = Math.max(1.28, Math.min(2.58, targetServiceZ > 0 ? targetServiceZ : 1.96));
+        double safeZ = (Double.isFinite(targetServiceZ) && targetServiceZ > 0.0)
+                ? Math.max(1.28, Math.min(2.58, targetServiceZ))
+                : 1.96;
         List<Store> stores = storeRepository != null ? storeRepository.findByIsActiveTrue() : List.of();
         int K = Math.max(2, stores != null && !stores.isEmpty() ? stores.size() : 3);
 
@@ -99,14 +107,32 @@ public class MultiEchelonSafetyStockServiceImpl implements MultiEchelonSafetySto
         }
 
         Map<Long, Double> avgBranchStock = new HashMap<>();
-        if (storeInventoryRepository != null && stores != null) {
+        if (storeInventoryRepository != null && stores != null && !stores.isEmpty()) {
+            Set<Long> activeStoreIds = new HashSet<>();
             for (Store st : stores) {
-                List<StoreInventory> list = storeInventoryRepository.findByStoreId(st.getId());
-                if (list != null) {
-                    for (StoreInventory inv : list) {
-                        if (inv == null || inv.getIngredient() == null || inv.getIngredient().getId() == null) continue;
-                        double ss = inv.getSafetyStock() != null ? inv.getSafetyStock().doubleValue() : 10.0;
-                        avgBranchStock.merge(inv.getIngredient().getId(), ss / K, Double::sum);
+                if (st != null && st.getId() != null) activeStoreIds.add(st.getId());
+            }
+            List<StoreInventory> allInv = storeInventoryRepository.findAllWithStoreAndIngredient();
+            if (allInv != null && !allInv.isEmpty()) {
+                for (StoreInventory inv : allInv) {
+                    if (inv == null || inv.getStore() == null || inv.getStore().getId() == null) continue;
+                    if (!activeStoreIds.contains(inv.getStore().getId())) continue;
+                    if (inv.getIngredient() == null || inv.getIngredient().getId() == null) continue;
+                    double ss = (inv.getSafetyStock() != null && inv.getSafetyStock().doubleValue() > 0)
+                            ? inv.getSafetyStock().doubleValue() : 10.0;
+                    avgBranchStock.merge(inv.getIngredient().getId(), ss / K, Double::sum);
+                }
+            } else {
+                for (Store st : stores) {
+                    if (st == null || st.getId() == null) continue;
+                    List<StoreInventory> list = storeInventoryRepository.findByStoreId(st.getId());
+                    if (list != null) {
+                        for (StoreInventory inv : list) {
+                            if (inv == null || inv.getIngredient() == null || inv.getIngredient().getId() == null) continue;
+                            double ss = (inv.getSafetyStock() != null && inv.getSafetyStock().doubleValue() > 0)
+                                    ? inv.getSafetyStock().doubleValue() : 10.0;
+                            avgBranchStock.merge(inv.getIngredient().getId(), ss / K, Double::sum);
+                        }
                     }
                 }
             }
@@ -117,6 +143,7 @@ public class MultiEchelonSafetyStockServiceImpl implements MultiEchelonSafetySto
         double totalGsm = 0.0;
 
         for (Ingredient ing : ingredients) {
+            if (ing == null) continue;
             double cost = ing.getCurrentCostPrice() != null && ing.getCurrentCostPrice().doubleValue() > 0
                     ? ing.getCurrentCostPrice().doubleValue() : 120_000.0;
             double sigma = Math.max(2.0, avgBranchStock.getOrDefault(ing.getId(), 8.0) * 0.45);
