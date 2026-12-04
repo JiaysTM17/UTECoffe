@@ -31,14 +31,16 @@ public class RateLimitAspect {
         String clientIp = getClientIp(request);
         String bucketKey = rateLimited.keyPrefix() + ":" + clientIp + ":" + joinPoint.getSignature().toShortString();
 
-        boolean allowed = rateLimiterService.tryAcquire(
-                bucketKey, 
-                rateLimited.capacity(), 
+        RateLimiterService.AcquireResult res = rateLimiterService.tryAcquireWithMeta(
+                bucketKey,
+                rateLimited.capacity(),
                 rateLimited.refillTokensPerSecond()
         );
 
-        if (!allowed) {
+        if (!res.allowed()) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", String.valueOf(res.retryAfterSeconds()))
+                    .header("X-RateLimit-Remaining", "0")
                     .body(ApiResponse.error(rateLimited.message()));
         }
 
