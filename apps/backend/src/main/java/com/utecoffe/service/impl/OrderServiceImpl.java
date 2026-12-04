@@ -210,7 +210,8 @@ public class OrderServiceImpl implements OrderService {
         for (OrderCreateRequest.OrderItemRequest itemReq : request.getItems()) {
             Product product = productMap.get(itemReq.getProductId());
             if (product == null) {
-                throw new RuntimeException("San pham khong ton tai: " + itemReq.getProductId());
+                product = productRepository.findById(itemReq.getProductId())
+                        .orElseThrow(() -> new RuntimeException("San pham khong ton tai: " + itemReq.getProductId()));
             }
 
             if (Boolean.FALSE.equals(product.getIsAvailable())) {
@@ -224,7 +225,8 @@ public class OrderServiceImpl implements OrderService {
             if (itemReq.getProductSizeId() != null) {
                 size = sizeMap.get(itemReq.getProductSizeId());
                 if (size == null) {
-                    throw new IllegalArgumentException("Kích cỡ ly không tồn tại: " + itemReq.getProductSizeId());
+                    size = productSizeRepository.findById(itemReq.getProductSizeId())
+                            .orElseThrow(() -> new IllegalArgumentException("Kích cỡ ly không tồn tại: " + itemReq.getProductSizeId()));
                 }
                 if (size.getProduct() != null && size.getProduct().getId() != null
                         && !size.getProduct().getId().equals(product.getId())) {
@@ -247,7 +249,8 @@ public class OrderServiceImpl implements OrderService {
                     if (toppingId == null) continue;
                     Topping topping = toppingMap.get(toppingId);
                     if (topping == null) {
-                        throw new IllegalArgumentException("Topping không tồn tại: " + toppingId);
+                        topping = toppingRepository.findById(toppingId)
+                                .orElseThrow(() -> new IllegalArgumentException("Topping không tồn tại: " + toppingId));
                     }
                     if (Boolean.FALSE.equals(topping.getIsAvailable())) {
                         throw new IllegalStateException("Topping '" + topping.getName() + "' hiện đã tạm hết");
