@@ -22,4 +22,7 @@ public interface StoreInventoryRepository extends JpaRepository<StoreInventory, 
 
     @Query("SELECT si FROM StoreInventory si WHERE si.store.id = :storeId AND si.currentStock <= si.safetyStock")
     List<StoreInventory> findLowStockAlerts(@Param("storeId") Long storeId);
+
+    @Query("SELECT si FROM StoreInventory si LEFT JOIN FETCH si.ingredient LEFT JOIN FETCH si.store")
+    List<StoreInventory> findAllWithStoreAndIngredient();
 }

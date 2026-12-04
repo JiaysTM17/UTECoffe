@@ -10,6 +10,7 @@ import com.utecoffe.repository.StoreInventoryRepository;
 import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.service.MultiStoreTransshipmentService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -44,6 +45,7 @@ public class MultiStoreTransshipmentServiceImpl implements MultiStoreTransshipme
     }
 
     @Override
+    @Transactional(readOnly = true)
     public MultiStoreTransshipmentPlanDto optimizeLateralTransshipments() {
         List<Store> stores = storeRepository.findByIsActiveTrue();
         if (stores == null || stores.size() < 2) {
@@ -54,7 +56,10 @@ public class MultiStoreTransshipmentServiceImpl implements MultiStoreTransshipme
             );
         }
 
-        List<StoreInventory> allInv = storeInventoryRepository.findAll();
+        List<StoreInventory> allInv = storeInventoryRepository.findAllWithStoreAndIngredient();
+        if (allInv == null || allInv.isEmpty()) {
+            allInv = storeInventoryRepository.findAll();
+        }
         Map<Long, Ingredient> ingredientMap = new LinkedHashMap<>();
         Map<Long, Map<Long, StoreInventory>> byIngredientAndStore = new HashMap<>();
 
@@ -91,8 +96,10 @@ public class MultiStoreTransshipmentServiceImpl implements MultiStoreTransshipme
             for (Store st : stores) {
                 StoreInventory inv = storeStocks.get(st.getId());
                 if (inv == null) continue;
-                double cur = inv.getCurrentStock() != null ? inv.getCurrentStock().doubleValue() : 0.0;
-                double safe = inv.getSafetyStock() != null ? inv.getSafetyStock().doubleValue() : 200.0;
+                double cur = (inv.getCurrentStock() != null && inv.getCurrentStock().doubleValue() > 0)
+                        ? inv.getCurrentStock().doubleValue() : 0.0;
+                double safe = (inv.getSafetyStock() != null && inv.getSafetyStock().doubleValue() > 0)
+                        ? inv.getSafetyStock().doubleValue() : 200.0;
 
                 if (cur > safe * 1.5) {
                     double transferable = Math.floor(cur - (safe * 1.35));
@@ -218,6 +225,9 @@ public class MultiStoreTransshipmentServiceImpl implements MultiStoreTransshipme
      * and allocates maximum feasible flow along the highest-penalty row/column's minimum-cost cell.
      */
     public static double[][] solveVogelsApproximation(double[] supplyIn, double[] demandIn, double[][] cost) {
+        if (supplyIn == null || demandIn == null || cost == null || supplyIn.length == 0 || demandIn.length == 0) {
+            return new double[0][0];
+        }
         int m = supplyIn.length;
         int n = demandIn.length;
         double[] sup = Arrays.copyOf(supplyIn, m);
@@ -331,6 +341,11 @@ public class MultiStoreTransshipmentServiceImpl implements MultiStoreTransshipme
 
     private record StoreNode(Store store, double qty) {}
 
-    private static double latOf(Store s) { return s.getLatitude() != null ? s.getLatitude() : 10.8000; }
-    private static double lonOf(Store s) { return s.getLongitude() != null ? s.getLongitude() : 106.7200; }
+    private static double latOf(Store s) {
+        return (s != null && s.getLatitude() != null && Double.isFinite(s.getLatitude())) ? s.getLatitude() : 10.8000;
+    }
+
+    private static double lonOf(Store s) {
+        return (s != null && s.getLongitude() != null && Double.isFinite(s.getLongitude())) ? s.getLongitude() : 106.7200;
+    }
 }
