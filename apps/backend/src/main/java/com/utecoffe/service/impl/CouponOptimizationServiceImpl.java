@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -55,11 +56,13 @@ public class CouponOptimizationServiceImpl implements CouponOptimizationService 
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CouponKnapsackResultDto findOptimalCouponCombination(BigDecimal cartSubtotal, List<String> availableCouponCodes) {
         return findOptimalCouponCombinationForUser(cartSubtotal, BigDecimal.ZERO, availableCouponCodes, null);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CouponKnapsackResultDto findOptimalCouponCombinationForUser(
             BigDecimal cartSubtotal,
             BigDecimal shippingFee,
@@ -85,16 +88,21 @@ public class CouponOptimizationServiceImpl implements CouponOptimizationService 
         Set<String> deduplicatedCodes = new LinkedHashSet<>();
         for (String raw : availableCouponCodes) {
             if (raw != null && !raw.isBlank()) {
-                deduplicatedCodes.add(raw.trim().toUpperCase());
+                deduplicatedCodes.add(raw.trim().toUpperCase(Locale.ROOT));
             }
         }
 
+        LoyaltyTier cachedTier = null;
+        if (userId != null && loyaltyCardRepository != null) {
+            cachedTier = loyaltyCardRepository.findByUserId(userId)
+                    .map(LoyaltyCard::getTier)
+                    .orElse(LoyaltyTier.BRONZE);
+        }
+
+        List<Coupon> loadedCoupons = preloadCouponsByCodes(deduplicatedCodes);
         List<Coupon> eligibleCoupons = new ArrayList<>();
-        for (String code : deduplicatedCodes) {
-            Optional<Coupon> opt = couponRepository.findByCode(code);
-            if (opt.isEmpty()) continue;
-            Coupon c = opt.get();
-            if (!isEligibleForUser(c, safeSubtotal, now, userId)) continue;
+        for (Coupon c : loadedCoupons) {
+            if (!isEligibleForUser(c, safeSubtotal, now, userId, cachedTier)) continue;
             eligibleCoupons.add(c);
         }
 
@@ -116,12 +124,16 @@ public class CouponOptimizationServiceImpl implements CouponOptimizationService 
         BigDecimal maxBudget = safeSubtotal.add(safeShipping);
 
         for (Coupon c : eligibleCoupons) {
-            String upper = c.getCode() != null ? c.getCode().toUpperCase() : "";
+            String upper = c.getCode() != null ? c.getCode().toUpperCase(Locale.ROOT) : "";
             int groupIdx = classifyVoucherGroup(upper);
             BigDecimal rawDiscount;
-            if (groupIdx == 1 && safeShipping.signum() > 0) {
-                BigDecimal computed = OrderServiceImpl.computeCouponDiscount(c, maxBudget);
-                rawDiscount = computed.signum() > 0 ? computed.min(safeShipping.max(computed)) : safeShipping;
+            if (groupIdx == 1) {
+                if (safeShipping.signum() <= 0) {
+                    rawDiscount = BigDecimal.ZERO;
+                } else {
+                    BigDecimal computed = OrderServiceImpl.computeCouponDiscount(c, maxBudget);
+                    rawDiscount = computed.signum() > 0 ? computed.min(safeShipping) : safeShipping;
+                }
             } else {
                 rawDiscount = OrderServiceImpl.computeCouponDiscount(c, safeSubtotal);
             }
@@ -215,7 +227,22 @@ public class CouponOptimizationServiceImpl implements CouponOptimizationService 
         return 0;
     }
 
-    private boolean isEligibleForUser(Coupon c, BigDecimal subtotal, LocalDateTime now, Long userId) {
+    private List<Coupon> preloadCouponsByCodes(Set<String> deduplicatedCodes) {
+        if (deduplicatedCodes == null || deduplicatedCodes.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Coupon> batch = couponRepository.findByCodeIn(deduplicatedCodes);
+        if (batch != null && !batch.isEmpty()) {
+            return batch;
+        }
+        List<Coupon> fallback = new ArrayList<>();
+        for (String code : deduplicatedCodes) {
+            couponRepository.findByCode(code).ifPresent(fallback::add);
+        }
+        return fallback;
+    }
+
+    private boolean isEligibleForUser(Coupon c, BigDecimal subtotal, LocalDateTime now, Long userId, LoyaltyTier cachedTier) {
         if (c == null || !Boolean.TRUE.equals(c.getIsActive())) return false;
         if (c.getStartDate() != null && now.isBefore(c.getStartDate())) return false;
         if (c.getEndDate() != null && now.isAfter(c.getEndDate())) return false;
@@ -224,7 +251,7 @@ public class CouponOptimizationServiceImpl implements CouponOptimizationService 
         BigDecimal minSpend = c.getMinOrderValue() != null ? c.getMinOrderValue() : BigDecimal.ZERO;
         if (subtotal.compareTo(minSpend) < 0) return false;
 
-        String upper = c.getCode() != null ? c.getCode().toUpperCase() : "";
+        String upper = c.getCode() != null ? c.getCode().toUpperCase(Locale.ROOT) : "";
         if (userId != null) {
             if ("UTE2026".equals(upper) && orderRepository != null) {
                 List<Order> prior = orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
@@ -238,12 +265,9 @@ public class CouponOptimizationServiceImpl implements CouponOptimizationService 
                     return false;
                 }
             }
-            if (loyaltyCardRepository != null
+            if (cachedTier != null
                     && (upper.startsWith("DIAMOND") || upper.startsWith("GOLD") || upper.startsWith("VIP_") || upper.startsWith("SILVER"))) {
-                LoyaltyTier tier = loyaltyCardRepository.findByUserId(userId)
-                        .map(LoyaltyCard::getTier)
-                        .orElse(LoyaltyTier.BRONZE);
-                int rank = switch (tier) {
+                int rank = switch (cachedTier) {
                     case DIAMOND -> 4;
                     case GOLD -> 3;
                     case SILVER -> 2;
