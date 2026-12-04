@@ -22,6 +22,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByUserIdOrderByCreatedAtDesc(Long userId);
 
+    List<Order> findByUserIdInAndStatus(List<Long> userIds, OrderStatus status);
+
     // KDS Barista active queue for a store
     List<Order> findByStoreIdAndStatusInOrderByCreatedAtAsc(Long storeId, List<OrderStatus> statuses);
 

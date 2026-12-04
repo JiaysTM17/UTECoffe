@@ -92,9 +92,8 @@ class CustomerIntelligenceServiceTest {
     @DisplayName("Should evaluate whole customer base into aggregated segments")
     void testAnalyzeCustomerSegments() {
         when(userRepository.findAll()).thenReturn(List.of(diamondUser));
-        when(userRepository.findById(10L)).thenReturn(Optional.of(diamondUser));
-        when(orderRepository.findByUserIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
-        when(loyaltyCardRepository.findByUserId(10L)).thenReturn(Optional.empty());
+        when(orderRepository.findByUserIdInAndStatus(List.of(10L), OrderStatus.COMPLETED)).thenReturn(Collections.emptyList());
+        when(loyaltyCardRepository.findByUserIdIn(List.of(10L))).thenReturn(Collections.emptyList());
 
         CustomerIntelligenceSummaryDto summary = customerIntelligenceService.analyzeCustomerSegments();
 

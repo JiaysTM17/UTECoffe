@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -41,10 +42,51 @@ public class CustomerIntelligenceServiceImpl implements CustomerIntelligenceServ
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CustomerIntelligenceSummaryDto analyzeCustomerSegments() {
         log.info("Computing RFM Segmentation and Churn Risk Matrix across customer base...");
 
         List<User> users = userRepository.findAll();
+        if (users == null || users.isEmpty()) {
+            return CustomerIntelligenceSummaryDto.builder()
+                    .totalEvaluatedCustomers(0)
+                    .averageChurnRisk(0.0)
+                    .segments(Collections.emptyList())
+                    .build();
+        }
+
+        List<Long> userIds = users.stream()
+                .map(User::getId)
+                .filter(Objects::nonNull)
+                .toList();
+
+        Map<Long, List<Order>> completedOrdersByUser = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            List<Order> batchOrders = orderRepository.findByUserIdInAndStatus(userIds, OrderStatus.COMPLETED);
+            if (batchOrders != null) {
+                for (Order o : batchOrders) {
+                    if (o != null && o.getUser() != null && o.getUser().getId() != null) {
+                        completedOrdersByUser
+                                .computeIfAbsent(o.getUser().getId(), k -> new ArrayList<>())
+                                .add(o);
+                    }
+                }
+            }
+        }
+
+        Map<Long, LoyaltyCard> cardsByUser = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            List<LoyaltyCard> batchCards = loyaltyCardRepository.findByUserIdIn(userIds);
+            if (batchCards != null) {
+                for (LoyaltyCard card : batchCards) {
+                    if (card != null && card.getUser() != null && card.getUser().getId() != null) {
+                        cardsByUser.putIfAbsent(card.getUser().getId(), card);
+                    }
+                }
+            }
+        }
+
+        LocalDateTime now = LocalDateTime.now();
         List<RfmCustomerSegmentDto> segments = new ArrayList<>();
 
         int champions = 0;
@@ -56,20 +98,23 @@ public class CustomerIntelligenceServiceImpl implements CustomerIntelligenceServ
         double totalChurn = 0.0;
 
         for (User u : users) {
-            RfmCustomerSegmentDto dto = analyzeCustomer(u.getId());
-            if (dto != null) {
-                segments.add(dto);
-                totalChurn += dto.getChurnProbability();
+            if (u == null || u.getId() == null) continue;
+            RfmCustomerSegmentDto dto = buildSegmentForUser(
+                    u,
+                    completedOrdersByUser.getOrDefault(u.getId(), Collections.emptyList()),
+                    cardsByUser.get(u.getId()),
+                    now);
+            segments.add(dto);
+            totalChurn += dto.getChurnProbability();
 
-                switch (dto.getRfmSegment()) {
-                    case "CHAMPIONS" -> champions++;
-                    case "LOYAL_CUSTOMERS" -> loyal++;
-                    case "POTENTIAL_LOYALISTS" -> potential++;
-                    case "AT_RISK" -> atRisk++;
-                    case "HIBERNATING" -> hibernating++;
-                    case "LOST" -> lost++;
-                    default -> potential++;
-                }
+            switch (dto.getRfmSegment()) {
+                case "CHAMPIONS" -> champions++;
+                case "LOYAL_CUSTOMERS" -> loyal++;
+                case "POTENTIAL_LOYALISTS" -> potential++;
+                case "AT_RISK" -> atRisk++;
+                case "HIBERNATING" -> hibernating++;
+                case "LOST" -> lost++;
+                default -> potential++;
             }
         }
 
@@ -92,19 +137,29 @@ public class CustomerIntelligenceServiceImpl implements CustomerIntelligenceServ
     }
 
     @Override
+    @Transactional(readOnly = true)
     public RfmCustomerSegmentDto analyzeCustomer(Long userId) {
+        if (userId == null) return null;
         Optional<User> optUser = userRepository.findById(userId);
         if (optUser.isEmpty()) return null;
 
         User user = optUser.get();
         List<Order> orders = orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
-
         List<Order> completedOrders = orders != null ? orders.stream()
-                .filter(o -> o.getStatus() == OrderStatus.COMPLETED)
-                .sorted(Comparator.comparing(Order::getCreatedAt))
+                .filter(o -> o != null && o.getStatus() == OrderStatus.COMPLETED)
+                .collect(Collectors.toList()) : Collections.emptyList();
+        LoyaltyCard card = loyaltyCardRepository.findByUserId(userId).orElse(null);
+
+        return buildSegmentForUser(user, completedOrders, card, LocalDateTime.now());
+    }
+
+    private RfmCustomerSegmentDto buildSegmentForUser(User user, List<Order> rawCompletedOrders, LoyaltyCard card, LocalDateTime now) {
+        Long userId = user.getId();
+        List<Order> completedOrders = rawCompletedOrders != null ? rawCompletedOrders.stream()
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(Order::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder())))
                 .collect(Collectors.toList()) : Collections.emptyList();
 
-        LocalDateTime now = LocalDateTime.now();
         int recencyDays = 90;
         if (!completedOrders.isEmpty()) {
             LocalDateTime lastOrderDate = completedOrders.get(completedOrders.size() - 1).getCreatedAt();
@@ -150,11 +205,9 @@ public class CustomerIntelligenceServiceImpl implements CustomerIntelligenceServ
         double churnProb = calculateChurnProbability(recencyDays, iptDays, frequency);
         String churnLevel = getChurnRiskLevel(churnProb);
 
-        String loyaltyTier = "ĐỒNG";
-        Optional<LoyaltyCard> cardOpt = loyaltyCardRepository.findByUserId(userId);
-        if (cardOpt.isPresent() && cardOpt.get().getTier() != null) {
-            loyaltyTier = cardOpt.get().getTier().name();
-        }
+        String loyaltyTier = (card != null && card.getTier() != null)
+                ? card.getTier().name()
+                : "ĐỒNG";
 
         String actionRecommendation = recommendRetentionAction(segment, churnProb, loyaltyTier);
 
