@@ -176,17 +176,25 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     @Transactional
     public LoyaltyCard getOrCreateCardForUser(Long userId) {
         if (userId == null) return null;
-        return loyaltyCardRepository.findByUserId(userId).orElseGet(() -> {
-            com.utecoffe.entity.User user = userRepository.findById(userId).orElse(null);
-            LoyaltyCard newCard = LoyaltyCard.builder()
-                    .user(user)
-                    .cardNumber("#UTE-2026-" + String.format("%04d", userId))
-                    .pointsBalance(100) // Welcome bonus 100 points
-                    .lifetimePoints(100)
-                    .tier(LoyaltyTier.BRONZE)
-                    .build();
-            return loyaltyCardRepository.save(newCard);
-        });
+        return loyaltyCardRepository.findWithLockByUserId(userId)
+                .or(() -> loyaltyCardRepository.findByUserId(userId))
+                .orElseGet(() -> {
+                    com.utecoffe.entity.User user = userRepository.findById(userId).orElse(null);
+                    LoyaltyCard newCard = LoyaltyCard.builder()
+                            .user(user)
+                            .cardNumber("#UTE-2026-" + String.format("%04d", userId))
+                            .pointsBalance(100) // Welcome bonus 100 points
+                            .lifetimePoints(100)
+                            .tier(LoyaltyTier.BRONZE)
+                            .build();
+                    try {
+                        return loyaltyCardRepository.save(newCard);
+                    } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+                        return loyaltyCardRepository.findWithLockByUserId(userId)
+                                .or(() -> loyaltyCardRepository.findByUserId(userId))
+                                .orElseThrow(() -> ex);
+                    }
+                });
     }
 
     @Override
