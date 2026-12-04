@@ -180,10 +180,38 @@ public class OrderServiceImpl implements OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
+        // Batch-preload products, sizes, and toppings in 3 queries to eliminate N+1 inside the order item loop
+        java.util.Set<Long> requestedProductIds = new java.util.LinkedHashSet<>();
+        java.util.Set<Long> requestedSizeIds = new java.util.LinkedHashSet<>();
+        java.util.Set<Long> requestedToppingIds = new java.util.LinkedHashSet<>();
+        for (OrderCreateRequest.OrderItemRequest itemReq : request.getItems()) {
+            requestedProductIds.add(itemReq.getProductId());
+            if (itemReq.getProductSizeId() != null) {
+                requestedSizeIds.add(itemReq.getProductSizeId());
+            }
+            if (itemReq.getToppingIds() != null) {
+                for (Long tid : itemReq.getToppingIds()) {
+                    if (tid != null) requestedToppingIds.add(tid);
+                }
+            }
+        }
+        java.util.Map<Long, Product> productMap = new java.util.HashMap<>();
+        productRepository.findAllById(requestedProductIds).forEach(p -> productMap.put(p.getId(), p));
+        java.util.Map<Long, ProductSize> sizeMap = new java.util.HashMap<>();
+        if (!requestedSizeIds.isEmpty()) {
+            productSizeRepository.findAllById(requestedSizeIds).forEach(s -> sizeMap.put(s.getId(), s));
+        }
+        java.util.Map<Long, Topping> toppingMap = new java.util.HashMap<>();
+        if (!requestedToppingIds.isEmpty()) {
+            toppingRepository.findAllById(requestedToppingIds).forEach(t -> toppingMap.put(t.getId(), t));
+        }
+
         // Process items with strict product, size, and topping integrity checks
         for (OrderCreateRequest.OrderItemRequest itemReq : request.getItems()) {
-            Product product = productRepository.findById(itemReq.getProductId())
-                    .orElseThrow(() -> new RuntimeException("San pham khong ton tai: " + itemReq.getProductId()));
+            Product product = productMap.get(itemReq.getProductId());
+            if (product == null) {
+                throw new RuntimeException("San pham khong ton tai: " + itemReq.getProductId());
+            }
 
             if (Boolean.FALSE.equals(product.getIsAvailable())) {
                 throw new IllegalStateException("Món '" + product.getName() + "' hiện đang tạm ngưng phục vụ");
@@ -194,8 +222,10 @@ public class OrderServiceImpl implements OrderService {
 
             ProductSize size = null;
             if (itemReq.getProductSizeId() != null) {
-                size = productSizeRepository.findById(itemReq.getProductSizeId())
-                        .orElseThrow(() -> new IllegalArgumentException("Kích cỡ ly không tồn tại: " + itemReq.getProductSizeId()));
+                size = sizeMap.get(itemReq.getProductSizeId());
+                if (size == null) {
+                    throw new IllegalArgumentException("Kích cỡ ly không tồn tại: " + itemReq.getProductSizeId());
+                }
                 if (size.getProduct() != null && size.getProduct().getId() != null
                         && !size.getProduct().getId().equals(product.getId())) {
                     throw new IllegalArgumentException("Kích cỡ ly '" + size.getSizeName() + "' không thuộc sản phẩm '" + product.getName() + "'");
@@ -215,8 +245,10 @@ public class OrderServiceImpl implements OrderService {
                 java.util.Set<Long> uniqueToppingIds = new java.util.LinkedHashSet<>(itemReq.getToppingIds());
                 for (Long toppingId : uniqueToppingIds) {
                     if (toppingId == null) continue;
-                    Topping topping = toppingRepository.findById(toppingId)
-                            .orElseThrow(() -> new IllegalArgumentException("Topping không tồn tại: " + toppingId));
+                    Topping topping = toppingMap.get(toppingId);
+                    if (topping == null) {
+                        throw new IllegalArgumentException("Topping không tồn tại: " + toppingId);
+                    }
                     if (Boolean.FALSE.equals(topping.getIsAvailable())) {
                         throw new IllegalStateException("Topping '" + topping.getName() + "' hiện đã tạm hết");
                     }
