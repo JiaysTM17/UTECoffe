@@ -488,7 +488,9 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     @Auditable(action = "UPDATE_ORDER_STATUS", entityName = "Order")
     public Order updateOrderStatus(Long orderId, OrderStatus newStatus, String note) {
-        Order order = getOrderById(orderId);
+        Order order = orderRepository.findWithLockById(orderId)
+                .or(() -> orderRepository.findById(orderId))
+                .orElseThrow(() -> new RuntimeException("Khong tim thay don hang: " + orderId));
         OrderStatus currentStatus = order.getStatus();
 
         if (currentStatus == newStatus) {
@@ -644,12 +646,18 @@ public class OrderServiceImpl implements OrderService {
     public int autoExpireStaleUnpaidOrders(int maxAgeMinutes) {
         int safeMinutes = Math.max(15, maxAgeMinutes);
         LocalDateTime cutoff = LocalDateTime.now().minusMinutes(safeMinutes);
-        List<Order> allOrders = orderRepository.findAll();
-        if (allOrders == null || allOrders.isEmpty() || paymentRepository == null) {
+        if (paymentRepository == null) {
+            return 0;
+        }
+        List<Order> candidates = orderRepository.findStalePendingOrders(OrderStatus.PENDING, cutoff);
+        if (candidates == null || candidates.isEmpty()) {
+            candidates = orderRepository.findAll();
+        }
+        if (candidates == null || candidates.isEmpty()) {
             return 0;
         }
         int expired = 0;
-        for (Order o : allOrders) {
+        for (Order o : candidates) {
             if (o == null || o.getId() == null || o.getStatus() != OrderStatus.PENDING) continue;
             if (o.getCreatedAt() == null || !o.getCreatedAt().isBefore(cutoff)) continue;
 
