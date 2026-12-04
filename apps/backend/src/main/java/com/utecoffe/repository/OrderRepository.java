@@ -32,4 +32,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Query("SELECT o FROM Order o WHERE o.status = :status AND o.createdAt < :cutoff")
     List<Order> findStalePendingOrders(@Param("status") OrderStatus status, @Param("cutoff") LocalDateTime cutoff);
+
+    @Query("SELECT o FROM Order o WHERE o.store.id = :storeId AND o.status <> com.utecoffe.enums.OrderStatus.CANCELLED")
+    List<Order> findNonCancelledByStoreId(@Param("storeId") Long storeId);
 }

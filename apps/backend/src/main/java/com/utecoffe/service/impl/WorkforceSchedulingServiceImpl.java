@@ -11,6 +11,7 @@ import com.utecoffe.repository.OrderRepository;
 import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.service.WorkforceSchedulingService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -61,35 +62,64 @@ public class WorkforceSchedulingServiceImpl implements WorkforceSchedulingServic
     );
 
     @Override
+    @Transactional(readOnly = true)
     public WorkforceSchedulePlanDto optimizeStoreShiftRoster(Long storeId, double targetSlaMinutes, double maxWaitProbability) {
-        double slaMins = targetSlaMinutes > 0 ? Math.min(targetSlaMinutes, 30.0) : 5.0;
-        double alpha = (maxWaitProbability > 0.0 && maxWaitProbability < 1.0) ? maxWaitProbability : 0.10;
+        double slaMins = (Double.isFinite(targetSlaMinutes) && targetSlaMinutes > 0)
+                ? Math.min(targetSlaMinutes, 30.0)
+                : 5.0;
+        double alpha = (Double.isFinite(maxWaitProbability) && maxWaitProbability > 0.0 && maxWaitProbability < 1.0)
+                ? maxWaitProbability
+                : 0.10;
 
         Store store = storeRepository.findById(storeId != null ? storeId : 1L)
                 .orElse(Store.builder().id(1L).name("UTECoffe Flagship Thủ Đức").build());
 
         List<Order> storeOrders = new ArrayList<>();
-        List<Order> allOrders = orderRepository.findAll();
-        if (allOrders != null) {
-            for (Order o : allOrders) {
-                if (o == null || o.getStatus() == OrderStatus.CANCELLED) continue;
-                if (storeId == null || (o.getStore() != null && Objects.equals(o.getStore().getId(), store.getId()))) {
-                    storeOrders.add(o);
+        if (storeId != null && storeId > 0) {
+            List<Order> scoped = orderRepository.findNonCancelledByStoreId(store.getId());
+            if (scoped != null && !scoped.isEmpty()) {
+                for (Order o : scoped) {
+                    if (o != null && o.getStatus() != OrderStatus.CANCELLED) {
+                        storeOrders.add(o);
+                    }
+                }
+            }
+        }
+        if (storeOrders.isEmpty()) {
+            List<Order> allOrders = orderRepository.findAll();
+            if (allOrders != null) {
+                for (Order o : allOrders) {
+                    if (o == null || o.getStatus() == OrderStatus.CANCELLED) continue;
+                    if (storeId == null || (o.getStore() != null && Objects.equals(o.getStore().getId(), store.getId()))) {
+                        storeOrders.add(o);
+                    }
                 }
             }
         }
 
-        // Empirical station mix from historical order items
+        // Empirical station mix from historical order items (scoped to storeOrders when available)
         double espressoShare = 0.58;
         double pourOverShare = 0.20;
         double pastryShare = 0.22;
 
-        List<OrderItem> allItems = orderItemRepository != null ? orderItemRepository.findAll() : Collections.emptyList();
+        List<OrderItem> allItems = Collections.emptyList();
+        if (orderItemRepository != null) {
+            List<Long> storeOrderIds = storeOrders.stream()
+                    .map(Order::getId)
+                    .filter(Objects::nonNull)
+                    .toList();
+            if (!storeOrderIds.isEmpty()) {
+                allItems = orderItemRepository.findByOrderIdIn(storeOrderIds);
+            }
+            if (allItems == null || allItems.isEmpty()) {
+                allItems = orderItemRepository.findAll();
+            }
+        }
         if (allItems != null && !allItems.isEmpty()) {
             int esp = 0, pour = 0, pas = 0;
             for (OrderItem it : allItems) {
                 if (it == null || it.getProduct() == null || it.getProduct().getName() == null) continue;
-                String n = it.getProduct().getName().toLowerCase();
+                String n = it.getProduct().getName().toLowerCase(Locale.ROOT);
                 int q = it.getQuantity() != null ? Math.max(1, it.getQuantity()) : 1;
                 if (n.contains("pour over") || n.contains("v60") || n.contains("chemex")) {
                     pour += q;
@@ -220,25 +250,28 @@ public class WorkforceSchedulingServiceImpl implements WorkforceSchedulingServic
      */
     public static StationStaffResult solveMinServersForSla(
             double lambdaPerMin, double muPerMin, double targetSlaMinutes, double maxTailProb) {
-        if (lambdaPerMin <= 1e-6) {
+        if (!Double.isFinite(lambdaPerMin) || lambdaPerMin <= 1e-6
+                || !Double.isFinite(muPerMin) || muPerMin <= 0.0) {
             return new StationStaffResult(1, 0.0, 0.0, 0.0);
         }
+        double safeSla = (Double.isFinite(targetSlaMinutes) && targetSlaMinutes > 0.0) ? targetSlaMinutes : 5.0;
+        double safeAlpha = (Double.isFinite(maxTailProb) && maxTailProb > 0.0 && maxTailProb < 1.0) ? maxTailProb : 0.10;
         double a = lambdaPerMin / muPerMin; // Offered load in Erlangs
-        int minStableC = Math.max(1, (int) Math.floor(a / MAX_STABLE_RHO) + 1);
+        int minStableC = Math.max(1, (int) Math.ceil(a / MAX_STABLE_RHO));
 
         for (int c = minStableC; c <= 30; c++) {
             double rho = a / c;
             if (rho >= 1.0) continue;
             double erlangC = computeErlangC(c, a);
-            double tailProb = erlangC * Math.exp(-(c * muPerMin - lambdaPerMin) * targetSlaMinutes);
-            if (rho <= MAX_STABLE_RHO && tailProb <= maxTailProb) {
+            double tailProb = erlangC * Math.exp(-(c * muPerMin - lambdaPerMin) * safeSla);
+            if (rho <= MAX_STABLE_RHO && tailProb <= safeAlpha) {
                 return new StationStaffResult(c, rho, erlangC, tailProb);
             }
         }
         int fallbackC = Math.max(1, minStableC);
         double rho = Math.min(0.99, a / fallbackC);
         double ec = computeErlangC(fallbackC, a);
-        return new StationStaffResult(fallbackC, rho, ec, ec * Math.exp(-Math.max(0.01, fallbackC * muPerMin - lambdaPerMin) * targetSlaMinutes));
+        return new StationStaffResult(fallbackC, rho, ec, ec * Math.exp(-Math.max(0.01, fallbackC * muPerMin - lambdaPerMin) * safeSla));
     }
 
     /** Numerically stable Erlang-C probability C(c, a) via iterative Erlang-B recurrence. */
