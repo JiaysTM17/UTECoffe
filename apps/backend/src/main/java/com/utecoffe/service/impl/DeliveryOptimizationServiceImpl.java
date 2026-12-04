@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -38,8 +39,10 @@ public class DeliveryOptimizationServiceImpl implements DeliveryOptimizationServ
     }
 
     @Override
+    @Transactional(readOnly = true)
     public DeliveryOptimizationDto calculateDeliveryEstimate(Long storeId, Double destLat, Double destLon, String destAddress) {
-        Store store = storeRepository.findById(storeId != null ? storeId : 1L)
+        Long effectiveStoreId = (storeId != null && storeId > 0) ? storeId : 1L;
+        Store store = storeRepository.findById(effectiveStoreId)
                 .orElseGet(() -> storeRepository.findAll().stream().findFirst()
                         .orElse(Store.builder()
                                 .id(1L)
@@ -49,22 +52,33 @@ public class DeliveryOptimizationServiceImpl implements DeliveryOptimizationServ
                                 .longitude(106.7719)
                                 .build()));
 
-        double sLat = store.getLatitude() != null ? store.getLatitude() : 10.8504;
-        double sLon = store.getLongitude() != null ? store.getLongitude() : 106.7719;
+        double sLat = (store.getLatitude() != null && Double.isFinite(store.getLatitude())
+                && store.getLatitude() >= -90.0 && store.getLatitude() <= 90.0)
+                ? store.getLatitude() : 10.8504;
+        double sLon = (store.getLongitude() != null && Double.isFinite(store.getLongitude())
+                && store.getLongitude() >= -180.0 && store.getLongitude() <= 180.0)
+                ? store.getLongitude() : 106.7719;
 
-        double dLat = destLat != null ? destLat : (sLat + 0.025);
-        double dLon = destLon != null ? destLon : (sLon + 0.020);
+        double dLat = (destLat != null && Double.isFinite(destLat) && destLat >= -90.0 && destLat <= 90.0)
+                ? destLat : (sLat + 0.025);
+        double dLon = (destLon != null && Double.isFinite(destLon) && destLon >= -180.0 && destLon <= 180.0)
+                ? destLon : (sLon + 0.020);
 
         // 1. Haversine Distance Calculation
         double distanceKm = calculateHaversineDistance(sLat, sLon, dLat, dLon);
-        if (distanceKm < 0.5) distanceKm = 0.8; // Minimum urban road route
+        if (!Double.isFinite(distanceKm) || distanceKm < 0.5) distanceKm = 0.8; // Minimum urban road route
 
         // 2. Queueing Theory M/M/c Model for Barista Prep Time
-        List<Order> activeOrders = orderRepository.findByStoreIdAndStatusInOrderByCreatedAtAsc(
-                store.getId(),
-                Arrays.asList(OrderStatus.CONFIRMED, OrderStatus.PREPARING)
-        );
-        int queueSize = activeOrders != null ? activeOrders.size() : 0;
+        List<OrderStatus> activeStatuses = Arrays.asList(OrderStatus.CONFIRMED, OrderStatus.PREPARING);
+        long counted = orderRepository.countByStoreIdAndStatusIn(store.getId(), activeStatuses);
+        int queueSize;
+        if (counted > 0) {
+            queueSize = (int) Math.min(Integer.MAX_VALUE, counted);
+        } else {
+            List<Order> activeOrders = orderRepository.findByStoreIdAndStatusInOrderByCreatedAtAsc(
+                    store.getId(), activeStatuses);
+            queueSize = activeOrders != null ? activeOrders.size() : 0;
+        }
         int prepMins = calculateMmcQueueTime(queueSize);
 
         // 3. Traffic Congestion Velocity Model
@@ -105,7 +119,11 @@ public class DeliveryOptimizationServiceImpl implements DeliveryOptimizationServ
     }
 
     @Override
+    @Transactional(readOnly = true)
     public DeliveryOptimizationDto calculateDeliveryEstimateForOrder(Long orderId) {
+        if (orderId == null || orderId <= 0) {
+            throw new IllegalArgumentException("Mã đơn hàng không hợp lệ");
+        }
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Đơn hàng không tồn tại: " + orderId));
 
@@ -122,7 +140,8 @@ public class DeliveryOptimizationServiceImpl implements DeliveryOptimizationServ
                 Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
                         Math.sin(dLon / 2) * Math.sin(dLon / 2);
 
-        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        double clampedA = Math.max(0.0, Math.min(1.0, a));
+        double c = 2 * Math.atan2(Math.sqrt(clampedA), Math.sqrt(1 - clampedA));
         return EARTH_RADIUS_KM * c;
     }
 
