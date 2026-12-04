@@ -91,7 +91,21 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     private static final long DEFAULT_BUCKET_CAPACITY = 60;
     private static final double DEFAULT_REFILL_RATE = 1.0;
     private static final int MAX_MEMORY_STORE_SIZE = 10_000;
+    private static final long MIN_CLEANUP_INTERVAL_MS = 10_000L;
     private final java.util.concurrent.atomic.AtomicInteger opsCounter = new java.util.concurrent.atomic.AtomicInteger(0);
+    private final java.util.concurrent.atomic.AtomicLong lastCleanupEpochMs = new java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis());
+
+    private String normalizeKey(String key) {
+        return key.length() > 200 ? computeSha256(key) : key;
+    }
+
+    private void maybeCleanup() {
+        long nowMs = System.currentTimeMillis();
+        long prev = lastCleanupEpochMs.get();
+        if ((nowMs - prev) >= MIN_CLEANUP_INTERVAL_MS && lastCleanupEpochMs.compareAndSet(prev, nowMs)) {
+            cleanupExpiredRecords();
+        }
+    }
 
     @Override
     public IdempotencyCheckResult checkAndLock(String idempotencyKey, String requestHash) {
@@ -99,17 +113,14 @@ public class IdempotencyServiceImpl implements IdempotencyService {
             return IdempotencyCheckResult.acquired();
         }
         if ((opsCounter.incrementAndGet() & 255) == 0 || idempotencyStore.size() >= MAX_MEMORY_STORE_SIZE) {
-            cleanupExpiredRecords();
+            maybeCleanup();
         }
-        String boundedKey = idempotencyKey.length() > 200 ? computeSha256(idempotencyKey) : idempotencyKey;
+        String boundedKey = normalizeKey(idempotencyKey);
 
         String safeHash = requestHash != null ? requestHash : "";
         Instant now = Instant.now();
 
         while (true) {
-            if (idempotencyStore.size() >= MAX_MEMORY_STORE_SIZE && !idempotencyStore.containsKey(boundedKey)) {
-                cleanupExpiredRecords();
-            }
             IdempotencyRecord newRecord = new IdempotencyRecord(safeHash);
             IdempotencyRecord existing = idempotencyStore.putIfAbsent(boundedKey, newRecord);
 
@@ -144,20 +155,22 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     public void markSuccess(String idempotencyKey, int httpStatus, String responsePayload) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) return;
 
-        IdempotencyRecord record = idempotencyStore.get(idempotencyKey);
+        String boundedKey = normalizeKey(idempotencyKey);
+        IdempotencyRecord record = idempotencyStore.get(boundedKey);
         if (record != null) {
             record.httpStatus = httpStatus;
             record.responsePayload = responsePayload;
             record.committed = true;
-            log.info("Idempotency marked success for key: {}", idempotencyKey);
+            log.info("Idempotency marked success for key: {}", boundedKey);
         }
     }
 
     @Override
     public void markFailed(String idempotencyKey) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) return;
-        idempotencyStore.remove(idempotencyKey);
-        log.info("Idempotency lock released due to failure for key: {}", idempotencyKey);
+        String boundedKey = normalizeKey(idempotencyKey);
+        idempotencyStore.remove(boundedKey);
+        log.info("Idempotency lock released due to failure for key: {}", boundedKey);
     }
 
     @Override

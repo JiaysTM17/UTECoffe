@@ -143,4 +143,25 @@ class Wave14To19HardeningTest {
         assertEquals(0, blocked.remainingTokens());
         assertTrue(blocked.retryAfterSeconds() >= 1L);
     }
+
+    @Test
+    void testIdempotencyLongKeyNormalizesConsistentlyAcrossCheckMarkAndFail() {
+        com.utecoffe.service.impl.IdempotencyServiceImpl svc = new com.utecoffe.service.impl.IdempotencyServiceImpl();
+        String longKey = "user:test@utecoffe.vn|POST|/api/orders|" + "x".repeat(220);
+
+        var first = svc.checkAndLock(longKey, "hash-1");
+        assertEquals(com.utecoffe.service.IdempotencyService.IdempotencyCheckResult.Action.ACQUIRED, first.getAction());
+
+        svc.markSuccess(longKey, 200, "{\"ok\":true}");
+        var replay = svc.checkAndLock(longKey, "hash-1");
+        assertEquals(com.utecoffe.service.IdempotencyService.IdempotencyCheckResult.Action.CACHED, replay.getAction());
+        assertEquals("{\"ok\":true}", replay.getResponsePayload());
+
+        String longKey2 = "user:test@utecoffe.vn|POST|/api/orders|" + "y".repeat(220);
+        assertEquals(com.utecoffe.service.IdempotencyService.IdempotencyCheckResult.Action.ACQUIRED,
+                svc.checkAndLock(longKey2, "hash-2").getAction());
+        svc.markFailed(longKey2);
+        assertEquals(com.utecoffe.service.IdempotencyService.IdempotencyCheckResult.Action.ACQUIRED,
+                svc.checkAndLock(longKey2, "hash-2").getAction());
+    }
 }
