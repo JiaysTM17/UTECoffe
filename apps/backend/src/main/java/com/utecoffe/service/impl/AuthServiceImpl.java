@@ -14,6 +14,7 @@ import com.utecoffe.repository.UserRepository;
 import com.utecoffe.security.JwtTokenProvider;
 import com.utecoffe.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,6 +22,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -46,19 +49,29 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public JwtAuthResponse authenticateApi(LoginRequest request) {
-        String identifier = request.getEmailOrPhone() != null ? request.getEmailOrPhone().trim() : "";
-        if (identifier.contains("@")) {
-            identifier = identifier.toLowerCase();
+        if (request == null || request.getEmailOrPhone() == null || request.getEmailOrPhone().isBlank()
+                || request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new IllegalArgumentException("Email/so dien thoai va mat khau khong duoc de trong");
         }
+        String rawIdentifier = request.getEmailOrPhone().trim();
+        String normalized = rawIdentifier.contains("@") ? rawIdentifier.toLowerCase(Locale.ROOT) : rawIdentifier;
+
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(identifier, request.getPassword())
+                new UsernamePasswordAuthenticationToken(normalized, request.getPassword())
         );
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String token = tokenProvider.generateToken(authentication);
 
-        User user = userRepository.findByEmailOrPhoneNumber(identifier, identifier)
+        String authPrincipalName = authentication.getName();
+        User user = userRepository.findByEmailOrPhoneNumber(normalized, normalized)
+                .or(() -> normalized.equals(rawIdentifier) ? Optional.empty() : userRepository.findByEmailOrPhoneNumber(rawIdentifier, rawIdentifier))
+                .or(() -> (authPrincipalName == null || authPrincipalName.isBlank()) ? Optional.empty() : userRepository.findByEmail(authPrincipalName))
                 .orElseThrow(() -> new RuntimeException("User not found"));
+
+        String roleName = (user.getRole() != null && user.getRole().getName() != null)
+                ? user.getRole().getName().name()
+                : RoleName.ROLE_CUSTOMER.name();
 
         return JwtAuthResponse.builder()
                 .accessToken(token)
@@ -66,7 +79,7 @@ public class AuthServiceImpl implements AuthService {
                 .userId(user.getId())
                 .fullName(user.getFullName())
                 .email(user.getEmail())
-                .role(user.getRole().getName().name())
+                .role(roleName)
                 .build();
     }
 
@@ -79,7 +92,10 @@ public class AuthServiceImpl implements AuthService {
         if (request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()) {
             throw new IllegalArgumentException("So dien thoai khong duoc de trong");
         }
-        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        if (request.getPassword() == null || request.getPassword().length() < 6) {
+            throw new IllegalArgumentException("Mat khau phai co it nhat 6 ky tu");
+        }
+        String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
         String normalizedPhone = request.getPhoneNumber().trim();
 
         if (userRepository.existsByEmail(normalizedEmail)) {
@@ -95,8 +111,11 @@ public class AuthServiceImpl implements AuthService {
                         .description("Khach hang tieu chuan")
                         .build()));
 
+        String rawFullName = request.getFullName() != null ? request.getFullName().trim() : "";
+        String safeFullName = rawFullName.isEmpty() ? "Thành Viên UTE" : rawFullName;
+
         User user = User.builder()
-                .fullName(request.getFullName() != null ? request.getFullName().trim() : "Thành Viên UTE")
+                .fullName(safeFullName)
                 .email(normalizedEmail)
                 .phoneNumber(normalizedPhone)
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
@@ -104,7 +123,12 @@ public class AuthServiceImpl implements AuthService {
                 .status(true)
                 .build();
 
-        User savedUser = userRepository.save(user);
+        User savedUser;
+        try {
+            savedUser = userRepository.save(user);
+        } catch (DataIntegrityViolationException ex) {
+            throw new IllegalArgumentException("Email hoac so dien thoai da ton tai trong he thong");
+        }
 
         // Auto-create UTEClub Loyalty Card
         LoyaltyCard loyaltyCard = LoyaltyCard.builder()
@@ -122,8 +146,10 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public User getByEmail(String email) {
         if (email == null || email.isBlank()) return null;
-        return userRepository.findByEmail(email.trim().toLowerCase())
-                .or(() -> userRepository.findByEmail(email.trim()))
+        String trimmed = email.trim();
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        return userRepository.findByEmail(lower)
+                .or(() -> lower.equals(trimmed) ? Optional.empty() : userRepository.findByEmail(trimmed))
                 .orElse(null);
     }
 }
