@@ -12,13 +12,16 @@ import com.utecoffe.repository.OrderRepository;
 import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.service.RouteOptimizationService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Multi-stop delivery batching for shippers.
@@ -37,6 +40,8 @@ public class RouteOptimizationServiceImpl implements RouteOptimizationService {
     private static final int HANDOVER_MINUTES = 2;             // parking + hand-over per stop
     private static final double FRESHNESS_HALF_LIFE_MIN = 45.0; // iced drinks lose half their quality in ~45'
     private static final int MAX_STOPS_PER_BATCH = 12;
+    private static final double DEFAULT_HCMC_LAT = 10.7769;
+    private static final double DEFAULT_HCMC_LON = 106.7009;
 
     private final StoreRepository storeRepository;
     private final OrderRepository orderRepository;
@@ -51,48 +56,81 @@ public class RouteOptimizationServiceImpl implements RouteOptimizationService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public DeliveryRoutePlanDto planStoreDeliveryRoute(Long storeId) {
+        if (storeId == null || storeId <= 0) {
+            throw new IllegalArgumentException("Mã chi nhánh không hợp lệ");
+        }
         Store store = storeRepository.findById(storeId)
                 .orElseThrow(() -> new IllegalArgumentException("Chi nhánh không tồn tại: " + storeId));
 
         List<Order> ready = orderRepository.findByStoreIdAndStatusInOrderByCreatedAtAsc(
                 storeId, List.of(OrderStatus.READY));
+        List<Order> batchOrders = new ArrayList<>();
+        List<Long> batchOrderIds = new ArrayList<>();
+        if (ready != null) {
+            for (Order o : ready) {
+                if (o == null || o.getOrderType() != OrderType.DELIVERY) continue;
+                batchOrders.add(o);
+                if (o.getId() != null) {
+                    batchOrderIds.add(o.getId());
+                }
+                if (batchOrders.size() >= MAX_STOPS_PER_BATCH) break;
+            }
+        }
+
+        Map<Long, Integer> cupsByOrderId = new HashMap<>();
+        if (!batchOrderIds.isEmpty() && orderItemRepository != null) {
+            List<OrderItem> batchItems = orderItemRepository.findByOrderIdIn(batchOrderIds);
+            if (batchItems != null) {
+                for (OrderItem it : batchItems) {
+                    if (it != null && it.getOrder() != null && it.getOrder().getId() != null) {
+                        int qty = it.getQuantity() != null ? Math.max(0, it.getQuantity()) : 0;
+                        cupsByOrderId.merge(it.getOrder().getId(), qty, Integer::sum);
+                    }
+                }
+            }
+        }
+
         LocalDateTime now = LocalDateTime.now();
         List<RouteStopInput> inputs = new ArrayList<>();
-        for (Order o : ready) {
-            if (o.getOrderType() != OrderType.DELIVERY) continue;
-            if (inputs.size() >= MAX_STOPS_PER_BATCH) break;
-            int cups = 0;
-            List<OrderItem> items = orderItemRepository.findByOrderId(o.getId());
-            if (items != null) {
-                for (OrderItem it : items) cups += it.getQuantity() != null ? it.getQuantity() : 0;
-            }
+        for (Order o : batchOrders) {
+            int cups = o.getId() != null ? cupsByOrderId.getOrDefault(o.getId(), 0) : 0;
             LocalDateTime readyAt = o.getUpdatedAt() != null ? o.getUpdatedAt() : o.getCreatedAt();
             int waited = readyAt != null ? (int) Math.max(0, Duration.between(readyAt, now).toMinutes()) : 0;
             inputs.add(new RouteStopInput(o.getId(), o.getOrderCode(), o.getRecipientName(), o.getRecipientPhone(),
                     o.getDeliveryAddress(), null, null, Math.max(cups, 1), waited));
         }
-        return optimizeRoute(store.getId(), store.getName(), store.getLatitude(), store.getLongitude(), inputs);
+
+        double originLat = (store.getLatitude() != null && Double.isFinite(store.getLatitude()))
+                ? store.getLatitude() : DEFAULT_HCMC_LAT;
+        double originLon = (store.getLongitude() != null && Double.isFinite(store.getLongitude()))
+                ? store.getLongitude() : DEFAULT_HCMC_LON;
+        return optimizeRoute(store.getId(), store.getName(), originLat, originLon, inputs);
     }
 
     @Override
     public DeliveryRoutePlanDto optimizeRoute(Long storeId, String storeName, double originLat, double originLon,
                                               List<RouteStopInput> stops) {
+        double safeOriginLat = Double.isFinite(originLat) && isValidCoordinate(originLat, originLon)
+                ? originLat : DEFAULT_HCMC_LAT;
+        double safeOriginLon = Double.isFinite(originLon) && isValidCoordinate(originLat, originLon)
+                ? originLon : DEFAULT_HCMC_LON;
         List<RouteStopInput> input = stops != null ? stops : Collections.emptyList();
         int n = input.size();
 
         // Node 0 = store, nodes 1..n = stops
         double[] lat = new double[n + 1];
         double[] lon = new double[n + 1];
-        lat[0] = originLat;
-        lon[0] = originLon;
+        lat[0] = safeOriginLat;
+        lon[0] = safeOriginLon;
         for (int i = 0; i < n; i++) {
             RouteStopInput s = input.get(i);
             if (s.lat() != null && s.lon() != null && isValidCoordinate(s.lat(), s.lon())) {
                 lat[i + 1] = s.lat();
                 lon[i + 1] = s.lon();
             } else {
-                double[] g = pseudoGeocode(s.address(), originLat, originLon);
+                double[] g = pseudoGeocode(s.address(), safeOriginLat, safeOriginLon);
                 lat[i + 1] = g[0];
                 lon[i + 1] = g[1];
             }
@@ -161,8 +199,8 @@ public class RouteOptimizationServiceImpl implements RouteOptimizationService {
         return DeliveryRoutePlanDto.builder()
                 .storeId(storeId)
                 .storeName(storeName)
-                .originLat(originLat)
-                .originLon(originLon)
+                .originLat(safeOriginLat)
+                .originLon(safeOriginLon)
                 .totalStops(n)
                 .naiveDistanceKm(round(naive, 2))
                 .optimizedDistanceKm(round(optimized, 2))
