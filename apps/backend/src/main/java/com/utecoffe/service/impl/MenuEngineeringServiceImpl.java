@@ -13,6 +13,7 @@ import com.utecoffe.repository.RecipeRepository;
 import com.utecoffe.repository.ReviewRepository;
 import com.utecoffe.service.MenuEngineeringService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -48,6 +49,7 @@ public class MenuEngineeringServiceImpl implements MenuEngineeringService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public MenuEngineeringReportDto analyzeMenuPortfolio(Long storeId) {
         List<Product> products = productRepository.findByIsAvailableTrue();
         if (products == null || products.isEmpty()) {
@@ -102,13 +104,16 @@ public class MenuEngineeringServiceImpl implements MenuEngineeringService {
         }
 
         int totalUnitsAll = Math.max(1, unitsByProduct.values().stream().mapToInt(Integer::intValue).sum());
+        Map<Long, List<Recipe>> recipesByProduct = preloadRecipesByProduct(products);
         Map<Long, BigDecimal> cogsByProduct = new HashMap<>();
         Map<Long, BigDecimal> marginByProduct = new HashMap<>();
         BigDecimal totalWeightedMargin = BigDecimal.ZERO;
 
         for (Product p : products) {
-            BigDecimal price = p.getBasePrice() != null ? p.getBasePrice() : BigDecimal.valueOf(45_000);
-            BigDecimal cogs = computeBomCogs(p, price);
+            BigDecimal price = (p.getBasePrice() != null && p.getBasePrice().signum() > 0)
+                    ? p.getBasePrice()
+                    : BigDecimal.valueOf(45_000);
+            BigDecimal cogs = computeBomCogs(p, price, recipesByProduct.get(p.getId()));
             BigDecimal margin = price.subtract(cogs).max(BigDecimal.valueOf(5_000));
             cogsByProduct.put(p.getId(), cogs);
             marginByProduct.put(p.getId(), margin);
@@ -226,25 +231,49 @@ public class MenuEngineeringServiceImpl implements MenuEngineeringService {
         return "DOG";
     }
 
-    private BigDecimal computeBomCogs(Product product, BigDecimal fallbackPrice) {
-        if (recipeRepository != null && product.getId() != null) {
-            List<Recipe> recipes = recipeRepository.findByProductId(product.getId());
-            if (recipes != null && !recipes.isEmpty()) {
-                BigDecimal totalCogs = BigDecimal.ZERO;
-                for (Recipe r : recipes) {
-                    if (r == null || r.getIngredient() == null || r.getQuantityRequired() == null) continue;
-                    BigDecimal unitIngCost = r.getIngredient().getCurrentCostPrice() != null
-                            ? r.getIngredient().getCurrentCostPrice()
-                            : BigDecimal.ZERO;
-                    totalCogs = totalCogs.add(r.getQuantityRequired().multiply(unitIngCost));
-                }
-                if (totalCogs.signum() > 0 && totalCogs.compareTo(fallbackPrice) < 0) {
-                    return totalCogs.setScale(0, RoundingMode.HALF_UP);
+    private Map<Long, List<Recipe>> preloadRecipesByProduct(List<Product> products) {
+        Map<Long, List<Recipe>> map = new HashMap<>();
+        if (recipeRepository == null || products == null || products.isEmpty()) {
+            return map;
+        }
+        List<Long> productIds = products.stream()
+                .map(Product::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (productIds.isEmpty()) {
+            return map;
+        }
+        List<Recipe> batch = recipeRepository.findByProductIdIn(productIds);
+        if (batch != null && !batch.isEmpty()) {
+            for (Recipe r : batch) {
+                if (r != null && r.getProduct() != null && r.getProduct().getId() != null) {
+                    map.computeIfAbsent(r.getProduct().getId(), k -> new ArrayList<>()).add(r);
                 }
             }
         }
+        return map;
+    }
+
+    private BigDecimal computeBomCogs(Product product, BigDecimal fallbackPrice, List<Recipe> preloadedRecipes) {
+        List<Recipe> recipes = preloadedRecipes;
+        if ((recipes == null || recipes.isEmpty()) && recipeRepository != null && product.getId() != null) {
+            recipes = recipeRepository.findByProductId(product.getId());
+        }
+        if (recipes != null && !recipes.isEmpty()) {
+            BigDecimal totalCogs = BigDecimal.ZERO;
+            for (Recipe r : recipes) {
+                if (r == null || r.getIngredient() == null || r.getQuantityRequired() == null) continue;
+                BigDecimal unitIngCost = r.getIngredient().getCurrentCostPrice() != null
+                        ? r.getIngredient().getCurrentCostPrice()
+                        : BigDecimal.ZERO;
+                totalCogs = totalCogs.add(r.getQuantityRequired().multiply(unitIngCost));
+            }
+            if (totalCogs.signum() > 0 && totalCogs.compareTo(fallbackPrice) < 0) {
+                return totalCogs.setScale(0, RoundingMode.HALF_UP);
+            }
+        }
         // Industry-calibrated F&B COGS fallback by category (Specialty Pour-Over ~28%, Espresso ~24%, Pastry ~34%)
-        String n = product.getName() != null ? product.getName().toLowerCase() : "";
+        String n = product.getName() != null ? product.getName().toLowerCase(Locale.ROOT) : "";
         double ratio = (n.contains("geisha") || n.contains("pour over")) ? 0.30
                 : (n.contains("bánh") || n.contains("croissant") || n.contains("tart") ? 0.34 : 0.25);
         return fallbackPrice.multiply(BigDecimal.valueOf(ratio)).setScale(0, RoundingMode.HALF_UP);
