@@ -6,10 +6,12 @@ import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.service.StoreService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,12 +29,17 @@ public class StoreServiceImpl implements StoreService {
     private com.utecoffe.repository.OrderRepository orderRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public List<Store> getAllActiveStores() {
         return storeRepository.findByIsActiveTrue();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Store getStoreById(Long id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("Mã chi nhánh không hợp lệ");
+        }
         return storeRepository.findById(id)
                 .orElseThrow(() -> new java.util.NoSuchElementException("Chi nhanh khong ton tai: " + id));
     }
@@ -49,6 +56,7 @@ public class StoreServiceImpl implements StoreService {
      * Guaranteed to work reliably on both in-memory H2 (local) and PostgreSQL (production).
      */
     @Override
+    @Transactional(readOnly = true)
     public List<StoreDistanceDto> findNearestStoresWithDistance(double lat, double lng) {
         double safeLat = (Double.isNaN(lat) || Double.isInfinite(lat) || lat < -90.0 || lat > 90.0) ? 10.7769 : lat;
         double safeLng = (Double.isNaN(lng) || Double.isInfinite(lng) || lng < -180.0 || lng > 180.0) ? 106.7009 : lng;
@@ -72,7 +80,7 @@ public class StoreServiceImpl implements StoreService {
                     .distanceKm(Math.round(distanceKm * 10.0) / 10.0)
                     .estimatedDeliveryMinutes(estMinutes)
                     .isDeliverable(deliverable)
-                    .formattedDistance(String.format("%.1f km", distanceKm))
+                    .formattedDistance(String.format(Locale.US, "%.1f km", distanceKm))
                     .build());
         }
 
@@ -88,11 +96,13 @@ public class StoreServiceImpl implements StoreService {
                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
                 * Math.sin(dLng / 2.0) * Math.sin(dLng / 2.0);
 
-        double c = 2.0 * Math.atan2(Math.sqrt(a), Math.sqrt(1.0 - a));
+        double clampedA = Math.max(0.0, Math.min(1.0, a));
+        double c = 2.0 * Math.atan2(Math.sqrt(clampedA), Math.sqrt(1.0 - clampedA));
         return EARTH_RADIUS_KM * c;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public com.utecoffe.dto.response.StoreOperatingStatusDto getStoreOperatingStatus(Long storeId) {
         Store store = getStoreById(storeId);
 
@@ -146,8 +156,14 @@ public class StoreServiceImpl implements StoreService {
                 com.utecoffe.enums.OrderStatus.CONFIRMED,
                 com.utecoffe.enums.OrderStatus.PREPARING
         );
-        var activeOrders = orderRepository.findByStoreIdAndStatusInOrderByCreatedAtAsc(store.getId(), activeStatuses);
-        int activeQueueCount = (activeOrders != null) ? activeOrders.size() : 0;
+        long counted = orderRepository.countByStoreIdAndStatusIn(store.getId(), activeStatuses);
+        int activeQueueCount;
+        if (counted > 0) {
+            activeQueueCount = (int) Math.min(Integer.MAX_VALUE, counted);
+        } else {
+            var activeOrders = orderRepository.findByStoreIdAndStatusInOrderByCreatedAtAsc(store.getId(), activeStatuses);
+            activeQueueCount = (activeOrders != null) ? activeOrders.size() : 0;
+        }
 
         String rushLevel;
         String rushDesc;
