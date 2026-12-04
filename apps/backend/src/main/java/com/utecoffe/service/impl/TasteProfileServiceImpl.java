@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -113,17 +114,28 @@ public class TasteProfileServiceImpl implements TasteProfileService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<TasteMatchResultDto> matchPalate(double acidity, double body, double sweetness, double bitterness, double aroma, int limit) {
-        log.info("Calculating Palate Match via Cosine Similarity for User Vector: [Acid: {}, Body: {}, Sweet: {}, Bitter: {}, Aroma: {}]",
-                acidity, body, sweetness, bitterness, aroma);
+        double safeAcidity = sanitizeDimension(acidity);
+        double safeBody = sanitizeDimension(body);
+        double safeSweetness = sanitizeDimension(sweetness);
+        double safeBitterness = sanitizeDimension(bitterness);
+        double safeAroma = sanitizeDimension(aroma);
+        int safeLimit = Math.max(1, Math.min(100, limit));
 
-        double[] userVec = new double[]{acidity, body, sweetness, bitterness, aroma};
+        log.info("Calculating Palate Match via Cosine Similarity for User Vector: [Acid: {}, Body: {}, Sweet: {}, Bitter: {}, Aroma: {}]",
+                safeAcidity, safeBody, safeSweetness, safeBitterness, safeAroma);
+
+        double[] userVec = new double[]{safeAcidity, safeBody, safeSweetness, safeBitterness, safeAroma};
         double userNorm = vectorNorm(userVec);
 
-        List<Product> allProducts = productRepository.findAll();
+        List<Product> allProducts = loadAvailableProducts();
         List<TasteMatchResultDto> results = new ArrayList<>();
 
         for (Product product : allProducts) {
+            if (product == null || Boolean.FALSE.equals(product.getIsAvailable())) {
+                continue;
+            }
             SensoryVector vector = SENSORY_KNOWLEDGE_BASE.get(product.getSlug());
             if (vector == null) {
                 vector = deriveFallbackVector(product);
@@ -134,6 +146,9 @@ public class TasteProfileServiceImpl implements TasteProfileService {
 
             double dotProduct = dotProduct(userVec, prodVec);
             double cosineSimilarity = (userNorm > 0 && prodNorm > 0) ? (dotProduct / (userNorm * prodNorm)) : 0.0;
+            if (!Double.isFinite(cosineSimilarity)) {
+                cosineSimilarity = 0.0;
+            }
             cosineSimilarity = Math.max(0.0, Math.min(1.0, cosineSimilarity));
             double matchPercent = Math.round(cosineSimilarity * 1000.0) / 10.0;
 
@@ -162,33 +177,51 @@ public class TasteProfileServiceImpl implements TasteProfileService {
 
         return results.stream()
                 .sorted(Comparator.comparingDouble(TasteMatchResultDto::getMatchScorePercent).reversed())
-                .limit(Math.max(1, limit))
+                .limit(safeLimit)
                 .collect(Collectors.toList());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<TasteMatchResultDto> filterByRoastAndNotes(String roastLevel, String flavorKeyword, int limit) {
-        String roastQuery = (roastLevel != null) ? roastLevel.trim().toLowerCase() : "";
-        String noteQuery = (flavorKeyword != null) ? flavorKeyword.trim().toLowerCase() : "";
+        String roastQuery = (roastLevel != null) ? roastLevel.trim().toLowerCase(Locale.ROOT) : "";
+        String noteQuery = (flavorKeyword != null) ? flavorKeyword.trim().toLowerCase(Locale.ROOT) : "";
+        int safeLimit = Math.max(1, Math.min(100, limit));
 
-        List<TasteMatchResultDto> allMatches = matchPalate(3.0, 3.0, 3.0, 3.0, 3.0, 50);
+        List<TasteMatchResultDto> allMatches = matchPalate(3.0, 3.0, 3.0, 3.0, 3.0, 100);
 
         return allMatches.stream()
                 .filter(dto -> {
                     if (!roastQuery.isEmpty()) {
-                        String roast = dto.getRoastLevel() != null ? dto.getRoastLevel().toLowerCase() : "";
+                        String roast = dto.getRoastLevel() != null ? dto.getRoastLevel().toLowerCase(Locale.ROOT) : "";
                         if (!roast.contains(roastQuery)) return false;
                     }
                     if (!noteQuery.isEmpty()) {
                         boolean matchNote = dto.getTastingNotes() != null && dto.getTastingNotes().stream()
-                                .anyMatch(note -> note.toLowerCase().contains(noteQuery));
-                        String verdict = dto.getSensoryVerdict() != null ? dto.getSensoryVerdict().toLowerCase() : "";
+                                .anyMatch(note -> note != null && note.toLowerCase(Locale.ROOT).contains(noteQuery));
+                        String verdict = dto.getSensoryVerdict() != null ? dto.getSensoryVerdict().toLowerCase(Locale.ROOT) : "";
                         if (!matchNote && !verdict.contains(noteQuery)) return false;
                     }
                     return true;
                 })
-                .limit(Math.max(1, limit))
+                .limit(safeLimit)
                 .collect(Collectors.toList());
+    }
+
+    private List<Product> loadAvailableProducts() {
+        List<Product> fetched = productRepository.findAvailableWithCategory();
+        if (fetched != null && !fetched.isEmpty()) {
+            return fetched;
+        }
+        List<Product> fallback = productRepository.findAll();
+        return fallback != null ? fallback : Collections.emptyList();
+    }
+
+    private static double sanitizeDimension(double value) {
+        if (!Double.isFinite(value)) {
+            return 0.0;
+        }
+        return Math.max(0.0, Math.min(5.0, value));
     }
 
     private double dotProduct(double[] a, double[] b) {
