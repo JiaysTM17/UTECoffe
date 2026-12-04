@@ -82,6 +82,9 @@ public class PaymentRestController {
         Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
                 .or(() -> paymentRepository.findByOrderId(order.getId()))
                 .orElse(null);
+        if (payment != null && payment.getStatus() == PaymentStatus.REFUNDED) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Giao dịch đã được hoàn tiền, không thể xác nhận thanh toán."));
+        }
         boolean alreadyPaid = payment != null && payment.getStatus() == PaymentStatus.PAID;
         if (payment != null && !alreadyPaid) {
             payment.setStatus(PaymentStatus.PAID);
@@ -122,13 +125,14 @@ public class PaymentRestController {
     @org.springframework.transaction.annotation.Transactional
     public void vnpayCallback(@RequestParam Map<String, String> queryParams, HttpServletResponse response) throws IOException {
         boolean valid = vnPayService.verifyCallback(queryParams);
-        String orderCode = queryParams.get("vnp_TxnRef");
+        String rawOrderCode = queryParams.get("vnp_TxnRef");
+        String safeOrderCode = (rawOrderCode != null && rawOrderCode.matches("^[A-Za-z0-9\\-_]{1,64}$")) ? rawOrderCode : "";
         String responseCode = queryParams.get("vnp_ResponseCode");
 
-        if (valid && "00".equals(responseCode) && orderCode != null) {
-            Order order = orderService.getOrderByCode(orderCode);
+        if (valid && "00".equals(responseCode) && !safeOrderCode.isEmpty()) {
+            Order order = orderService.getOrderByCode(safeOrderCode);
             if (order.getStatus() == OrderStatus.CANCELLED) {
-                response.sendRedirect("/orders/tracking/" + orderCode + "?payment=cancelled");
+                response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=cancelled");
                 return;
             }
             // Verify paid amount matches order finalAmount (vnp_Amount is multiplied by 100)
@@ -137,11 +141,11 @@ public class PaymentRestController {
                 try {
                     long paidVnd = Long.parseLong(vnpAmountStr) / 100L;
                     if (paidVnd < order.getFinalAmount().longValue()) {
-                        response.sendRedirect("/orders/tracking/" + orderCode + "?payment=amount_mismatch");
+                        response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=amount_mismatch");
                         return;
                     }
                 } catch (NumberFormatException ex) {
-                    response.sendRedirect("/orders/tracking/" + orderCode + "?payment=amount_mismatch");
+                    response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=amount_mismatch");
                     return;
                 }
             }
@@ -149,6 +153,10 @@ public class PaymentRestController {
             Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
                     .or(() -> paymentRepository.findByOrderId(order.getId()))
                     .orElse(null);
+            if (payment != null && payment.getStatus() == PaymentStatus.REFUNDED) {
+                response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=refunded");
+                return;
+            }
             if (payment != null && payment.getStatus() != PaymentStatus.PAID) {
                 payment.setStatus(PaymentStatus.PAID);
                 payment.setTransactionId(queryParams.get("vnp_TransactionNo"));
@@ -160,9 +168,9 @@ public class PaymentRestController {
                 notificationService.notifyOrderStatusChanged(order, "Thanh toán VNPAY thành công, đơn hàng đã được xác nhận!");
             }
 
-            response.sendRedirect("/orders/tracking/" + orderCode + "?payment=success");
+            response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=success");
         } else {
-            response.sendRedirect("/orders/tracking/" + (orderCode != null ? orderCode : "") + "?payment=failed");
+            response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=failed");
         }
     }
 
@@ -247,6 +255,9 @@ public class PaymentRestController {
         Payment payment = paymentRepository.findWithLockByOrderId(order.getId())
                 .or(() -> paymentRepository.findByOrderId(order.getId()))
                 .orElse(null);
+        if (payment != null && payment.getStatus() == PaymentStatus.REFUNDED) {
+            return; // Never overwrite a REFUNDED payment on replayed webhook
+        }
         if (payment != null && payment.getStatus() != PaymentStatus.PAID) {
             payment.setStatus(PaymentStatus.PAID);
             payment.setTransactionId(transId);
