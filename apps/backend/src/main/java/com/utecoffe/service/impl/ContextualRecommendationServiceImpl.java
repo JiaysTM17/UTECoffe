@@ -14,6 +14,7 @@ import com.utecoffe.repository.ReviewRepository;
 import com.utecoffe.service.ContextualRecommendationService;
 import com.utecoffe.service.TasteProfileService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
 import java.util.*;
@@ -50,13 +51,17 @@ public class ContextualRecommendationServiceImpl implements ContextualRecommenda
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ContextualRecommendationDto> recommendForContext(Long userId, Integer hourOfDay, int limit) {
         int hour = (hourOfDay != null && hourOfDay >= 0 && hourOfDay <= 23)
                 ? hourOfDay
                 : LocalTime.now().getHour();
         int safeLimit = Math.max(1, Math.min(limit, 20));
 
-        List<Product> activeProducts = productRepository.findByIsAvailableTrue();
+        List<Product> activeProducts = productRepository.findAvailableWithCategory();
+        if (activeProducts == null || activeProducts.isEmpty()) {
+            activeProducts = productRepository.findByIsAvailableTrue();
+        }
         if (activeProducts == null || activeProducts.isEmpty()) {
             return Collections.emptyList();
         }
@@ -89,7 +94,10 @@ public class ContextualRecommendationServiceImpl implements ContextualRecommenda
         List<Review> allReviews = reviewRepository != null ? reviewRepository.findAll() : Collections.emptyList();
         if (allReviews != null) {
             for (Review rev : allReviews) {
-                if (rev == null || rev.getUser() == null || rev.getProduct() == null || rev.getRating() == null) continue;
+                if (rev == null || Boolean.FALSE.equals(rev.getIsApproved())
+                        || rev.getUser() == null || rev.getProduct() == null || rev.getRating() == null) {
+                    continue;
+                }
                 Long uid = rev.getUser().getId();
                 Long pid = rev.getProduct().getId();
                 if (uid != null && pid != null) {
@@ -168,7 +176,7 @@ public class ContextualRecommendationServiceImpl implements ContextualRecommenda
             double ucbBonus = Math.min(0.25, UCB_BETA * Math.sqrt(Math.log(effectiveN + Math.E) / (itemPulls + 1.0)));
 
             double hybrid = (0.35 * cfScore) + (0.30 * sensoryScore) + (0.25 * circadianScore) + ucbBonus;
-            hybrid = round3(Math.min(1.0, hybrid));
+            hybrid = Double.isFinite(hybrid) ? round3(Math.max(0.0, Math.min(1.0, hybrid))) : 0.0;
 
             String badge = circadianScore >= 0.90 ? "CHUẨN GU KHUNG GIỜ VÀNG"
                     : (!targetUserProfile.isEmpty() && cfScore >= 0.78 ? "DÀNH RIÊNG CHO HỒ SƠ VỊ GIÁC CỦA BẠN"
@@ -206,12 +214,15 @@ public class ContextualRecommendationServiceImpl implements ContextualRecommenda
             Long itemA, Long itemB,
             Map<Long, Map<Long, Double>> userItemMatrix,
             Map<Long, Double> userMeans) {
+        if (itemA == null || itemB == null || userItemMatrix == null || userItemMatrix.isEmpty()) {
+            return 0.0;
+        }
         double num = 0.0, normA = 0.0, normB = 0.0;
         int coUsers = 0;
         for (Map.Entry<Long, Map<Long, Double>> entry : userItemMatrix.entrySet()) {
             Map<Long, Double> ratings = entry.getValue();
-            if (ratings.containsKey(itemA) && ratings.containsKey(itemB)) {
-                double mean = userMeans.getOrDefault(entry.getKey(), 3.8);
+            if (ratings != null && ratings.containsKey(itemA) && ratings.containsKey(itemB)) {
+                double mean = userMeans != null ? userMeans.getOrDefault(entry.getKey(), 3.8) : 3.8;
                 double da = ratings.get(itemA) - mean + 0.1; // slight offset avoids zero-variance collapse when all ratings == 5
                 double db = ratings.get(itemB) - mean + 0.1;
                 num += da * db;
@@ -227,9 +238,10 @@ public class ContextualRecommendationServiceImpl implements ContextualRecommenda
     }
 
     public static double computeCircadianFit(Product p, int hour) {
-        String name = p.getName() != null ? p.getName().toLowerCase() : "";
+        if (p == null) return 0.5;
+        String name = p.getName() != null ? p.getName().toLowerCase(Locale.ROOT) : "";
         String cat = (p.getCategory() != null && p.getCategory().getSlug() != null)
-                ? p.getCategory().getSlug().toLowerCase() : "";
+                ? p.getCategory().getSlug().toLowerCase(Locale.ROOT) : "";
         boolean isPastry = cat.contains("banh") || name.contains("croissant") || name.contains("tart") || name.contains("cheesecake");
         boolean isTeaOrFruit = cat.contains("tra") || name.contains("trà") || name.contains("yuzu") || name.contains("cam");
         boolean isStrongEspresso = name.contains("espresso") || name.contains("americano") || name.contains("muối") || name.contains("phin") || name.contains("latte");
