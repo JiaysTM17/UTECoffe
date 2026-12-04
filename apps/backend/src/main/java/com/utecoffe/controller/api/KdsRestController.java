@@ -236,6 +236,8 @@ public class KdsRestController {
             return ResponseEntity.ok(ApiResponse.success(null, "Cap nhat trang thai thanh cong"));
         } catch (IllegalArgumentException | IllegalStateException ex) {
             return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.status(404).body(ApiResponse.error(ex.getMessage()));
         }
     }
 }

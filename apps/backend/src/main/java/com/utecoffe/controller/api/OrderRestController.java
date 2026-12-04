@@ -44,17 +44,27 @@ public class OrderRestController {
             @RequestParam("subtotal") java.math.BigDecimal subtotal,
             @RequestParam(value = "shippingFee", defaultValue = "0") java.math.BigDecimal shippingFee,
             @AuthenticationPrincipal UserDetails userDetails) {
+        if (subtotal == null || subtotal.signum() < 0) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Giá trị tạm tính không hợp lệ"));
+        }
+        java.math.BigDecimal safeShipping = (shippingFee != null && shippingFee.signum() > 0)
+                ? shippingFee : java.math.BigDecimal.ZERO;
+
         Long userId = null;
         if (userDetails != null) {
             User user = authService.getByEmail(userDetails.getUsername());
             if (user != null) userId = user.getId();
         }
-        List<String> candidateCodes = couponRepository.findAll().stream()
+        List<com.utecoffe.entity.Coupon> activeCoupons = couponRepository.findActiveCoupons(java.time.LocalDateTime.now());
+        if (activeCoupons == null || activeCoupons.isEmpty()) {
+            activeCoupons = couponRepository.findAll();
+        }
+        List<String> candidateCodes = activeCoupons.stream()
                 .filter(c -> Boolean.TRUE.equals(c.getIsActive()))
                 .map(com.utecoffe.entity.Coupon::getCode)
                 .toList();
         com.utecoffe.dto.response.CouponKnapsackResultDto plan =
-                couponOptimizationService.findOptimalCouponCombinationForUser(subtotal, shippingFee, candidateCodes, userId);
+                couponOptimizationService.findOptimalCouponCombinationForUser(subtotal, safeShipping, candidateCodes, userId);
         return ResponseEntity.ok(ApiResponse.success(plan, "Tối ưu tổ hợp voucher khả dụng cho khách hàng"));
     }
 
