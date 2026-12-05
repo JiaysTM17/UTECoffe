@@ -18,4 +18,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     boolean existsByUserIdAndProductIdAndOrderId(Long userId, Long productId, Long orderId);
 
     boolean existsByUserIdAndProductIdAndOrderIsNull(Long userId, Long productId);
+
+    List<Review> findTop30ByIsApprovedTrueOrderByCreatedAtDesc();
 }

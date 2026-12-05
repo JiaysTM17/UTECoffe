@@ -5,8 +5,10 @@ import com.utecoffe.entity.Review;
 import com.utecoffe.repository.ReviewRepository;
 import com.utecoffe.service.NaiveBayesReviewSentimentService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * Multinomial Naive Bayes Classifier with Laplace (Add-1) Smoothing & Log-Sum-Exp Posteriors
@@ -15,13 +17,15 @@ import java.util.*;
 @Service
 public class NaiveBayesReviewSentimentServiceImpl implements NaiveBayesReviewSentimentService {
 
-    private static final List<String> POS_WORDS = List.of(
+    private static final Pattern NON_LETTER_OR_DIGIT = Pattern.compile("[^\\p{L}\\p{Nd}\\s]");
+
+    private static final Set<String> POS_WORDS = Set.of(
             "ngon", "đậm", "thơm", "tuyệt", "xuất", "sắc", "hài", "lòng", "nhanh", "mịn", "béo", "cân", "bằng", "thích", "yêu", "tốt"
     );
-    private static final List<String> NEU_WORDS = List.of(
+    private static final Set<String> NEU_WORDS = Set.of(
             "bình", "thường", "tạm", "ổn", "được", "nhẹ", "vừa", "ok"
     );
-    private static final List<String> NEG_WORDS = List.of(
+    private static final Set<String> NEG_WORDS = Set.of(
             "nhạt", "dở", "tệ", "khét", "đắng", "chua", "nguội", "chậm", "đổ", "trễ", "lỗi", "sai", "kém", "hỏng"
     );
 
@@ -34,8 +38,8 @@ public class NaiveBayesReviewSentimentServiceImpl implements NaiveBayesReviewSen
     public record SentimentPrediction(String label, double confidencePercent) {}
 
     public static SentimentPrediction classifyVietnameseText(String text, Integer starHint) {
-        String clean = (text != null ? text : "").toLowerCase(Locale.ROOT)
-                .replaceAll("[^\\p{L}\\p{Nd}\\s]", " ");
+        String clean = NON_LETTER_OR_DIGIT.matcher((text != null ? text : "").toLowerCase(Locale.ROOT))
+                .replaceAll(" ");
         String[] tokens = clean.trim().split("\\s+");
 
         int vocabSize = POS_WORDS.size() + NEU_WORDS.size() + NEG_WORDS.size();
@@ -80,8 +84,21 @@ public class NaiveBayesReviewSentimentServiceImpl implements NaiveBayesReviewSen
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ReviewSentimentNbDto classifyCustomerReviews() {
-        List<Review> reviews = reviewRepository != null ? reviewRepository.findAll() : List.of();
+        List<Review> reviews = Collections.emptyList();
+        if (reviewRepository != null) {
+            reviews = reviewRepository.findTop30ByIsApprovedTrueOrderByCreatedAtDesc();
+            if (reviews == null || reviews.isEmpty()) {
+                List<Review> fallback = reviewRepository.findAll();
+                if (fallback != null) {
+                    reviews = fallback.stream()
+                            .filter(r -> r != null && !Boolean.FALSE.equals(r.getIsApproved()))
+                            .limit(30)
+                            .toList();
+                }
+            }
+        }
         if (reviews == null || reviews.isEmpty()) {
             reviews = List.of(
                     Review.builder().id(1L).rating(5).comment("Cà phê muối rất thơm béo vị đậm đà giao nhanh").build(),
@@ -98,6 +115,7 @@ public class NaiveBayesReviewSentimentServiceImpl implements NaiveBayesReviewSen
         List<ReviewSentimentNbDto.ClassifiedReviewItem> items = new ArrayList<>();
 
         for (Review r : reviews) {
+            if (r == null || Boolean.FALSE.equals(r.getIsApproved())) continue;
             SentimentPrediction pred = classifyVietnameseText(r.getComment(), r.getRating());
             switch (pred.label()) {
                 case "POSITIVE_DELIGHT" -> pos++;
