@@ -9,6 +9,7 @@ import com.utecoffe.repository.StoreInventoryRepository;
 import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.service.RoasteryBatchSchedulingService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -62,7 +63,10 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
         if (T == 0) {
             return new WagnerWhitinResult(new double[0], new int[0], 0.0, 0.0, true);
         }
-        double safeCap = Math.max(10.0, maxBatchCapacityKg);
+        double safeCap = (Double.isFinite(maxBatchCapacityKg) && maxBatchCapacityKg > 0.0)
+                ? Math.max(10.0, maxBatchCapacityKg) : 10.0;
+        double safeSetup = (Double.isFinite(setupCostVnd) && setupCostVnd >= 0.0) ? setupCostVnd : 0.0;
+        double safeHolding = (Double.isFinite(holdingCostPerKgDay) && holdingCostPerKgDay >= 0.0) ? holdingCostPerKgDay : 0.0;
         double[] dp = new double[T + 1];
         int[] prevSplit = new int[T + 1];
         Arrays.fill(dp, Double.POSITIVE_INFINITY);
@@ -73,10 +77,11 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
                 double cumDemand = 0.0;
                 double holdingCost = 0.0;
                 for (int k = j + 1; k <= t; k++) {
-                    double dk = Math.max(0.0, demandsKg[k - 1]);
+                    double rawD = demandsKg[k - 1];
+                    double dk = (Double.isFinite(rawD) && rawD > 0.0) ? rawD : 0.0;
                     cumDemand += dk;
                     int daysHeld = k - (j + 1);
-                    holdingCost += daysHeld * holdingCostPerKgDay * dk;
+                    holdingCost += daysHeld * safeHolding * dk;
                 }
                 if (cumDemand <= 1e-9) {
                     if (dp[j] < dp[t]) {
@@ -91,7 +96,7 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
                 if (j < t - 1 && cumDemand > safeCap * 2.0) {
                     continue;
                 }
-                double candidate = dp[j] + (drumRuns * setupCostVnd) + holdingCost;
+                double candidate = dp[j] + (drumRuns * safeSetup) + holdingCost;
                 if (candidate < dp[t]) {
                     dp[t] = candidate;
                     prevSplit[t] = j;
@@ -106,7 +111,8 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
             int j = prevSplit[cur];
             double sum = 0.0;
             for (int k = j + 1; k <= cur; k++) {
-                sum += Math.max(0.0, demandsKg[k - 1]);
+                double rawD = demandsKg[k - 1];
+                sum += (Double.isFinite(rawD) && rawD > 0.0) ? rawD : 0.0;
             }
             batches[j] = sum;
             coversUntil[j] = sum > 0 ? cur : (j + 1);
@@ -118,14 +124,15 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
         double inv = 0.0;
         double naiveCost = 0.0;
         for (int t = 0; t < T; t++) {
-            double d = Math.max(0.0, demandsKg[t]);
+            double rawD = demandsKg[t];
+            double d = (Double.isFinite(rawD) && rawD > 0.0) ? rawD : 0.0;
             if (batches[t] > 1e-6 && inv > 1e-6) {
                 zioOk = false;
             }
             inv = inv + batches[t] - d;
             if (d > 1e-6) {
                 int runs = Math.max(1, (int) Math.ceil(d / safeCap));
-                naiveCost += runs * setupCostVnd;
+                naiveCost += runs * safeSetup;
             }
         }
 
@@ -137,9 +144,12 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
      * sum_i max(0, burnRate_i * tau* - currentStock_i) = totalBatchKg.
      */
     public static double[] allocateByKktWaterFilling(double[] currentStockKg, double[] dailyBurnKg, double totalBatchKg) {
-        int n = currentStockKg.length;
+        if (currentStockKg == null || dailyBurnKg == null) {
+            return new double[0];
+        }
+        int n = Math.min(currentStockKg.length, dailyBurnKg.length);
         double[] alloc = new double[n];
-        if (n == 0 || totalBatchKg <= 0) return alloc;
+        if (n == 0 || !Double.isFinite(totalBatchKg) || totalBatchKg <= 0) return alloc;
 
         double lo = 0.0;
         double hi = 365.0;
@@ -147,8 +157,9 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
             double mid = 0.5 * (lo + hi);
             double sum = 0.0;
             for (int i = 0; i < n; i++) {
-                double rate = Math.max(0.1, dailyBurnKg[i]);
-                double needed = Math.max(0.0, rate * mid - Math.max(0.0, currentStockKg[i]));
+                double rate = (Double.isFinite(dailyBurnKg[i]) && dailyBurnKg[i] > 0.1) ? dailyBurnKg[i] : 0.1;
+                double stock = (Double.isFinite(currentStockKg[i]) && currentStockKg[i] > 0.0) ? currentStockKg[i] : 0.0;
+                double needed = Math.max(0.0, rate * mid - stock);
                 sum += needed;
             }
             if (sum < totalBatchKg) {
@@ -159,16 +170,20 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
         }
         double tauStar = 0.5 * (lo + hi);
         for (int i = 0; i < n; i++) {
-            double rate = Math.max(0.1, dailyBurnKg[i]);
-            alloc[i] = Math.max(0.0, rate * tauStar - Math.max(0.0, currentStockKg[i]));
+            double rate = (Double.isFinite(dailyBurnKg[i]) && dailyBurnKg[i] > 0.1) ? dailyBurnKg[i] : 0.1;
+            double stock = (Double.isFinite(currentStockKg[i]) && currentStockKg[i] > 0.0) ? currentStockKg[i] : 0.0;
+            alloc[i] = Math.max(0.0, rate * tauStar - stock);
         }
         return alloc;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public RoasteryLotSizingPlanDto optimizeRoasteryLotSizing(int horizonDays, double maxDailyDrumKg) {
         int T = Math.max(5, Math.min(21, horizonDays));
-        double drumCapKg = Math.max(25.0, Math.min(500.0, maxDailyDrumKg));
+        double drumCapKg = (Double.isFinite(maxDailyDrumKg) && maxDailyDrumKg > 0.0)
+                ? Math.max(25.0, Math.min(500.0, maxDailyDrumKg))
+                : 120.0;
 
         List<Store> stores = storeRepository != null ? storeRepository.findByIsActiveTrue() : List.of();
         if (stores == null || stores.isEmpty()) {
@@ -200,12 +215,26 @@ public class RoasteryBatchSchedulingServiceImpl implements RoasteryBatchScheduli
         double[] safetyBeanKg = new double[storeCount];
         double[] dailyBurnKg = new double[storeCount];
 
+        Map<Long, List<StoreInventory>> invByStore = new HashMap<>();
+        if (storeInventoryRepository != null) {
+            List<StoreInventory> allInv = storeInventoryRepository.findAllWithStoreAndIngredient();
+            if (allInv != null && !allInv.isEmpty()) {
+                for (StoreInventory inv : allInv) {
+                    if (inv != null && inv.getStore() != null && inv.getStore().getId() != null) {
+                        invByStore.computeIfAbsent(inv.getStore().getId(), k -> new ArrayList<>()).add(inv);
+                    }
+                }
+            }
+        }
+
         for (int s = 0; s < storeCount; s++) {
             Store st = stores.get(s);
             double stockGrams = 0.0;
             double safetyGrams = 0.0;
             if (storeInventoryRepository != null && st.getId() != null) {
-                List<StoreInventory> invs = storeInventoryRepository.findByStoreId(st.getId());
+                List<StoreInventory> invs = invByStore.containsKey(st.getId())
+                        ? invByStore.get(st.getId())
+                        : (invByStore.isEmpty() ? storeInventoryRepository.findByStoreId(st.getId()) : Collections.emptyList());
                 if (invs != null) {
                     for (StoreInventory inv : invs) {
                         if (inv == null || inv.getIngredient() == null || inv.getIngredient().getName() == null) continue;
