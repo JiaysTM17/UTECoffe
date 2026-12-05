@@ -9,6 +9,7 @@ import com.utecoffe.repository.StoreInventoryRepository;
 import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.service.ColdChainBinPackingService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -48,10 +49,16 @@ public class ColdChainBinPackingServiceImpl implements ColdChainBinPackingServic
      * Packs items grouped by thermalZone using Best-Fit Decreasing (minimizing leftover shelf slack).
      */
     public static List<BinResult> packBestFitDecreasing(List<ColdItem> items, int binCapacity) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
         int cap = Math.max(20, binCapacity);
         Map<String, List<ColdItem>> byZone = new LinkedHashMap<>();
         for (ColdItem it : items) {
-            byZone.computeIfAbsent(it.thermalZone(), k -> new ArrayList<>()).add(it);
+            if (it == null) continue;
+            String zone = (it.thermalZone() != null && !it.thermalZone().isBlank())
+                    ? it.thermalZone() : "AMBIENT_DRY_STORAGE";
+            byZone.computeIfAbsent(zone, k -> new ArrayList<>()).add(it);
         }
 
         List<BinResult> allBins = new ArrayList<>();
@@ -96,9 +103,17 @@ public class ColdChainBinPackingServiceImpl implements ColdChainBinPackingServic
      * Unsorted First-Fit baseline to quantify BFD shelf consolidation savings.
      */
     public static int countFirstFitUnsortedBins(List<ColdItem> items, int binCapacity) {
+        if (items == null || items.isEmpty()) {
+            return 0;
+        }
         int cap = Math.max(20, binCapacity);
         Map<String, List<ColdItem>> byZone = new LinkedHashMap<>();
-        for (ColdItem it : items) byZone.computeIfAbsent(it.thermalZone(), k -> new ArrayList<>()).add(it);
+        for (ColdItem it : items) {
+            if (it == null) continue;
+            String zone = (it.thermalZone() != null && !it.thermalZone().isBlank())
+                    ? it.thermalZone() : "AMBIENT_DRY_STORAGE";
+            byZone.computeIfAbsent(zone, k -> new ArrayList<>()).add(it);
+        }
 
         int count = 0;
         for (List<ColdItem> zoneItems : byZone.values()) {
@@ -121,8 +136,9 @@ public class ColdChainBinPackingServiceImpl implements ColdChainBinPackingServic
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ColdChainPackingPlanDto optimizeColdStorageAndShowcase(Long storeId) {
-        Store store = (storeRepository != null && storeId != null)
+        Store store = (storeRepository != null && storeId != null && storeId > 0)
                 ? storeRepository.findById(storeId).orElse(null)
                 : null;
         if (store == null && storeRepository != null) {
@@ -138,9 +154,11 @@ public class ColdChainBinPackingServiceImpl implements ColdChainBinPackingServic
                 for (StoreInventory inv : invs) {
                     if (inv == null || inv.getIngredient() == null) continue;
                     Ingredient ing = inv.getIngredient();
-                    double stock = inv.getCurrentStock() != null ? inv.getCurrentStock().doubleValue() : 20.0;
+                    String ingName = ing.getName() != null ? ing.getName() : "Nguyên liệu UTECoffe";
+                    double stock = (inv.getCurrentStock() != null && inv.getCurrentStock().doubleValue() > 0)
+                            ? inv.getCurrentStock().doubleValue() : 20.0;
                     int units = (int) Math.max(12, Math.min(85, Math.round(stock / 150.0)));
-                    items.add(new ColdItem(ing.getName(), classifyThermalZone(ing.getName()), units));
+                    items.add(new ColdItem(ingName, classifyThermalZone(ingName), units));
                 }
             }
         }
@@ -149,8 +167,10 @@ public class ColdChainBinPackingServiceImpl implements ColdChainBinPackingServic
             if (allIng != null) {
                 for (int i = 0; i < allIng.size(); i++) {
                     Ingredient ing = allIng.get(i);
+                    if (ing == null) continue;
+                    String ingName = ing.getName() != null ? ing.getName() : "Nguyên liệu #" + (i + 1);
                     int units = 22 + ((i * 19) % 48);
-                    items.add(new ColdItem(ing.getName(), classifyThermalZone(ing.getName()), units));
+                    items.add(new ColdItem(ingName, classifyThermalZone(ingName), units));
                 }
             }
         }
