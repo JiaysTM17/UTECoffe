@@ -37,6 +37,8 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     public ExecutiveAnalyticsDto getExecutiveAnalytics() {
         List<Order> allOrders = orderRepository.findAll();
         List<Store> allStores = storeRepository.findAll();
+        if (allOrders == null) allOrders = Collections.emptyList();
+        if (allStores == null) allStores = Collections.emptyList();
 
         long totalOrders = allOrders.size();
         long completedOrders = 0;
@@ -187,14 +189,49 @@ public class AnalyticsServiceImpl implements AnalyticsService {
 
     @Override
     public com.utecoffe.dto.response.StoreSalesPerformanceDto getStoreProductSalesAnalytics(Long storeId) {
+        if (storeId == null || storeId <= 0) {
+            throw new IllegalArgumentException("Mã chi nhánh không hợp lệ");
+        }
         Store store = (storeRepository != null) ? storeRepository.findById(storeId).orElse(null) : null;
         String storeName = (store != null) ? store.getName() : "Chi nhánh #" + storeId;
         String address = (store != null) ? store.getAddress() : "TP. Hồ Chí Minh";
 
-        List<Order> allOrders = orderRepository.findAll();
-        List<Order> storeOrders = allOrders.stream()
-                .filter(o -> o.getStore() != null && o.getStore().getId().equals(storeId))
+        List<Order> storeOrders = orderRepository.findRecentOrdersByStore(storeId);
+        if (storeOrders == null || storeOrders.isEmpty()) {
+            List<Order> fallbackAll = orderRepository.findAll();
+            storeOrders = (fallbackAll == null) ? Collections.emptyList()
+                    : fallbackAll.stream()
+                        .filter(o -> o.getStore() != null && Objects.equals(o.getStore().getId(), storeId))
+                        .toList();
+        }
+
+        // Batch-load Payments and OrderItems for completed orders to avoid N+1 queries inside loops
+        List<Long> completedOrderIds = storeOrders.stream()
+                .filter(o -> o.getStatus() == OrderStatus.COMPLETED && o.getId() != null)
+                .map(Order::getId)
                 .toList();
+        Map<Long, com.utecoffe.entity.Payment> paymentByOrderId = new HashMap<>();
+        if (paymentRepository != null && !completedOrderIds.isEmpty()) {
+            var batchPayments = paymentRepository.findByOrderIdIn(completedOrderIds);
+            if (batchPayments != null) {
+                for (var p : batchPayments) {
+                    if (p != null && p.getOrder() != null && p.getOrder().getId() != null) {
+                        paymentByOrderId.put(p.getOrder().getId(), p);
+                    }
+                }
+            }
+        }
+        Map<Long, List<com.utecoffe.entity.OrderItem>> itemsByOrderId = new HashMap<>();
+        if (orderItemRepository != null && !completedOrderIds.isEmpty()) {
+            var batchItems = orderItemRepository.findByOrderIdIn(completedOrderIds);
+            if (batchItems != null) {
+                for (var item : batchItems) {
+                    if (item != null && item.getOrder() != null && item.getOrder().getId() != null) {
+                        itemsByOrderId.computeIfAbsent(item.getOrder().getId(), k -> new ArrayList<>()).add(item);
+                    }
+                }
+            }
+        }
 
         long totalOrders = storeOrders.size();
         long completed = 0;
@@ -217,20 +254,24 @@ public class AnalyticsServiceImpl implements AnalyticsService {
 
                 // Payment method detection (normalize COD -> TIỀN MẶT to match initialized map key)
                 String method = "VIETQR";
-                if (paymentRepository != null) {
-                    var payOpt = paymentRepository.findByOrderId(o.getId());
-                    if (payOpt.isPresent() && payOpt.get().getPaymentMethod() != null) {
-                        String rawName = payOpt.get().getPaymentMethod().name();
-                        method = "COD".equalsIgnoreCase(rawName) ? "TIỀN MẶT" : rawName;
-                    }
+                com.utecoffe.entity.Payment pay = (o.getId() != null) ? paymentByOrderId.get(o.getId()) : null;
+                if (pay == null && paymentRepository != null && o.getId() != null) {
+                    pay = paymentRepository.findByOrderId(o.getId()).orElse(null);
+                }
+                if (pay != null && pay.getPaymentMethod() != null) {
+                    String rawName = pay.getPaymentMethod().name();
+                    method = "COD".equalsIgnoreCase(rawName) ? "TIỀN MẶT" : rawName;
                 }
                 paymentMap.put(method, paymentMap.getOrDefault(method, 0L) + 1);
 
                 // Aggregate item sales
-                if (orderItemRepository != null) {
-                    var items = orderItemRepository.findByOrderId(o.getId());
+                List<com.utecoffe.entity.OrderItem> items = (o.getId() != null) ? itemsByOrderId.get(o.getId()) : null;
+                if ((items == null || items.isEmpty()) && orderItemRepository != null && o.getId() != null) {
+                    items = orderItemRepository.findByOrderId(o.getId());
+                }
+                if (items != null) {
                     for (var item : items) {
-                        if (item.getProduct() != null) {
+                        if (item != null && item.getProduct() != null) {
                             Long pId = item.getProduct().getId();
                             String pName = item.getProduct().getName();
                             int qty = item.getQuantity() != null ? item.getQuantity() : 1;

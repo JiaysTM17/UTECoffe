@@ -103,7 +103,7 @@ public class StoreMvcController {
         TableReservation saved;
         try {
             saved = reservationService.createReservationWithZone(req, userId, zonePreference);
-        } catch (IllegalArgumentException | IllegalStateException ex) {
+        } catch (java.util.NoSuchElementException | IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             return "redirect:/reservation?error=true";
         }

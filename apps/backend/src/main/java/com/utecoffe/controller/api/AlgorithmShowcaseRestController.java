@@ -261,6 +261,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.BaristaLearningCurveService baristaLearningCurveService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SimulatedAnnealingRoastService simulatedAnnealingRoastService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.MenuCannibalizationOdeService menuCannibalizationOdeService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.IsolationForestFraudService isolationForestFraudService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SupplyBomTarjanService supplyBomTarjanService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.DynamicTimeWarpingTrafficService dynamicTimeWarpingTrafficService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -1101,5 +1116,50 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 baristaLearningCurveService.fitOnboardingLearningCurve(storeId, targetPrepMinutes),
                 "Khớp đường cong học tập Barista phi tuyến bằng Levenberg-Marquardt"));
+    }
+
+    @Operation(summary = "Simulated Annealing Multi-Attribute Espresso Extraction Profile Optimizer")
+    @GetMapping("/espresso-annealing")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SimulatedAnnealingExtractionDto>> getEspressoAnnealing(
+            @RequestParam(required = false) String originProfile,
+            @RequestParam(defaultValue = "20.5") double targetYieldPct) {
+        return ResponseEntity.ok(ApiResponse.success(
+                simulatedAnnealingRoastService.optimizeEspressoExtraction(originProfile, targetYieldPct),
+                "Tìm điểm chiết xuất Espresso tối ưu toàn cục bằng Luyện kim mô phỏng (Simulated Annealing)"));
+    }
+
+    @Operation(summary = "RK4 Lotka-Volterra Product Cannibalization & Pastry Halo ODE Simulator")
+    @GetMapping("/menu-cannibalization-rk4")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.MenuCannibalizationRk4Dto>> getMenuCannibalizationRk4(
+            @RequestParam(defaultValue = "30") int horizonDays) {
+        return ResponseEntity.ok(ApiResponse.success(
+                menuCannibalizationOdeService.simulateCannibalizationAndHalo(horizonDays),
+                "Mô phỏng cạnh tranh thay thế món mới & hiệu ứng kéo chéo bánh ngọt bằng hệ ODE RK4"));
+    }
+
+    @Operation(summary = "Unsupervised Isolation Forest (iTree) Checkout Anomaly Detector")
+    @GetMapping("/order-isolation-forest")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.IsolationForestOrderDto>> getOrderIsolationForest(
+            @RequestParam(defaultValue = "45") int forestSize) {
+        return ResponseEntity.ok(ApiResponse.success(
+                isolationForestFraudService.detectCheckoutOutliers(forestSize),
+                "Cô lập giao dịch bất thường không cần gán nhãn bằng Rừng Cô Lập (Isolation Forest)"));
+    }
+
+    @Operation(summary = "Tarjan O(V + E) Strongly Connected Components Supply-BOM Cycle Auditor")
+    @GetMapping("/supply-tarjan-scc")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.TarjanBomCycleDto>> getSupplyTarjanScc() {
+        return ResponseEntity.ok(ApiResponse.success(
+                supplyBomTarjanService.auditSupplyAndTransferCycles(),
+                "Kiểm định chu trình luẩn quẩn trong mạng lưới BOM & điều chuyển kho bằng Tarjan SCC"));
+    }
+
+    @Operation(summary = "Dynamic Time Warping (DTW) Intraday Hourly Store Traffic Curve Alignment")
+    @GetMapping("/store-traffic-dtw")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.DtwStoreTrafficDto>> getStoreTrafficDtw(
+            @RequestParam(required = false) Long referenceStoreId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                dynamicTimeWarpingTrafficService.alignStoreTrafficCurves(referenceStoreId),
+                "So khớp đàn hồi hình thái lưu lượng đơn theo giờ giữa các chi nhánh bằng DTW"));
     }
 }

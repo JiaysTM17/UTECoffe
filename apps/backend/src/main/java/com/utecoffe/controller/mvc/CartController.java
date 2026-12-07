@@ -127,7 +127,9 @@ public class CartController {
         BigDecimal discount = BigDecimal.ZERO;
         if (cart.getCouponCode() != null && !cart.getCouponCode().isBlank() && subtotal.signum() > 0) {
             String code = cart.getCouponCode().trim().toUpperCase();
-            Optional<Coupon> optCoupon = couponRepository.findByCodeAndIsActiveTrue(code);
+            Optional<Coupon> optCoupon = (couponRepository != null)
+                    ? couponRepository.findByCodeAndIsActiveTrue(code)
+                    : Optional.empty();
             if (optCoupon.isPresent()) {
                 Coupon coupon = optCoupon.get();
                 LocalDateTime now = LocalDateTime.now();
@@ -158,7 +160,8 @@ public class CartController {
         cart.setDiscountAmount(cappedDiscount);
 
         // Apriori Market Basket Analysis Recommendations
-        if (cart.getItems() != null && !cart.getItems().isEmpty()) {
+        if (cart.getItems() != null && !cart.getItems().isEmpty()
+                && cart.getItems().get(0) != null && cart.getItems().get(0).getProduct() != null) {
             try {
                 Long firstProductId = cart.getItems().get(0).getProduct().getId();
                 List<CrossSellRecommendationDto> recommendations =
@@ -583,12 +586,15 @@ public class CartController {
         List<OrderCreateRequest.OrderItemRequest> orderItems = new ArrayList<>();
         if (cart.getItems() != null) {
             for (CartItemViewDto it : cart.getItems()) {
+                if (it == null || it.getProduct() == null || it.getProduct().getId() == null) {
+                    continue;
+                }
                 OrderCreateRequest.OrderItemRequest reqItem = new OrderCreateRequest.OrderItemRequest();
                 reqItem.setProductId(it.getProduct().getId());
                 if (it.getProductSize() != null && it.getProductSize().getId() != null) {
                     reqItem.setProductSizeId(it.getProductSize().getId());
                 }
-                reqItem.setQuantity(it.getQuantity());
+                reqItem.setQuantity(it.getQuantity() != null && it.getQuantity() > 0 ? it.getQuantity() : 1);
                 reqItem.setSugarLevel(it.getSugarLevel() != null ? it.getSugarLevel() : 100);
                 reqItem.setIceLevel(it.getIceLevel() != null ? it.getIceLevel() : 100);
                 reqItem.setToppingIds(it.getToppingIds());
@@ -596,20 +602,29 @@ public class CartController {
                 orderItems.add(reqItem);
             }
         }
+        if (orderItems.isEmpty()) {
+            return "redirect:/cart?error=empty";
+        }
 
         OrderCreateRequest createRequest = new OrderCreateRequest();
-        createRequest.setStoreId(storeId != null ? storeId : 1L);
+        createRequest.setStoreId(storeId != null && storeId > 0 ? storeId : 1L);
         createRequest.setOrderType(orderType != null ? orderType : OrderType.DELIVERY);
         createRequest.setPaymentMethod(paymentMethod != null ? paymentMethod : PaymentMethod.COD);
         createRequest.setRecipientName(finalName);
         createRequest.setRecipientPhone(finalPhone);
-        createRequest.setDeliveryAddress(deliveryAddress != null ? deliveryAddress : "Nhận tại cửa hàng UTECoffe");
+        createRequest.setDeliveryAddress(deliveryAddress != null && !deliveryAddress.isBlank()
+                ? deliveryAddress.trim() : "Nhận tại cửa hàng UTECoffe");
         createRequest.setNote(note);
-        createRequest.setCouponCode(couponCode != null ? couponCode : cart.getCouponCode());
+        String resolvedCoupon = (couponCode != null && !couponCode.isBlank())
+                ? couponCode.trim().toUpperCase()
+                : cart.getCouponCode();
+        createRequest.setCouponCode(resolvedCoupon);
         createRequest.setItems(orderItems);
 
         Order order = orderService.createOrder(createRequest, userId);
-        notificationService.notifyNewOrderToKds(order);
+        if (notificationService != null) {
+            notificationService.notifyNewOrderToKds(order);
+        }
 
         // Reset cart in session
         session.removeAttribute(CART_SESSION_KEY);
