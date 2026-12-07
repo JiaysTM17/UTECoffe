@@ -107,10 +107,6 @@ public class IdempotencyServiceImpl implements IdempotencyService {
         }
     }
 
-    private String normalizeKey(String rawKey) {
-        return rawKey.length() > 200 ? computeSha256(rawKey) : rawKey;
-    }
-
     @Override
     public IdempotencyCheckResult checkAndLock(String idempotencyKey, String requestHash) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
