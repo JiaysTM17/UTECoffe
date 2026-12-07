@@ -151,7 +151,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         Store store = storeRepository.findById(request.getStoreId())
-                .orElseThrow(() -> new RuntimeException("Chi nhanh khong ton tai"));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Chi nhánh không tồn tại"));
         if (Boolean.FALSE.equals(store.getIsActive())) {
             throw new IllegalStateException("Chi nhánh " + store.getName() + " hiện đang tạm ngưng nhận đơn");
         }
@@ -211,7 +211,7 @@ public class OrderServiceImpl implements OrderService {
             Product product = productMap.get(itemReq.getProductId());
             if (product == null) {
                 product = productRepository.findById(itemReq.getProductId())
-                        .orElseThrow(() -> new RuntimeException("San pham khong ton tai: " + itemReq.getProductId()));
+                        .orElseThrow(() -> new java.util.NoSuchElementException("Sản phẩm không tồn tại: " + itemReq.getProductId()));
             }
 
             if (Boolean.FALSE.equals(product.getIsAvailable())) {

@@ -1,6 +1,6 @@
 # 04. Kế hoạch xây dựng UTECoffe từ phân tích đến bàn giao
 
-**Phiên bản 1.2 — 18/11/2026. Nguyên tắc:** lập kế hoạch theo một người thực hiện, dù đề tài đăng ký theo nhóm. Chưa biết hạn nộp; lịch dưới đây là tuần tương đối, không phải cam kết ngày hoàn thành. Trạng thái cập nhật (07/12/2026): Giai đoạn cài đặt phần mềm, kiểm thử JUnit 5 (207/207 PASS across 56 suites) và đóng gói triển khai (`apps/backend/target/utecoffe-platform-1.0.0-SNAPSHOT.war`, Docker, Render) đã hoàn thành; kế hoạch WBS dưới đây được lưu giữ làm hồ sơ đối chiếu tiến độ.
+**Phiên bản 1.2 — 18/11/2026. Nguyên tắc:** lập kế hoạch theo một người thực hiện, dù đề tài đăng ký theo nhóm. Chưa biết hạn nộp; lịch dưới đây là tuần tương đối, không phải cam kết ngày hoàn thành. Trạng thái cập nhật (07/12/2026): Giai đoạn cài đặt phần mềm, kiểm thử JUnit 5 (215/215 PASS across 57 suites) và đóng gói triển khai (`apps/backend/target/utecoffe-platform-1.0.0-SNAPSHOT.war`, Docker, Render) đã hoàn thành; kế hoạch WBS dưới đây được lưu giữ làm hồ sơ đối chiếu tiến độ.
 
 ## 1. Phương án tiến độ và phạm vi cam kết
 

@@ -64,6 +64,9 @@ public class ReviewRestController {
             return ResponseEntity.status(401).body(ApiResponse.error("Vui long dang nhap de danh gia"));
         }
         User user = authService.getByEmail(userDetails.getUsername());
+        if (user == null) {
+            return ResponseEntity.status(401).body(ApiResponse.error("Phien dang nhap khong hop le hoac tai khoan khong ton tai"));
+        }
         Review review = reviewService.addReview(request, user.getId());
         return ResponseEntity.ok(ApiResponse.success(review, "Cam on ban da chia se danh gia huong vi!"));
     }

@@ -246,6 +246,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.LagrangianInventoryBalancerService lagrangianInventoryBalancerService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.Exp3AdversarialStoreRouterService exp3AdversarialStoreRouterService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.SinkhornOptimalTransportService sinkhornOptimalTransportService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.FloydWarshallStoreNetworkService floydWarshallStoreNetworkService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.LogisticNoShowCalibratorService logisticNoShowCalibratorService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BaristaLearningCurveService baristaLearningCurveService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -1040,5 +1055,51 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 lagrangianInventoryBalancerService.balanceStoreInventoryDual(sku, commissaryCap),
                 "Phân bổ tồn kho liên chi nhánh tối ưu đối ngẫu Lagrangian Subgradient"));
+    }
+
+    @Operation(summary = "Exp3 Adversarial Multi-Armed Bandit Store-Hub Order Router")
+    @GetMapping("/exp3-adversarial-router")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.Exp3StoreRoutingDto>> getExp3AdversarialRouter(
+            @RequestParam(defaultValue = "0.12") double gamma,
+            @RequestParam(defaultValue = "120") int rounds) {
+        return ResponseEntity.ok(ApiResponse.success(
+                exp3AdversarialStoreRouterService.routeAdversarialOrdersExp3(gamma, rounds),
+                "Điều phối cụm chi nhánh dưới biến động nghẽn đơn bằng Bandit đối kháng Exp3"));
+    }
+
+    @Operation(summary = "Sinkhorn-Knopp Entropic Regularized Roastery-to-Cafe Optimal Transport")
+    @GetMapping("/sinkhorn-optimal-transport")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SinkhornTransportPlanDto>> getSinkhornOptimalTransport(
+            @RequestParam(defaultValue = "2.5") double epsilon) {
+        return ResponseEntity.ok(ApiResponse.success(
+                sinkhornOptimalTransportService.solveEntropicRoasteryTransport(epsilon),
+                "Phân bổ khối lượng hạt rang từ xưởng rang tới các chi nhánh theo Sinkhorn Optimal Transport"));
+    }
+
+    @Operation(summary = "Floyd-Warshall O(V^3) All-Pairs Cold-Chain Transit & Graph Center")
+    @GetMapping("/floyd-warshall-hubs")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.FloydWarshallNetworkDto>> getFloydWarshallHubs() {
+        return ResponseEntity.ok(ApiResponse.success(
+                floydWarshallStoreNetworkService.analyzeAllPairsStoreCentrality(),
+                "Tính toán ma trận đường đi ngắn nhất mọi cặp & tâm đồ thị chi nhánh Floyd-Warshall"));
+    }
+
+    @Operation(summary = "Newton-Raphson IRLS L2-Regularized Reservation No-Show Logistic Calibrator")
+    @GetMapping("/reservation-logistic-irls")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.IrlsNoShowCalibrationDto>> getReservationLogisticIrls(
+            @RequestParam(defaultValue = "0.85") double l2Lambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                logisticNoShowCalibratorService.calibrateReservationNoShowRisk(l2Lambda),
+                "Hiệu chỉnh xác suất khách hủy bàn No-Show bằng hồi quy Logistic L2 Newton-Raphson IRLS"));
+    }
+
+    @Operation(summary = "Levenberg-Marquardt Non-Linear Barista Onboarding Learning-Curve Fitter")
+    @GetMapping("/barista-learning-lm")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BaristaLearningCurveDto>> getBaristaLearningLm(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "2.35") double targetPrepMinutes) {
+        return ResponseEntity.ok(ApiResponse.success(
+                baristaLearningCurveService.fitOnboardingLearningCurve(storeId, targetPrepMinutes),
+                "Khớp đường cong học tập Barista phi tuyến bằng Levenberg-Marquardt"));
     }
 }

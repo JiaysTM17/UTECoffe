@@ -152,6 +152,9 @@ public class OrderRestController {
             return ResponseEntity.status(401).body(ApiResponse.error("Vui long dang nhap de xem lich su don"));
         }
         User user = authService.getByEmail(userDetails.getUsername());
+        if (user == null) {
+            return ResponseEntity.status(401).body(ApiResponse.error("Phien dang nhap khong hop le hoac tai khoan khong ton tai"));
+        }
         return ResponseEntity.ok(ApiResponse.success(orderService.getUserOrders(user.getId()), "Lich su don hang"));
     }
 }

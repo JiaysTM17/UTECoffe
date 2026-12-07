@@ -55,7 +55,7 @@ public class ReviewServiceImpl implements ReviewService {
         }
 
         Product product = productRepository.findById(request.getProductId())
-                .orElseThrow(() -> new RuntimeException("San pham khong ton tai: " + request.getProductId()));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Sản phẩm không tồn tại: " + request.getProductId()));
 
         Order order = null;
         if (request.getOrderId() != null) {

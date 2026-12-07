@@ -41,6 +41,9 @@ public class AuthRestController {
             return ResponseEntity.status(401).body(ApiResponse.error("Chua dang nhap"));
         }
         User user = authService.getByEmail(userDetails.getUsername());
+        if (user == null) {
+            return ResponseEntity.status(401).body(ApiResponse.error("Tai khoan khong ton tai hoac da bi vo hieu hoa"));
+        }
         return ResponseEntity.ok(ApiResponse.success(user, "Thong tin tai khoan"));
     }
 }

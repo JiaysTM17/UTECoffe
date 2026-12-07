@@ -67,7 +67,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmailOrPhoneNumber(normalized, normalized)
                 .or(() -> normalized.equals(rawIdentifier) ? Optional.empty() : userRepository.findByEmailOrPhoneNumber(rawIdentifier, rawIdentifier))
                 .or(() -> (authPrincipalName == null || authPrincipalName.isBlank()) ? Optional.empty() : userRepository.findByEmail(authPrincipalName))
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Không tìm thấy tài khoản người dùng"));
 
         String roleName = (user.getRole() != null && user.getRole().getName() != null)
                 ? user.getRole().getName().name()

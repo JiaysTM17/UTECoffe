@@ -74,7 +74,10 @@ public class PaymentRestController {
     @PostMapping("/vietqr/verify/{orderCode}")
     @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<ApiResponse<Map<String, Object>>> verifyVietQr(@PathVariable String orderCode) {
-        Order order = orderService.getOrderByCode(orderCode);
+        if (orderCode == null || orderCode.isBlank()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ."));
+        }
+        Order order = orderService.getOrderByCode(orderCode.trim());
         if (order.getStatus() == OrderStatus.CANCELLED) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng đã hủy, không thể xác nhận thanh toán."));
         }
@@ -93,10 +96,11 @@ public class PaymentRestController {
             paymentRepository.save(payment);
         }
 
-        if (order.getStatus() == OrderStatus.PENDING || order.getStatus() == OrderStatus.CONFIRMED) {
-            orderService.updateOrderStatus(order.getId(), OrderStatus.PREPARING, "Xác nhận thanh toán VietQR thành công! Barista đang pha chế.");
-            notificationService.notifyOrderStatusChanged(order, "Thanh toán VietQR thành công! Đơn hàng đã được chuyển sang quầy pha chế.");
-            notificationService.notifyNewOrderToKds(order);
+        Order refreshed = orderService.getOrderById(order.getId());
+        if (refreshed.getStatus() == OrderStatus.PENDING || refreshed.getStatus() == OrderStatus.CONFIRMED) {
+            orderService.updateOrderStatus(refreshed.getId(), OrderStatus.PREPARING, "Xác nhận thanh toán VietQR thành công! Barista đang pha chế.");
+            notificationService.notifyOrderStatusChanged(refreshed, "Thanh toán VietQR thành công! Đơn hàng đã được chuyển sang quầy pha chế.");
+            notificationService.notifyNewOrderToKds(refreshed);
         }
 
         Map<String, Object> resp = new HashMap<>();
@@ -135,11 +139,15 @@ public class PaymentRestController {
                 response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=cancelled");
                 return;
             }
-            // Verify paid amount matches order finalAmount (vnp_Amount is multiplied by 100)
+            // Strictly verify paid amount matches order finalAmount (vnp_Amount is multiplied by 100)
             String vnpAmountStr = queryParams.get("vnp_Amount");
-            if (vnpAmountStr != null && order.getFinalAmount() != null) {
+            if (order.getFinalAmount() != null && order.getFinalAmount().signum() > 0) {
+                if (vnpAmountStr == null || vnpAmountStr.isBlank()) {
+                    response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=amount_mismatch");
+                    return;
+                }
                 try {
-                    long paidVnd = Long.parseLong(vnpAmountStr) / 100L;
+                    long paidVnd = Long.parseLong(vnpAmountStr.trim()) / 100L;
                     if (paidVnd < order.getFinalAmount().longValue()) {
                         response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=amount_mismatch");
                         return;
@@ -240,11 +248,14 @@ public class PaymentRestController {
     }
 
     private boolean isMoMoAmountValid(String amountStr, Order order) {
-        if (amountStr == null || order.getFinalAmount() == null) {
+        if (order == null || order.getFinalAmount() == null || order.getFinalAmount().signum() <= 0) {
             return true;
         }
+        if (amountStr == null || amountStr.isBlank()) {
+            return false;
+        }
         try {
-            long paidVnd = Long.parseLong(amountStr);
+            long paidVnd = Long.parseLong(amountStr.trim());
             return paidVnd >= order.getFinalAmount().longValue();
         } catch (NumberFormatException ex) {
             return false;
