@@ -17,7 +17,7 @@
   <a href="#-công-nghệ-sử-dụng"><img src="https://img.shields.io/badge/Spring_Boot-3.3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3.3.5"/></a>
   <a href="#-82-động-cơ-thuật-toán-doanh-nghiệp-waves-114"><img src="https://img.shields.io/badge/Algorithms-82_OR%2FML_Engines-FFD700?style=for-the-badge&logo=probot&logoColor=black" alt="82 Enterprise Algorithm Engines"/></a>
   <a href="#-cơ-sở-dữ-liệu-33-bảng-chuẩn-3nf"><img src="https://img.shields.io/badge/Database-33_Tables-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="33 DB Tables"/></a>
-  <a href="#-kiểm-thử--ci-cd"><img src="https://img.shields.io/badge/Tests-151_JUnit5_PASS-brightgreen?style=for-the-badge" alt="151 Tests Passing"/></a>
+  <a href="#-kiểm-thử--ci-cd"><img src="https://img.shields.io/badge/Tests-207_JUnit5_PASS-brightgreen?style=for-the-badge" alt="207 Tests Passing"/></a>
   <a href="#-công-nghệ-sử-dụng"><img src="https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"/></a>
   <a href="#-công-nghệ-sử-dụng"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen?style=for-the-badge" alt="PRs Welcome"/></a>
 </p>
@@ -140,7 +140,7 @@ flowchart LR
     E["An Ninh, Gian Lận & Độ Tin Cậy<br/>(SHA-256 Idempotency + Token Bucket,<br/>Merkle Audit Proofs, CUSUM/EWMA, Fraud Graph)"] --> Core
 ```
 
-### Một số nhóm thuật toán tiêu biểu đã hiện thực & kiểm thử (151/151 JUnit 5 PASS):
+### Một số nhóm thuật toán tiêu biểu đã hiện thực & kiểm thử (207/207 JUnit 5 PASS):
 1. **Tìm Kiếm & Khẩu Vị Storefront:** `TasteProfileService` (Cosine Similarity 5D), `FuzzySearchService` (Damerau-Levenshtein + BM25F + N-Gram Jaccard & Telex), `SvdLatentFactorRecommenderService` (Biased SVD), `NmfRoastFlavorTopicService` (Lee-Seung NMF Flavor Topic Factorization), `MarketBasketAnalysisService` (Apriori Lift), `ContextualLinUcbPairingService`, `PageRankMenuInfluenceService`, `SpectralMenuEmbeddingService`, `PrincipalComponentMenuPcaService`, `BeverageThermodynamicsService`, `CaffeinePharmacokineticsService`.
 2. **Điều Phối KDS, Nhân Lực & Vận Chuyển:** `KdsDispatchService` (Weighted Fair Queuing + Aging), `PollaczekKhinchineQueueService` (M/G/1 Prep-Variance Queue Analyzer), `JohnsonFlowShopKdsService` (2-stage Flow-Shop makespan), `HungarianDispatchService` ($O(N^3)$ Assignment), `StableMatchingDispatchService` (Gale-Shapley), `Tsp2OptDeliveryService` (2-Opt Crossing Elimination), `ClarkeWrightFleetService` (Savings VRP), `ErlangStaffingQueueService`, `EdmondsKarpBarFlowService`, `TopologicalPrepDagService` (Kahn + CPM), `EspressoEquipmentMdpService`, `WeightedShiftSetCoverService`, `WsptQueueAdmissionPacingService`.
 3. **Tồn Kho BOM, Rang Xay & Chuỗi Cung Ứng:** `InventoryOptimizationService` (EOQ + Safety Stock + ROP), `LagrangianInventoryBalancerService` (Lagrangian Dual Subgradient Relaxation), `PredictiveSupplyChainService` (Wagner-Whitin DP), `MultiEchelonSafetyStockService` (Clark-Scarf GSM), `MultiStoreTransshipmentService` (VAM), `BellmanFordTransferRelayService`, `MinimumSpanningStoreNetworkService`, `CoffeeBlendOptimizationService` (Simplex/FISTA), `ChebyshevBlendCenterService`, `ColdChainBinPackingService` (BFD), `BoundedProcurementKnapsackService`, `RoastCurvePidControlService`, `AcousticRoastSpectralService` (FFT First Crack).
@@ -290,7 +290,7 @@ Hệ thống tài liệu đồ án được biên soạn đầy đủ, khoa họ
 | **02** | [02-phan-tich-nghiep-vu-va-65-quy-tac-br.docx](docs/reports/02-phan-tich-nghiep-vu-va-65-quy-tac-br.docx)<br><em>Từ điển nghiệp vụ, phạm vi P0/P1/P2 và đặc tả 65 quy tắc kinh doanh bắt buộc (BR-01 đến BR-65).</em> |
 | **03** | [03-thiet-ke-kien-truc-csdl-va-api.docx](docs/reports/03-thiet-ke-kien-truc-csdl-va-api.docx)<br><em>Thiết kế cơ sở dữ liệu chuẩn 3NF (32 bảng thiết kế nền -> 33 JPA Entities thực tế), cấu hình Spring Data JPA và 182 REST API.</em> |
 | **04** | [04-ke-hoach-wbs-33-goi-va-tien-do-24-tuan.docx](docs/reports/04-ke-hoach-wbs-33-goi-va-tien-do-24-tuan.docx)<br><em>Cấu trúc phân rã công việc (33 gói WBS), phân bổ Sprint và biểu đồ tiến độ triển khai chi tiết 24 tuần.</em> |
-| **05** | [05-ke-hoach-kiem-thu-chat-luong-191-tc.docx](docs/reports/05-ke-hoach-kiem-thu-chat-luong-191-tc.docx)<br><em>Kế hoạch kiểm thử nghiệm thu toàn diện với 191 Test Cases nghiệp vụ & 151 JUnit 5 automated tests PASS.</em> |
+| **05** | [05-ke-hoach-kiem-thu-chat-luong-191-tc.docx](docs/reports/05-ke-hoach-kiem-thu-chat-luong-191-tc.docx)<br><em>Kế hoạch kiểm thử nghiệm thu toàn diện với 191 Test Cases nghiệp vụ & 207 JUnit 5 automated tests PASS.</em> |
 | **06** | [06-nhat-ky-ra-soat-va-quan-ly-quyet-dinh.docx](docs/reports/06-nhat-ky-ra-soat-va-quan-ly-quyet-dinh.docx)<br><em>Nhật ký kiểm soát thay đổi, quản trị rủi ro và các quyết định kiến trúc công nghệ (ADR).</em> |
 | **07** | [07-doi-chieu-12-tieu-chi-de-bai-va-cong-nghe.docx](docs/reports/07-doi-chieu-12-tieu-chi-de-bai-va-cong-nghe.docx)<br><em>Ma trận đối chiếu đáp ứng 12 tiêu chí công nghệ đề bài yêu cầu (Spring Boot 3.3.5, JSP, SiteMesh 3.2.1, JPA, JWT, WebSocket...).</em> |
 | **08** | [08-dac-ta-chi-tiet-41-luong-nghiep-vu-uc.docx](docs/reports/08-dac-ta-chi-tiet-41-luong-nghiep-vu-uc.docx)<br><em>Đặc tả chi tiết 41 luồng ca sử dụng (Use Cases UC-01 đến UC-41) gồm luồng chính, luồng phụ và xử lý ngoại lệ.</em> |
@@ -322,7 +322,7 @@ Hệ thống biểu tượng **UTECOFFE** được thiết kế theo phong cách
 
 ## ✅ Kiểm Thử & CI/CD
 
-- **Kiểm thử tự động:** `32` test suites JUnit 5 với **`151` test cases** (`Tests run: 151, Failures: 0, Errors: 0, Skipped: 0`).
+- **Kiểm thử tự động:** `56` test suites JUnit 5 với **`207` test cases** (`Tests run: 207, Failures: 0, Errors: 0, Skipped: 0`).
 - **CI Pipeline (`.github/workflows/ci.yml`):** Tự động chạy `mvn test` và đóng gói `apps/backend/target/*.war` trên JDK 21 Temurin cho mọi `push` và `pull_request`.
 
 ---

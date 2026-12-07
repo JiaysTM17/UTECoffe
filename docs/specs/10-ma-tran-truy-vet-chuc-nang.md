@@ -1,6 +1,6 @@
 # 10. Ma trận truy vết từng chức năng UTECoffe
 
-**Phiên bản 1.2 — 18/11/2026.** Phiên bản đồng bộ v2.1 (07/12/2026): Bao quát đủ 158 chức năng (90 P0, 62 P1, 6 P2; 152 chức năng P0/P1) từ F-001 đến F-158 và đối chiếu với 151 JUnit 5 automated tests đang PASS.
+**Phiên bản 1.2 — 18/11/2026.** Phiên bản đồng bộ v2.1 (07/12/2026): Bao quát đủ 158 chức năng (90 P0, 62 P1, 6 P2; 152 chức năng P0/P1) từ F-001 đến F-158 và đối chiếu với 207 JUnit 5 automated tests đang PASS.
 
 ## 1. Cách đọc và dùng khi bắt đầu code
 

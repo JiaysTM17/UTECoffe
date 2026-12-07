@@ -1,6 +1,6 @@
 # UTECoffe — Bộ hồ sơ phân tích và kế hoạch phát triển
 
-**Phiên bản:** 1.3 · **Ngày lập:** 17/11/2026 · **Rà soát cuối:** 07/12/2026 · **Trạng thái:** Đã triển khai Fullstack thực tế (v2.1 — Spring Boot 3.3.5, Java 21, 33 bảng JPA, 98 Services với 82 động cơ OR/ML, 182 REST APIs, 151/151 JUnit 5 PASS).
+**Phiên bản:** 1.3 · **Ngày lập:** 17/11/2026 · **Rà soát cuối:** 07/12/2026 · **Trạng thái:** Đã triển khai Fullstack thực tế (v2.1 — Spring Boot 3.3.5, Java 21, 33 bảng JPA, 98 Services với 82 động cơ OR/ML, 182 REST APIs, 207/207 JUnit 5 PASS).
 
 **Đề tài:** Website chuỗi bán trà và cà phê UTECoffe bằng Spring Boot, JSP/JSTL, SiteMesh, Bootstrap, JPA, PostgreSQL, JWT, WebSocket và Cloudinary.
 
@@ -11,7 +11,7 @@
 - Mô hình là **một thương hiệu sở hữu nhiều chi nhánh**, có quản lý tập trung và quyền theo cơ sở. Đây không phải sàn nhiều người bán độc lập.
 - Thị trường đầu tiên: Việt Nam; giao diện tiếng Việt; tiền VND; ưu tiên điện thoại; nhân viên sử dụng máy tính hoặc máy tính bảng.
 - “Cloudairy” được hiểu là **Cloudinary**. Giữ nguyên tên đề tài **UTECoffe**.
-- Bộ hồ sơ đã được đồng bộ 1-1 với mã nguồn Fullstack đang chạy tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA trên PostgreSQL 16 / H2, 98 Services, 182 REST endpoints, 65 MVC handlers, 151/151 JUnit 5 PASS).
+- Bộ hồ sơ đã được đồng bộ 1-1 với mã nguồn Fullstack đang chạy tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA trên PostgreSQL 16 / H2, 98 Services, 182 REST endpoints, 65 MVC handlers, 207/207 JUnit 5 PASS).
 - Hồ sơ này độc lập với dự án quần áo trước đó.
 
 ## 2. Đọc tài liệu theo thứ tự nào?
