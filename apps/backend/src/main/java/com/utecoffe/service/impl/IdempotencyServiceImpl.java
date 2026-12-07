@@ -107,6 +107,10 @@ public class IdempotencyServiceImpl implements IdempotencyService {
         }
     }
 
+    private String normalizeKey(String rawKey) {
+        return rawKey.length() > 200 ? computeSha256(rawKey) : rawKey;
+    }
+
     @Override
     public IdempotencyCheckResult checkAndLock(String idempotencyKey, String requestHash) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
@@ -142,11 +146,11 @@ public class IdempotencyServiceImpl implements IdempotencyService {
             }
 
             if (existing.committed) {
-                log.info("Returning cached idempotent response for key: {}", idempotencyKey);
+                log.info("Returning cached idempotent response for key: {}", boundedKey);
                 return IdempotencyCheckResult.cached(existing.httpStatus, existing.responsePayload);
             }
 
-            log.warn("Concurrent in-flight duplicate request detected for key: {}", idempotencyKey);
+            log.warn("Concurrent in-flight duplicate request detected for key: {}", boundedKey);
             return IdempotencyCheckResult.conflict("IDEMPOTENCY_IN_FLIGHT: A request with this key is currently being processed.");
         }
     }
@@ -154,8 +158,8 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     @Override
     public void markSuccess(String idempotencyKey, int httpStatus, String responsePayload) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) return;
-
         String boundedKey = normalizeKey(idempotencyKey);
+
         IdempotencyRecord record = idempotencyStore.get(boundedKey);
         if (record != null) {
             record.httpStatus = httpStatus;
@@ -178,15 +182,15 @@ public class IdempotencyServiceImpl implements IdempotencyService {
         if (key == null || key.isBlank()) {
             return true;
         }
-
+        String boundedKey = normalizeKey(key);
         String hash = computeSha256(requestPayload);
         Instant now = Instant.now();
-        IdempotencyRecord existing = idempotencyStore.get(key);
+        IdempotencyRecord existing = idempotencyStore.get(boundedKey);
         if (existing != null && existing.isExpired(now)) {
-            idempotencyStore.remove(key, existing);
+            idempotencyStore.remove(boundedKey, existing);
         }
 
-        existing = idempotencyStore.putIfAbsent(key, new IdempotencyRecord(hash));
+        existing = idempotencyStore.putIfAbsent(boundedKey, new IdempotencyRecord(hash));
         if (existing == null) {
             return true;
         }
@@ -200,8 +204,9 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     @Override
     public void commitIdempotencyResult(String key, String responsePayload) {
         if (key == null || key.isBlank()) return;
+        String boundedKey = normalizeKey(key);
 
-        IdempotencyRecord record = idempotencyStore.get(key);
+        IdempotencyRecord record = idempotencyStore.get(boundedKey);
         if (record != null) {
             record.responsePayload = responsePayload;
             record.committed = true;
@@ -210,8 +215,9 @@ public class IdempotencyServiceImpl implements IdempotencyService {
 
     @Override
     public String getCachedResponse(String key) {
-        if (key == null) return null;
-        IdempotencyRecord record = idempotencyStore.get(key);
+        if (key == null || key.isBlank()) return null;
+        String boundedKey = normalizeKey(key);
+        IdempotencyRecord record = idempotencyStore.get(boundedKey);
         if (record == null || record.isExpired(Instant.now())) {
             return null;
         }

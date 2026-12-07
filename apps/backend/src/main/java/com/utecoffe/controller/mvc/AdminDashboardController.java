@@ -777,7 +777,7 @@ public class AdminDashboardController {
         Store store = storeRepository.findById(storeId).orElse(null);
         Supplier supplier = supplierRepository.findById(supplierId).orElse(null);
         if (store != null && supplier != null) {
-            String poCode = "PO-" + System.currentTimeMillis() % 100000;
+            String poCode = "PO-" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
             PurchaseOrder po = PurchaseOrder.builder()
                     .store(store)
                     .supplier(supplier)
@@ -801,7 +801,12 @@ public class AdminDashboardController {
         }
         PurchaseOrder po = opt.get();
         String currentStatus = po.getStatus() != null ? po.getStatus().trim().toUpperCase() : "DRAFT";
-        String targetStatus = status != null ? status.trim().toUpperCase() : currentStatus;
+        String targetStatus = status != null ? status.trim().toUpperCase() : "";
+        if (!Set.of("DRAFT", "SENT", "CONFIRMED", "IN_TRANSIT", "RECEIVED", "CANCELLED").contains(targetStatus)) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Trạng thái đơn PO không hợp lệ: " + status));
+        }
 
         if (currentStatus.equals(targetStatus)) {
             return ResponseEntity.ok(Map.of("success", true, "status", currentStatus, "idempotent", true));
@@ -906,6 +911,11 @@ public class AdminDashboardController {
             return ResponseEntity.badRequest().body(Map.of(
                     "success", false,
                     "message", "Yêu cầu hoàn tiền đã kết thúc ở trạng thái " + current + ", không thể thay đổi"));
+        }
+        if ("APPROVED".equals(current) && "PENDING".equals(normalized)) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Không thể quay ngược yêu cầu hoàn tiền từ APPROVED về PENDING"));
         }
         ref.setStatus(normalized);
         if ("REFUNDED".equals(normalized) || "APPROVED".equals(normalized) || "REJECTED".equals(normalized)) {

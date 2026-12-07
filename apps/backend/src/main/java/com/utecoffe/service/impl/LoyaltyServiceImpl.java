@@ -142,10 +142,12 @@ public class LoyaltyServiceImpl implements LoyaltyService {
 
     @Override
     public int calculatePointsEarned(Order order) {
-        if (order == null || order.getFinalAmount() == null) {
+        if (order == null || order.getFinalAmount() == null || order.getFinalAmount().signum() <= 0) {
             return 0;
         }
-        int basePoints = order.getFinalAmount().divide(BigDecimal.valueOf(10000)).intValue();
+        int basePoints = order.getFinalAmount()
+                .divide(BigDecimal.valueOf(10000), 0, java.math.RoundingMode.DOWN)
+                .intValue();
         if (basePoints <= 0) {
             return 0;
         }

@@ -231,6 +231,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.ChebyshevBlendCenterService chebyshevBlendCenterService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BayesianChangepointDemandService bayesianChangepointDemandService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.Tsp2OptDeliveryService tsp2OptDeliveryService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.NmfRoastFlavorTopicService nmfRoastFlavorTopicService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.PollaczekKhinchineQueueService pollaczekKhinchineQueueService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.LagrangianInventoryBalancerService lagrangianInventoryBalancerService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -978,5 +993,52 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 chebyshevBlendCenterService.solveRobustChebyshevBlend(),
                 "Tìm công thức phối trộn tâm Chebyshev tối đa hóa độ an toàn cảm quan"));
+    }
+
+    @Operation(summary = "Bayesian Online Changepoint Detection (BOCPD) for Store Demand Surges")
+    @GetMapping("/demand-changepoint-bocpd")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.DemandChangepointDto>> getDemandChangepointBocpd(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "12.0") double hazardLambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                bayesianChangepointDemandService.detectDemandRegimeShifts(storeId, hazardLambda),
+                "Phát hiện điểm gãy thay đổi chế độ nhu cầu thời gian thực bằng Bayesian BOCPD"));
+    }
+
+    @Operation(summary = "2-Opt Local Search TSP Last-Mile Delivery Tour Optimizer")
+    @GetMapping("/delivery-tsp-2opt")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.Tsp2OptRouteDto>> getDeliveryTsp2Opt(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                tsp2OptDeliveryService.optimizeDeliveryTour2Opt(storeId),
+                "Tối ưu lộ trình giao hàng đa điểm khử giao cắt theo 2-Opt TSP Local Search"));
+    }
+
+    @Operation(summary = "Lee-Seung Multiplicative Updates Non-Negative Matrix Factorization (NMF Flavor Topics)")
+    @GetMapping("/menu-flavor-nmf")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.NmfFlavorTopicDto>> getMenuFlavorNmf(
+            @RequestParam(defaultValue = "3") int kTopics) {
+        return ResponseEntity.ok(ApiResponse.success(
+                nmfRoastFlavorTopicService.extractNmfFlavorTopics(kTopics),
+                "Phân rã chủ đề hương vị thực đơn không âm bằng thuật toán NMF Lee-Seung"));
+    }
+
+    @Operation(summary = "Pollaczek-Khinchine M/G/1 Non-Markovian Espresso Queue & Variance Analyzer")
+    @GetMapping("/espresso-queue-pk")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.Mg1QueueVarianceDto>> getEspressoQueuePk(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                pollaczekKhinchineQueueService.analyzeEspressoQueueVariance(storeId),
+                "Đo lường độ trễ hàng đợi pha chế M/G/1 & tác động phương sai theo Pollaczek-Khinchine"));
+    }
+
+    @Operation(summary = "Lagrangian Dual Subgradient Multi-Store Commissary Inventory Balancer")
+    @GetMapping("/inventory-lagrangian-dual")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.LagrangianInventoryDualDto>> getInventoryLagrangianDual(
+            @RequestParam(required = false) String sku,
+            @RequestParam(defaultValue = "180.0") double commissaryCap) {
+        return ResponseEntity.ok(ApiResponse.success(
+                lagrangianInventoryBalancerService.balanceStoreInventoryDual(sku, commissaryCap),
+                "Phân bổ tồn kho liên chi nhánh tối ưu đối ngẫu Lagrangian Subgradient"));
     }
 }

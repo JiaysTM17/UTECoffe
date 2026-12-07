@@ -46,7 +46,7 @@ public class TableReservationServiceImpl implements TableReservationService {
             throw new IllegalArgumentException("Vui lòng chọn chi nhánh đặt bàn");
         }
         Store store = storeRepository.findById(request.getStoreId())
-                .orElseThrow(() -> new RuntimeException("Chi nhánh không tồn tại"));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Chi nhánh không tồn tại"));
         if (Boolean.FALSE.equals(store.getIsActive())) {
             throw new IllegalStateException("Chi nhánh " + store.getName() + " hiện đang tạm ngưng nhận đặt bàn");
         }
@@ -192,7 +192,7 @@ public class TableReservationServiceImpl implements TableReservationService {
     @Override
     public TableReservation getReservationById(Long id) {
         return reservationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin đặt bàn: " + id));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Không tìm thấy thông tin đặt bàn: " + id));
     }
 
     private void releaseTableIfNoOtherActiveSeated(TableReservation currentRes) {

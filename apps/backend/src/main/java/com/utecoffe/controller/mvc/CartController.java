@@ -348,6 +348,11 @@ public class CartController {
         }
         Collections.sort(cleanToppingIds);
 
+        String cleanNote = (note != null) ? note.trim() : "";
+        if (cleanNote.length() > 250) {
+            cleanNote = cleanNote.substring(0, 250);
+        }
+
         CartItemViewDto newItem = CartItemViewDto.builder()
                 .id(itemIdGenerator.incrementAndGet())
                 .product(product)
@@ -359,7 +364,7 @@ public class CartController {
                 .toppingNames(toppingNames)
                 .unitPrice(unitPrice)
                 .subtotal(unitPrice.multiply(BigDecimal.valueOf(finalQty)))
-                .note(note)
+                .note(cleanNote.isEmpty() ? null : cleanNote)
                 .build();
 
         boolean merged = false;
@@ -368,12 +373,14 @@ public class CartController {
                 List<Long> existingToppings = existing.getToppingIds() != null
                         ? new ArrayList<>(existing.getToppingIds()) : Collections.emptyList();
                 if (!existingToppings.isEmpty()) Collections.sort(existingToppings);
+                String existingNote = existing.getNote() != null ? existing.getNote().trim() : "";
                 if (existing.getProduct() != null && Objects.equals(existing.getProduct().getId(), product.getId())
                         && Objects.equals(existing.getSugarLevel(), sugar)
                         && Objects.equals(existing.getIceLevel(), ice)
                         && existing.getProductSize() != null
                         && Objects.equals(existing.getProductSize().getSizeName(), productSize.getSizeName())
-                        && Objects.equals(existingToppings, cleanToppingIds)) {
+                        && Objects.equals(existingToppings, cleanToppingIds)
+                        && Objects.equals(existingNote, cleanNote)) {
                     existing.setQuantity(Math.min(50, existing.getQuantity() + finalQty));
                     existing.setSubtotal(existing.getUnitPrice().multiply(BigDecimal.valueOf(existing.getQuantity())));
                     merged = true;

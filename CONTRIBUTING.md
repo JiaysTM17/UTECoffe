@@ -69,4 +69,4 @@ Trước khi gửi PR lên `main` hoặc `develop`, đảm bảo:
 cd apps/backend
 ./mvnw test
 ```
-Toàn bộ các bài kiểm thử thuật toán và bảo mật (`140` JUnit 5 tests) phải đạt trạng thái **BUILD SUCCESS**.
+Toàn bộ các bài kiểm thử thuật toán và bảo mật (`151` JUnit 5 tests) phải đạt trạng thái **BUILD SUCCESS**.

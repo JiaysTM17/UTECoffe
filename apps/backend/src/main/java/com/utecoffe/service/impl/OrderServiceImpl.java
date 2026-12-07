@@ -392,7 +392,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order getOrderByCode(String orderCode) {
         Order order = orderRepository.findByOrderCode(orderCode)
-                .orElseThrow(() -> new RuntimeException("Khong tim thay don hang: " + orderCode));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Không tìm thấy đơn hàng: " + orderCode));
         List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
         order.setItems(items);
         paymentRepository.findByOrderId(order.getId()).ifPresent(p -> {
@@ -406,7 +406,13 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order getOrderById(Long id) {
         return orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Khong tim thay don hang: " + id));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Không tìm thấy đơn hàng: " + id));
+    }
+
+    private Order getLockedOrderById(Long id) {
+        return orderRepository.findWithLockById(id)
+                .or(() -> orderRepository.findById(id))
+                .orElseThrow(() -> new java.util.NoSuchElementException("Không tìm thấy đơn hàng: " + id));
     }
 
     @Override
@@ -488,9 +494,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     @Auditable(action = "UPDATE_ORDER_STATUS", entityName = "Order")
     public Order updateOrderStatus(Long orderId, OrderStatus newStatus, String note) {
-        Order order = orderRepository.findWithLockById(orderId)
-                .or(() -> orderRepository.findById(orderId))
-                .orElseThrow(() -> new RuntimeException("Khong tim thay don hang: " + orderId));
+        Order order = getLockedOrderById(orderId);
         OrderStatus currentStatus = order.getStatus();
 
         if (currentStatus == newStatus) {
@@ -535,8 +539,12 @@ public class OrderServiceImpl implements OrderService {
 
         // If order is CANCELLED, restore ingredients, reverse loyalty points, restore coupon, and reconcile Payment/Refund
         if (newStatus == OrderStatus.CANCELLED) {
-            inventoryService.restoreStockForOrder(order);
-            loyaltyService.reversePointsForOrder(order);
+            if (inventoryService != null) {
+                inventoryService.restoreStockForOrder(order);
+            }
+            if (loyaltyService != null) {
+                loyaltyService.reversePointsForOrder(order);
+            }
 
             if (paymentRepository != null && order.getId() != null) {
                 paymentRepository.findByOrderId(order.getId()).ifPresent(p -> {
@@ -561,7 +569,7 @@ public class OrderServiceImpl implements OrderService {
             }
 
             boolean restoredViaUserCoupon = false;
-            if (order.getUser() != null) {
+            if (order.getUser() != null && userCouponRepository != null) {
                 List<UserCoupon> userCoupons = userCouponRepository.findByUserId(order.getUser().getId());
                 for (UserCoupon uc : userCoupons) {
                     if (uc.getOrder() != null && uc.getOrder().getId().equals(order.getId()) && Boolean.TRUE.equals(uc.getIsUsed())) {
@@ -621,7 +629,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     @Auditable(action = "CANCEL_ORDER", entityName = "Order")
     public Order cancelOrder(Long orderId, Long userId, String reason) {
-        Order order = getOrderById(orderId);
+        Order order = getLockedOrderById(orderId);
 
         // Strict bidirectional ownership check: prevent anonymous/unauthorized callers from cancelling a member's order
         if (order.getUser() != null) {
