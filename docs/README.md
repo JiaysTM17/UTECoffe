@@ -1,6 +1,6 @@
 # UTECoffe — Bộ hồ sơ phân tích và kế hoạch phát triển
 
-**Phiên bản:** 1.3 · **Ngày lập:** 17/11/2026 · **Rà soát cuối:** 07/12/2026 · **Trạng thái:** Đã triển khai Fullstack thực tế (v2.3 — Spring Boot 3.3.5, Java 21, 33 bảng JPA, 108 Services với 92 động cơ OR/ML, 192 REST APIs, 223/223 JUnit 5 PASS).
+**Phiên bản:** 1.3 · **Ngày lập:** 17/11/2026 · **Rà soát cuối:** 07/12/2026 · **Trạng thái:** Đã triển khai Fullstack thực tế (v2.4 — Spring Boot 3.3.5, Java 21, 33 bảng JPA, 113 Services với 97 động cơ OR/ML, 197 REST APIs, 231/231 JUnit 5 PASS).
 
 **Đề tài:** Website chuỗi bán trà và cà phê UTECoffe bằng Spring Boot, JSP/JSTL, SiteMesh, Bootstrap, JPA, PostgreSQL, JWT, WebSocket và Cloudinary.
 
@@ -11,7 +11,7 @@
 - Mô hình là **một thương hiệu sở hữu nhiều chi nhánh**, có quản lý tập trung và quyền theo cơ sở. Đây không phải sàn nhiều người bán độc lập.
 - Thị trường đầu tiên: Việt Nam; giao diện tiếng Việt; tiền VND; ưu tiên điện thoại; nhân viên sử dụng máy tính hoặc máy tính bảng.
 - “Cloudairy” được hiểu là **Cloudinary**. Giữ nguyên tên đề tài **UTECoffe**.
-- Bộ hồ sơ đã được đồng bộ 1-1 với mã nguồn Fullstack đang chạy tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA trên PostgreSQL 16 / H2, 108 Services, 192 REST endpoints, 65 MVC handlers, 223/223 JUnit 5 PASS).
+- Bộ hồ sơ đã được đồng bộ 1-1 với mã nguồn Fullstack đang chạy tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA trên PostgreSQL 16 / H2, 113 Services, 197 REST endpoints, 65 MVC handlers, 231/231 JUnit 5 PASS).
 - Hồ sơ này độc lập với dự án quần áo trước đó.
 
 ## 2. Đọc tài liệu theo thứ tự nào?
@@ -85,7 +85,7 @@ Lịch hiện hành24 tuần+2–4 dự phòng thay lịch20 tuần cũ. Các s�
 
 ## 9. Bổ sung lần ba — bản 1.3: Nghiệp vụ và kịch bản biên F&B thực tế
 
-Rà soát toàn diện kịch bản biên F&B và đồng bộ với mã nguồn Fullstack đang chạy (6 nhóm nghiệp vụ biên + 92 động cơ thuật toán Waves 1–49):
+Rà soát toàn diện kịch bản biên F&B và đồng bộ với mã nguồn Fullstack đang chạy (6 nhóm nghiệp vụ biên + 97 động cơ thuật toán Waves 1–50):
 1. **In ấn POS & Phần cứng**: Bất đồng bộ thanh toán và in, Spooler retry 3 lần, phân định KOT vs Bill, kiểm soát in lại hóa đơn (Bill Reprint) có Watermark BẢN SAO và PIN Quản lý (BR-41..44, F-129..133).
 2. **Quản lý Bàn (Dine-in)**: FSM 6 trạng thái thời gian thực, chuyển bàn nguyên tử cập nhật KDS Barista, gộp bàn hợp nhất hóa đơn, tách hóa đơn Dutch Treat, giải phóng bàn đặt trước No-show và tịch thu cọc vào TK 711 (BR-45..49, F-134..138).
 3. **Quản lý Ca & Ca đêm**: Chuẩn hóa `businessDate` cho ca đêm 22:00-06:00, chốt sổ kép Midnight Snapshot cuối tháng, kiểm tiền mù cuối ca (Blind Cash Count) và 3 ngưỡng dung sai, rút tiền giữa ca nộp két an toàn (Cash Drop), đóng ca khẩn cấp khi mất điện (BR-50..54, F-139..144).

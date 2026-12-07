@@ -93,7 +93,7 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public boolean verifyStockForOrder(Order order) {
-        if (order == null || order.getId() == null || order.getStore() == null) {
+        if (order == null || order.getId() == null || order.getStore() == null || order.getStore().getId() == null) {
             return true;
         }
         TreeMap<Long, IngredientDemand> demands = aggregateOrderIngredientDemands(order);
@@ -115,7 +115,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     @Transactional
     public void deductStockForOrder(Order order) {
-        if (order == null || order.getId() == null || order.getStore() == null) {
+        if (order == null || order.getId() == null || order.getStore() == null || order.getStore().getId() == null) {
             return;
         }
 
@@ -215,38 +215,31 @@ public class InventoryServiceImpl implements InventoryService {
             return;
         }
 
-        List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
-        if (items == null) return;
-        for (OrderItem item : items) {
-            if (item == null || item.getProduct() == null) continue;
-            BigDecimal sizeMult = resolveSizeVolumeMultiplier(item.getProductSize());
-            List<Recipe> recipes = recipeRepository.findByProductId(item.getProduct().getId());
-            if (recipes == null) continue;
-            for (Recipe recipe : recipes) {
-                if (recipe == null || recipe.getIngredient() == null || recipe.getQuantityRequired() == null) continue;
-                BigDecimal restoreQty = recipe.getQuantityRequired()
-                        .multiply(BigDecimal.valueOf(item.getQuantity() != null ? item.getQuantity() : 1))
-                        .multiply(sizeMult);
-                StoreInventory inventory = storeInventoryRepository
-                        .findWithLockByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId())
-                        .or(() -> storeInventoryRepository.findByStoreIdAndIngredientId(order.getStore().getId(), recipe.getIngredient().getId()))
-                        .orElse(null);
+        // Lock in canonical ascending ingredientId order in fallback path as well to guarantee deadlock safety
+        TreeMap<Long, IngredientDemand> demands = aggregateOrderIngredientDemands(order);
+        for (Map.Entry<Long, IngredientDemand> entry : demands.entrySet()) {
+            Long ingId = entry.getKey();
+            IngredientDemand demand = entry.getValue();
+            BigDecimal restoreQty = demand.totalNeeded;
+            StoreInventory inventory = storeInventoryRepository
+                    .findWithLockByStoreIdAndIngredientId(order.getStore().getId(), ingId)
+                    .or(() -> storeInventoryRepository.findByStoreIdAndIngredientId(order.getStore().getId(), ingId))
+                    .orElse(null);
 
-                if (inventory != null) {
-                    BigDecimal cur = inventory.getCurrentStock() != null ? inventory.getCurrentStock() : BigDecimal.ZERO;
-                    inventory.setCurrentStock(cur.add(restoreQty));
-                    storeInventoryRepository.save(inventory);
+            if (inventory != null) {
+                BigDecimal cur = inventory.getCurrentStock() != null ? inventory.getCurrentStock() : BigDecimal.ZERO;
+                inventory.setCurrentStock(cur.add(restoreQty));
+                storeInventoryRepository.save(inventory);
 
-                    InventoryLog invLog = InventoryLog.builder()
-                            .store(order.getStore())
-                            .ingredient(recipe.getIngredient())
-                            .quantityChange(restoreQty)
-                            .transactionType(InventoryTransactionType.ADJUSTMENT)
-                            .referenceOrderId(order.getId())
-                            .note("Hoàn trả nguyên liệu do đơn hàng #" + order.getOrderCode() + " bị hủy")
-                            .build();
-                    inventoryLogRepository.save(invLog);
-                }
+                InventoryLog invLog = InventoryLog.builder()
+                        .store(order.getStore())
+                        .ingredient(demand.ingredient)
+                        .quantityChange(restoreQty)
+                        .transactionType(InventoryTransactionType.ADJUSTMENT)
+                        .referenceOrderId(order.getId())
+                        .note("Hoàn trả nguyên liệu do đơn hàng #" + order.getOrderCode() + " bị hủy")
+                        .build();
+                inventoryLogRepository.save(invLog);
             }
         }
         log.info("Successfully restored inventory ingredients for cancelled order #{}", order.getOrderCode());

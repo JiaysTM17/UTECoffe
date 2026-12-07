@@ -34,12 +34,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 String username = tokenProvider.getUsernameFromJwt(token);
                 UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
+                if (userDetails != null
+                        && userDetails.isEnabled()
+                        && userDetails.isAccountNonLocked()
+                        && userDetails.isAccountNonExpired()
+                        && userDetails.isCredentialsNonExpired()) {
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                            userDetails, null, userDetails.getAuthorities());
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        userDetails, null, userDetails.getAuthorities());
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                } else {
+                    SecurityContextHolder.clearContext();
+                }
             } catch (Exception ex) {
                 // Disabled/deleted user or malformed subject claim: clear context instead of crashing with HTTP 500
                 SecurityContextHolder.clearContext();

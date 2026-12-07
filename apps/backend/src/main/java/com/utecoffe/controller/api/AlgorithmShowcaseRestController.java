@@ -276,6 +276,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.DynamicTimeWarpingTrafficService dynamicTimeWarpingTrafficService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.KernelDensityTicketService kernelDensityTicketService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.KdsSequenceAlignmentService kdsSequenceAlignmentService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.GradientBoostedUpsellService gradientBoostedUpsellService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.JacobiMenuCorrelationService jacobiMenuCorrelationService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.AStarDeliveryGridService aStarDeliveryGridService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -1161,5 +1176,49 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 dynamicTimeWarpingTrafficService.alignStoreTrafficCurves(referenceStoreId),
                 "So khớp đàn hồi hình thái lưu lượng đơn theo giờ giữa các chi nhánh bằng DTW"));
+    }
+
+    @Operation(summary = "Non-Parametric Gaussian KDE Ticket Spend Distribution (Silverman Bandwidth)")
+    @GetMapping("/ticket-density-kde")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.KdeTicketDensityDto>> getTicketDensityKde(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                kernelDensityTicketService.estimateTicketDensityKde(storeId),
+                "Ước lượng hàm mật độ xác suất giá trị đơn hàng phi tham số theo Gaussian KDE"));
+    }
+
+    @Operation(summary = "Needleman-Wunsch & LCS Barista SOP Workflow Compliance Aligner")
+    @GetMapping("/kds-sop-alignment")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.SopSequenceAlignmentDto>> getKdsSopAlignment(
+            @RequestParam(required = false) String drinkType) {
+        return ResponseEntity.ok(ApiResponse.success(
+                kdsSequenceAlignmentService.alignBaristaSopSequence(drinkType),
+                "Đo lường độ tuân thủ quy trình pha chế chuẩn SOP bằng gióng hàng chuỗi Needleman-Wunsch"));
+    }
+
+    @Operation(summary = "Forward Stagewise Gradient Boosted Decision Stumps Upsell Propensity")
+    @GetMapping("/cart-upsell-gbdt")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.GbdpUpsellPropensityDto>> getCartUpsellGbdt(
+            @RequestParam(defaultValue = "20") int numTrees) {
+        return ResponseEntity.ok(ApiResponse.success(
+                gradientBoostedUpsellService.scoreCartUpsellPropensity(numTrees),
+                "Dự báo xác suất mua kèm bánh & topping bằng Gradient Boosted Decision Stumps"));
+    }
+
+    @Operation(summary = "Cyclic Jacobi Eigenvalue Orthogonal Decomposition of Menu Covariance")
+    @GetMapping("/menu-jacobi-eigen")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.JacobiCovarianceSpectrumDto>> getMenuJacobiEigen() {
+        return ResponseEntity.ok(ApiResponse.success(
+                jacobiMenuCorrelationService.diagonalizeCategoryCovariance(),
+                "Chéo hóa ma trận hiệp phương sai danh mục món bằng phép quay Jacobi"));
+    }
+
+    @Operation(summary = "Admissible Heuristic A* (A-Star) Grid Street Courier Pathfinding")
+    @GetMapping("/delivery-astar-grid")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.AStarStreetRouteDto>> getDeliveryAStarGrid(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                aStarDeliveryGridService.routeWithObstacles(storeId),
+                "Tìm đường giao hàng tối ưu né điểm kẹt xe/ngập lụt bằng tìm kiếm A* (A-Star)"));
     }
 }

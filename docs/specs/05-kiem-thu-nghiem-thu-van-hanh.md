@@ -1,6 +1,6 @@
 # 05. Kế hoạch kiểm thử, nghiệm thu và vận hành UTECoffe
 
-**Phiên bản 2.3 (07/12/2026) — Đặc tả 191 ca kiểm thử nghiệp vụ (TC-001 đến TC-191) và 12 Fixture số học (FX-01 đến FX-12).** Ở tầng mã nguồn đã triển khai và chạy thực tế 58 bộ kiểm thử tự động JUnit 5 với 223/223 test PASS (0 lỗi). Khi thực hiện, thêm build/commit, môi trường, dữ liệu, actual result, trạng thái, người kiểm và bằng chứng cho từng ca. Các kiểm tra tính nhất quán tài liệu không thay thế việc chạy những ca ứng dụng này.
+**Phiên bản 2.4 (07/12/2026) — Đặc tả 191 ca kiểm thử nghiệp vụ (TC-001 đến TC-191) và 12 Fixture số học (FX-01 đến FX-12).** Ở tầng mã nguồn đã triển khai và chạy thực tế 59 bộ kiểm thử tự động JUnit 5 với 231/231 test PASS (0 lỗi). Khi thực hiện, thêm build/commit, môi trường, dữ liệu, actual result, trạng thái, người kiểm và bằng chứng cho từng ca. Các kiểm tra tính nhất quán tài liệu không thay thế việc chạy những ca ứng dụng này.
 
 ## 1. Chiến lược kiểm thử
 

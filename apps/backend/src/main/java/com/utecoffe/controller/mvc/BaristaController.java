@@ -70,6 +70,12 @@ public class BaristaController {
             resp.put("status", updated.getStatus().name());
             resp.put("message", "Cập nhật trạng thái thành công");
             return ResponseEntity.ok(resp);
+        } catch (java.util.NoSuchElementException ex) {
+            return ResponseEntity.status(404).body(Map.of(
+                    "success", false,
+                    "orderId", orderId,
+                    "message", ex.getMessage() != null ? ex.getMessage() : "Không tìm thấy đơn hàng"
+            ));
         } catch (IllegalArgumentException | IllegalStateException ex) {
             return ResponseEntity.badRequest().body(Map.of(
                     "success", false,

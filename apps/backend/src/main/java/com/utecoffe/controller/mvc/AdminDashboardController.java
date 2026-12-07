@@ -557,6 +557,9 @@ public class AdminDashboardController {
                         .replaceAll("[đ]", "d")
                         .replaceAll("[^a-z0-9]+", "-")
                         .replaceAll("^-|-$", "") + "-" + (System.currentTimeMillis() % 10000);
+        if (productRepository.findBySlug(finalSlug).isPresent()) {
+            finalSlug = finalSlug + "-" + java.util.UUID.randomUUID().toString().substring(0, 4);
+        }
 
         String finalImg = (imageUrl != null && !imageUrl.isBlank()) ? imageUrl.trim()
                 : "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=400&q=80";
@@ -631,6 +634,9 @@ public class AdminDashboardController {
             @RequestParam(value = "slug", required = false) String slug,
             @RequestParam(value = "description", required = false) String description) {
 
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Tên danh mục không được để trống");
+        }
         String finalSlug = (slug != null && !slug.isBlank()) ? slug.trim().toLowerCase()
                 : name.trim().toLowerCase()
                         .replaceAll("[àáạảãâầấậẩẫăằắặẳẵ]", "a")
@@ -658,6 +664,9 @@ public class AdminDashboardController {
             @PathVariable("id") Long id,
             @RequestParam("name") String name,
             @RequestParam(value = "description", required = false) String description) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Tên danh mục không được để trống");
+        }
         Category cat = categoryRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Danh mục không tồn tại: " + id));
         cat.setName(name.trim());
@@ -694,7 +703,8 @@ public class AdminDashboardController {
     public String inventory(Model model) {
         List<StoreInventory> inventories = storeInventoryRepository.findAll();
         long lowStockCount = inventories.stream()
-                .filter(i -> i.getCurrentStock().compareTo(i.getSafetyStock()) <= 0)
+                .filter(i -> i.getCurrentStock() != null && i.getSafetyStock() != null
+                        && i.getCurrentStock().compareTo(i.getSafetyStock()) <= 0)
                 .count();
 
         model.addAttribute("inventories", inventories);
@@ -753,6 +763,12 @@ public class AdminDashboardController {
     @PostMapping("/reviews/{id}/reply")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> replyReview(@PathVariable Long id, @RequestParam String reply) {
+        if (reply == null || reply.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Nội dung phản hồi không được để trống"));
+        }
+        if (reviewRepository != null && reviewRepository.findById(id).isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("success", false, "message", "Không tìm thấy đánh giá #" + id));
+        }
         return ResponseEntity.ok(Map.of("success", true, "message", "Đã gửi phản hồi CSKH tới khách hàng"));
     }
 
