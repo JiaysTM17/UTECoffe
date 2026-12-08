@@ -60,7 +60,10 @@ public class OrderNotificationService {
             payload.put("message", message != null ? message : "");
 
             if (order.getOrderCode() != null && !order.getOrderCode().isBlank()) {
-                messagingTemplate.convertAndSend("/topic/order/" + order.getOrderCode(), payload);
+                String safeCode = order.getOrderCode().replaceAll("[^A-Za-z0-9_\\-]", "");
+                if (!safeCode.isEmpty()) {
+                    messagingTemplate.convertAndSend("/topic/order/" + safeCode, payload);
+                }
             }
             messagingTemplate.convertAndSend("/topic/kds/" + storeId, payload);
         } catch (Exception ex) {

@@ -1,6 +1,6 @@
 # 03. Thiết kế kiến trúc, dữ liệu và API dự kiến
 
-**Phiên bản 2.4 — 07/12/2026. Trạng thái:** Đã hiện thực hóa đầy đủ bằng mã nguồn Java 21 / Spring Boot 3.3.5 tại `apps/backend` (33 JPA Entities/Tables, 113 Services với 97 thuật toán OR/ML, 12 REST Controllers / 197 endpoints, 9 MVC Controllers / 65 handlers). Bổ sung OrderUnit/Adjustment, kiểm soát quote, combo, bao bì theo mode và quyền đọc ảnh riêng.
+**Phiên bản 2.5 — 08/12/2026. Trạng thái:** Đã hiện thực hóa đầy đủ bằng mã nguồn Java 21 / Spring Boot 3.3.5 tại `apps/backend` (33 JPA Entities/Tables, 118 Services với 102 thuật toán OR/ML, 12 REST Controllers / 202 endpoints, 9 MVC Controllers / 65 handlers). Bổ sung OrderUnit/Adjustment, kiểm soát quote, combo, bao bì theo mode và quyền đọc ảnh riêng.
 
 ## 1. Quyết định cơ sở dữ liệu: PostgreSQL
 

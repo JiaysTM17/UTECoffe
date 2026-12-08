@@ -34,7 +34,7 @@
 
 ## 1. TÓM TẮT ĐIỀU HÀNH (EXECUTIVE SUMMARY)
 
-Dự án website chuỗi trà và cà phê **UTECoffe** đã hoàn thiện hồ sơ đặc tả v1.3 và triển khai Fullstack thực tế tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA, 113 Services với 97 động cơ thuật toán OR/ML, 231/231 JUnit 5 PASS). Bộ chuẩn nghiệp vụ hợp nhất từ nền tảng v1.2 (40 BR, 128 F, 28 UC, 148 TC, 8 FX, 27 WBS) mở rộng toàn diện lên v1.3 với **65 BR, 158 F, 41 UC, 191 TC, 12 FX và 33 WBS**.
+Dự án website chuỗi trà và cà phê **UTECoffe** đã hoàn thiện hồ sơ đặc tả v1.3 và triển khai Fullstack thực tế tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA, 118 Services với 102 động cơ thuật toán OR/ML, 241/241 JUnit 5 PASS). Bộ chuẩn nghiệp vụ hợp nhất từ nền tảng v1.2 (40 BR, 128 F, 28 UC, 148 TC, 8 FX, 27 WBS) mở rộng toàn diện lên v1.3 với **65 BR, 158 F, 41 UC, 191 TC, 12 FX và 33 WBS**.
 
 Tuy nhiên, qua rà soát đối chiếu chuyên sâu với thực tế vận hành tại các chuỗi F&B hàng đầu tại Việt Nam (như Highlands Coffee, Phúc Long, The Coffee House, Katinat Saigon Kafe), nhóm phân tích đã phát hiện **6 nhóm khoảng trống nghiệp vụ và kịch bản biên (Edge Cases) sống còn**. Nếu không được đặc tả và thiết kế kỹ lưỡng trước khi lập trình, hệ thống sẽ phát sinh lỗi nghiêm trọng khi triển khai thực tế, bao gồm:
 1. Máy in hóa đơn POS bị nghẽn làm treo màn hình thanh toán; nhân viên in lại hóa đơn tùy tiện gây thất thoát tiền mặt.

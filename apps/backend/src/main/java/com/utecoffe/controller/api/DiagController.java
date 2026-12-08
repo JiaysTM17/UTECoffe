@@ -86,7 +86,7 @@ public class DiagController {
         env.put("DB_HOST", System.getenv("DB_HOST"));
         env.put("DB_PORT", System.getenv("DB_PORT"));
         env.put("DB_NAME", System.getenv("DB_NAME"));
-        env.put("DB_USERNAME", System.getenv("DB_USERNAME"));
+        env.put("DB_USERNAME_SET", String.valueOf(System.getenv("DB_USERNAME") != null && !System.getenv("DB_USERNAME").isBlank()));
         env.put("DB_PASSWORD_SET", String.valueOf(System.getenv("DB_PASSWORD") != null && !System.getenv("DB_PASSWORD").isBlank()));
         
         String dbUrl = System.getenv("DATABASE_URL");
@@ -129,7 +129,7 @@ public class DiagController {
         }
         
         dbTest.put("targetJdbcUrl", testUrl.replaceAll(":[^:@]+@", ":****@"));
-        dbTest.put("targetUser", testUser != null ? testUser : "postgres");
+        dbTest.put("targetUserConfigured", testUser != null && !testUser.isBlank());
 
         try {
             DriverManager.setLoginTimeout(5);
@@ -141,14 +141,13 @@ public class DiagController {
                 // Check active queries and locks in PostgreSQL for the active database
                 java.util.List<Map<String, Object>> activities = new java.util.ArrayList<>();
                 try (java.sql.Statement stmt = conn.createStatement();
-                     java.sql.ResultSet rs = stmt.executeQuery("SELECT pid, state, wait_event_type, wait_event, query FROM pg_stat_activity WHERE datname = current_database()")) {
+                     java.sql.ResultSet rs = stmt.executeQuery("SELECT pid, state, wait_event_type, wait_event FROM pg_stat_activity WHERE datname = current_database()")) {
                     while (rs.next()) {
                         Map<String, Object> act = new LinkedHashMap<>();
                         act.put("pid", rs.getInt("pid"));
                         act.put("state", rs.getString("state"));
                         act.put("wait_event_type", rs.getString("wait_event_type"));
                         act.put("wait_event", rs.getString("wait_event"));
-                        act.put("query", rs.getString("query"));
                         activities.add(act);
                     }
                 }

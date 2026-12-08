@@ -26,7 +26,10 @@ public class CustomErrorController implements ErrorController {
         }
 
         if (status != null) {
-            int statusCode = Integer.parseInt(status.toString());
+            int statusCode = 500;
+            try {
+                statusCode = Integer.parseInt(status.toString().trim());
+            } catch (NumberFormatException ignored) {}
 
             if (statusCode == HttpStatus.NOT_FOUND.value()) {
                 model.addAttribute("errorCode", 404);
@@ -36,6 +39,14 @@ public class CustomErrorController implements ErrorController {
                 model.addAttribute("errorCode", 403);
                 model.addAttribute("errorMessage", "Bạn không có quyền truy cập vào phân hệ này.");
                 return "error/403";
+            } else if (statusCode == HttpStatus.UNAUTHORIZED.value()) {
+                model.addAttribute("errorCode", 401);
+                model.addAttribute("errorMessage", "Vui lòng đăng nhập để tiếp tục truy cập.");
+                return "error/403";
+            } else if (statusCode >= 400 && statusCode < 500) {
+                model.addAttribute("errorCode", statusCode);
+                model.addAttribute("errorMessage", "Yêu cầu không hợp lệ hoặc tham số chưa chính xác.");
+                return "error/404";
             }
         }
 

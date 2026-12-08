@@ -73,7 +73,12 @@ public class AuditLogAspect {
             long duration = System.currentTimeMillis() - startTime;
             String details = String.format("Method: %s, Success: %s, Duration: %d ms", methodName, success, duration);
             if (!success && errorMessage != null) {
-                details += ", Error: " + errorMessage;
+                String safeErr = errorMessage.replaceAll("[\\r\\n]+", " ").trim();
+                if (safeErr.length() > 180) safeErr = safeErr.substring(0, 180);
+                details += ", Error: " + safeErr;
+            }
+            if (details.length() > 480) {
+                details = details.substring(0, 480);
             }
 
             try {

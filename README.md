@@ -15,9 +15,9 @@
   <a href="https://utecoffe.io.vn"><img src="https://img.shields.io/badge/Domain-utecoffe.io.vn-D4AF37?style=for-the-badge&logo=googlechrome&logoColor=black" alt="Official Domain"/></a>
   <a href="#-công-nghệ-sử-dụng"><img src="https://img.shields.io/badge/Java-21_LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21"/></a>
   <a href="#-công-nghệ-sử-dụng"><img src="https://img.shields.io/badge/Spring_Boot-3.3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3.3.5"/></a>
-  <a href="#-97-động-cơ-thuật-toán-doanh-nghiệp-waves-150"><img src="https://img.shields.io/badge/Algorithms-97_OR%2FML_Engines-FFD700?style=for-the-badge&logo=probot&logoColor=black" alt="97 Enterprise Algorithm Engines"/></a>
+  <a href="#-102-động-cơ-thuật-toán-doanh-nghiệp-waves-151"><img src="https://img.shields.io/badge/Algorithms-102_OR%2FML_Engines-FFD700?style=for-the-badge&logo=probot&logoColor=black" alt="102 Enterprise Algorithm Engines"/></a>
   <a href="#-cơ-sở-dữ-liệu-33-bảng-chuẩn-3nf"><img src="https://img.shields.io/badge/Database-33_Tables-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="33 DB Tables"/></a>
-  <a href="#-kiểm-thử--ci-cd"><img src="https://img.shields.io/badge/Tests-231_JUnit5_PASS-brightgreen?style=for-the-badge" alt="231 Tests Passing"/></a>
+  <a href="#-kiểm-thử--ci-cd"><img src="https://img.shields.io/badge/Tests-241_JUnit5_PASS-brightgreen?style=for-the-badge" alt="241 Tests Passing"/></a>
   <a href="#-công-nghệ-sử-dụng"><img src="https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"/></a>
   <a href="#-công-nghệ-sử-dụng"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen?style=for-the-badge" alt="PRs Welcome"/></a>
 </p>
@@ -27,7 +27,7 @@
   <a href="#-giới-thiệu-đề-tài">Giới Thiệu</a> •
   <a href="#-nghiệp-vụ-cốt-lõi">Nghiệp Vụ F&B</a> •
   <a href="#-kiến-trúc-hệ-thống">Kiến Trúc</a> •
-  <a href="#-97-động-cơ-thuật-toán-doanh-nghiệp-waves-150">97 Thuật Toán</a> •
+  <a href="#-102-động-cơ-thuật-toán-doanh-nghiệp-waves-151">102 Thuật Toán</a> •
   <a href="#-cơ-sở-dữ-liệu-33-bảng-chuẩn-3nf">CSDL 33 Bảng</a> •
   <a href="#-cấu-trúc-dự-án--hồ-sơ-báo-cáo">Cấu Trúc & Báo Cáo</a> •
   <a href="#-hướng-dẫn-cài-đặt--chạy-thử-getting-started">Cài Đặt</a> •
@@ -73,14 +73,14 @@ flowchart TD
     end
 
     subgraph SecurityLayer["Tầng Bảo Mật & Xác Thực (Spring Security)"]
-        JwtFilter["JWT Authentication Filter (12 REST Controllers / 197 Endpoints)"]
+        JwtFilter["JWT Authentication Filter (12 REST Controllers / 202 Endpoints)"]
         SessionAuth["Session Cookie UTECOFFE_SESSION (9 MVC Controllers / 65 Handlers)"]
         RBAC["Phân Quyền RBAC (4 Roles)"]
     end
 
-    subgraph ServiceLayer["Tầng Nghiệp Vụ & Động Cơ Xử Lý (Spring Boot 3.3.5 — 113 Services)"]
+    subgraph ServiceLayer["Tầng Nghiệp Vụ & Động Cơ Xử Lý (Spring Boot 3.3.5 — 118 Services)"]
         OrderService["16 Core Services (Order, Inventory, Loyalty, Payment, Analytics...)"]
-        AlgoEngines["97 Enterprise OR/ML/DSP/NLP/Graph Engines (Waves 1–50)"]
+        AlgoEngines["102 Enterprise OR/ML/DSP/NLP/Graph Engines (Waves 1–51)"]
         WebSocketBroker["STOMP WebSocket Message Broker (/ws-utecoffe)"]
     end
 
@@ -127,24 +127,24 @@ flowchart TD
 
 ---
 
-## ⚡ 97 Động Cơ Thuật Toán Doanh Nghiệp (Waves 1–50)
+## ⚡ 102 Động Cơ Thuật Toán Doanh Nghiệp (Waves 1–51)
 
-Hệ thống UTECoffe tích hợp **113 Service interfaces** (**16 Core Business/Infra Services** + **97 Động Cơ Thuật Toán Chuyên Sâu** về Vận trù học OR, Học máy ML, Đồ thị, Xử lý tín hiệu DSP, NLP, Chuỗi cung ứng & An toàn giao dịch) phục vụ qua 95 endpoint trình diễn (`/api/v1/algorithms/**`) và các API chuyên ngành (`/api/products/**`, `/api/kds/**`, `/api/inventory/**`, `/api/stores/**`, `/api/reservations/**`, `/api/reviews/**`, `/api/orders/**`, `/admin/api/**`):
+Hệ thống UTECoffe tích hợp **118 Service interfaces** (**16 Core Business/Infra Services** + **102 Động Cơ Thuật Toán Chuyên Sâu** về Vận trù học OR, Học máy ML, Đồ thị, Xử lý tín hiệu DSP, NLP, Chuỗi cung ứng & An toàn giao dịch) phục vụ qua 100 endpoint trình diễn (`/api/v1/algorithms/**`) và các API chuyên ngành (`/api/products/**`, `/api/kds/**`, `/api/inventory/**`, `/api/stores/**`, `/api/reservations/**`, `/api/reviews/**`, `/api/orders/**`, `/admin/api/**`):
 
 ```mermaid
 flowchart LR
-    A["Storefront, Search & Cá Nhân Hóa<br/>(Cosine Palate, BM25F/Damerau-Levenshtein,<br/>SVD, NMF, Jacobi Eigen, RK4, GBDT Upsell, Spectral)"] --> Core["UTECOFFE 97 ALGORITHM ENGINES"]
-    B["KDS Quầy Pha Chế & Điều Phối<br/>(Erlang-C, Pollaczek-Khinchine M/G/1, KDS SOP LCS,<br/>DTW Traffic, A* Grid, Exp3 Router, 2-Opt TSP)"] --> Core
-    C["Kho BOM, Rang Xay & Chuỗi Cung Ứng<br/>(EOQ/ROP, Sinkhorn OT, Floyd-Warshall, Tarjan SCC,<br/>Simulated Annealing, Lagrangian Dual, Clark-Scarf GSM, FFT)"] --> Core
-    D["Định Giá, Doanh Thu & Hội Viên<br/>(0/1 Knapsack, Gaussian KDE, IRLS No-Show, EMSR-b,<br/>Markowitz, BOCPD Changepoint, Markov CLV, HMM)"] --> Core
+    A["Storefront, Search & Cá Nhân Hóa<br/>(Cosine Palate, BM25F/Damerau-Levenshtein,<br/>SVD, NMF, Jacobi Eigen, RK4, GBDT Upsell, Welch A/B)"] --> Core["UTECOFFE 102 ALGORITHM ENGINES"]
+    B["KDS Quầy Pha Chế & Điều Phối<br/>(Erlang-C, Pollaczek-Khinchine M/G/1, KDS SOP LCS,<br/>Branch & Bound, Huffman Codec, A* Grid, DTW Traffic)"] --> Core
+    C["Kho BOM, Rang Xay & Chuỗi Cung Ứng<br/>(EOQ/ROP, Sinkhorn OT, Floyd-Warshall, Tarjan SCC,<br/>Nelder-Mead Pour-Over, Simulated Annealing, Clark-Scarf GSM)"] --> Core
+    D["Định Giá, Doanh Thu & Hội Viên<br/>(0/1 Knapsack, Gaussian Process Kriging, Gaussian KDE,<br/>IRLS No-Show, EMSR-b, Markowitz, BOCPD, Markov CLV, HMM)"] --> Core
     E["An Ninh, Gian Lận & Độ Tin Cậy<br/>(SHA-256 Idempotency + Token Bucket, Isolation Forest,<br/>Merkle Audit Proofs, CUSUM/EWMA, Fraud Graph)"] --> Core
 ```
 
-### Một số nhóm thuật toán tiêu biểu đã hiện thực & kiểm thử (231/231 JUnit 5 PASS):
-1. **Tìm Kiếm & Khẩu Vị Storefront:** `TasteProfileService` (Cosine Similarity 5D), `FuzzySearchService` (Damerau-Levenshtein + BM25F + N-Gram Jaccard & Telex), `SvdLatentFactorRecommenderService` (Biased SVD), `NmfRoastFlavorTopicService` (Lee-Seung NMF Flavor Topic Factorization), `JacobiMenuCorrelationService` (Cyclic Jacobi Eigenvalues), `MenuCannibalizationOdeService` (RK4 Lotka-Volterra Cannibalization/Halo ODE), `GradientBoostedUpsellService` (GBDT Decision Stumps), `MarketBasketAnalysisService` (Apriori Lift), `ContextualLinUcbPairingService`, `PageRankMenuInfluenceService`, `SpectralMenuEmbeddingService`, `PrincipalComponentMenuPcaService`, `BeverageThermodynamicsService`, `CaffeinePharmacokineticsService`.
-2. **Điều Phối KDS, Nhân Lực & Vận Chuyển:** `KdsDispatchService` (Weighted Fair Queuing + Aging), `KdsSequenceAlignmentService` (Needleman-Wunsch & LCS SOP Audit), `PollaczekKhinchineQueueService` (M/G/1 Prep-Variance Queue Analyzer), `BaristaLearningCurveService` (Levenberg-Marquardt Non-Linear Onboarding Curve), `AStarDeliveryGridService` (Admissible A* Grid Obstacle Pathfinding), `DynamicTimeWarpingTrafficService` (DTW Elastic Intraday Curve Alignment), `Exp3AdversarialStoreRouterService` (Exp3 Adversarial Bandit Hub Router), `JohnsonFlowShopKdsService` (2-stage Flow-Shop makespan), `HungarianDispatchService` ($O(N^3)$ Assignment), `StableMatchingDispatchService` (Gale-Shapley), `Tsp2OptDeliveryService` (2-Opt Crossing Elimination), `ClarkeWrightFleetService` (Savings VRP), `ErlangStaffingQueueService`, `EdmondsKarpBarFlowService`, `TopologicalPrepDagService` (Kahn + CPM), `EspressoEquipmentMdpService`, `WeightedShiftSetCoverService`, `WsptQueueAdmissionPacingService`.
-3. **Tồn Kho BOM, Rang Xay & Chuỗi Cung Ứng:** `InventoryOptimizationService` (EOQ + Safety Stock + ROP), `SimulatedAnnealingRoastService` (Metropolis-Hastings Espresso Extraction Optimizer), `SupplyBomTarjanService` (Tarjan SCC Supply Cycle Auditor), `SinkhornOptimalTransportService` (Sinkhorn-Knopp Entropic Optimal Transport), `FloydWarshallStoreNetworkService` (All-Pairs Shortest Transit & Graph Center), `LagrangianInventoryBalancerService` (Lagrangian Dual Subgradient Relaxation), `PredictiveSupplyChainService` (Wagner-Whitin DP), `MultiEchelonSafetyStockService` (Clark-Scarf GSM), `MultiStoreTransshipmentService` (VAM), `BellmanFordTransferRelayService`, `MinimumSpanningStoreNetworkService`, `CoffeeBlendOptimizationService` (Simplex/FISTA), `ChebyshevBlendCenterService`, `ColdChainBinPackingService` (BFD), `BoundedProcurementKnapsackService`, `RoastCurvePidControlService`, `AcousticRoastSpectralService` (FFT First Crack).
-4. **Định Giá, Khuyến Mãi, Bàn & Hội Viên:** `CouponOptimizationService` (0/1 Knapsack DP), `KernelDensityTicketService` (Gaussian KDE Silverman Bandwidth), `LogisticNoShowCalibratorService` (Newton-Raphson IRLS L2 Logistic Regression), `BayesianChangepointDemandService` (BOCPD Student-t Run-Length Surge Detector), `SeatingBidPriceRevenueService` (EMSR-b DP), `ReservationYieldService` (Interval Graph), `BayesianPriceElasticityService` & `DynamicPricingService`, `QuadraticMarkowitzMenuService`, `ShapleyBundleAttributionService`, `VickreyComboAuctionService`, `CustomerLifetimeValueService` (Markov CLV), `HmmCustomerStateService` (3-state Viterbi), `KaplanMeierChurnSurvivalService`, `SeasonalHoltWintersDaypartService`, `ConformalRevenueForecastService`, `ThompsonSamplingPromoService`, `WilcoxonAbCampaignTestService`.
+### Một số nhóm thuật toán tiêu biểu đã hiện thực & kiểm thử (241/241 JUnit 5 PASS):
+1. **Tìm Kiếm & Khẩu Vị Storefront:** `TasteProfileService` (Cosine Similarity 5D), `FuzzySearchService` (Damerau-Levenshtein + BM25F + N-Gram Jaccard & Telex), `SvdLatentFactorRecommenderService` (Biased SVD), `NmfRoastFlavorTopicService` (Lee-Seung NMF Flavor Topic Factorization), `JacobiMenuCorrelationService` (Cyclic Jacobi Eigenvalues), `WelchExperimentTestService` (Welch Unequal-Variance t-Test & Hedges' g A/B Menu Experiment), `MenuCannibalizationOdeService` (RK4 Lotka-Volterra Cannibalization/Halo ODE), `GradientBoostedUpsellService` (GBDT Decision Stumps), `MarketBasketAnalysisService` (Apriori Lift), `ContextualLinUcbPairingService`, `PageRankMenuInfluenceService`, `SpectralMenuEmbeddingService`, `PrincipalComponentMenuPcaService`, `BeverageThermodynamicsService`, `CaffeinePharmacokineticsService`.
+2. **Điều Phối KDS, Nhân Lực & Vận Chuyển:** `KdsDispatchService` (Weighted Fair Queuing + Aging), `HuffmanTicketCodecService` (Optimal Prefix-Free Huffman Modifier Compression & Shannon Entropy), `BranchAndBoundDispatchService` (Exact Lower-Bounded Branch & Bound Dispatch), `KdsSequenceAlignmentService` (Needleman-Wunsch & LCS SOP Audit), `PollaczekKhinchineQueueService` (M/G/1 Prep-Variance Queue Analyzer), `BaristaLearningCurveService` (Levenberg-Marquardt Non-Linear Onboarding Curve), `AStarDeliveryGridService` (Admissible A* Grid Obstacle Pathfinding), `DynamicTimeWarpingTrafficService` (DTW Elastic Intraday Curve Alignment), `Exp3AdversarialStoreRouterService` (Exp3 Adversarial Bandit Hub Router), `JohnsonFlowShopKdsService` (2-stage Flow-Shop makespan), `HungarianDispatchService` ($O(N^3)$ Assignment), `StableMatchingDispatchService` (Gale-Shapley), `Tsp2OptDeliveryService` (2-Opt Crossing Elimination), `ClarkeWrightFleetService` (Savings VRP), `ErlangStaffingQueueService`, `EdmondsKarpBarFlowService`, `TopologicalPrepDagService` (Kahn + CPM), `EspressoEquipmentMdpService`, `WeightedShiftSetCoverService`, `WsptQueueAdmissionPacingService`.
+3. **Tồn Kho BOM, Rang Xay & Chuỗi Cung Ứng:** `InventoryOptimizationService` (EOQ + Safety Stock + ROP), `NelderMeadBrewService` (Nelder-Mead Derivative-Free Pour-Over Recipe Simplex Optimizer), `SimulatedAnnealingRoastService` (Metropolis-Hastings Espresso Extraction Optimizer), `SupplyBomTarjanService` (Tarjan SCC Supply Cycle Auditor), `SinkhornOptimalTransportService` (Sinkhorn-Knopp Entropic Optimal Transport), `FloydWarshallStoreNetworkService` (All-Pairs Shortest Transit & Graph Center), `LagrangianInventoryBalancerService` (Lagrangian Dual Subgradient Relaxation), `PredictiveSupplyChainService` (Wagner-Whitin DP), `MultiEchelonSafetyStockService` (Clark-Scarf GSM), `MultiStoreTransshipmentService` (VAM), `BellmanFordTransferRelayService`, `MinimumSpanningStoreNetworkService`, `CoffeeBlendOptimizationService` (Simplex/FISTA), `ChebyshevBlendCenterService`, `ColdChainBinPackingService` (BFD), `BoundedProcurementKnapsackService`, `RoastCurvePidControlService`, `AcousticRoastSpectralService` (FFT First Crack).
+4. **Định Giá, Khuyến Mãi, Bàn & Hội Viên:** `CouponOptimizationService` (0/1 Knapsack DP), `GaussianProcessSeatingService` (Gaussian Process 1D RBF Kriging Patio Occupancy & 95% CI Forecast), `KernelDensityTicketService` (Gaussian KDE Silverman Bandwidth), `LogisticNoShowCalibratorService` (Newton-Raphson IRLS L2 Logistic Regression), `BayesianChangepointDemandService` (BOCPD Student-t Run-Length Surge Detector), `SeatingBidPriceRevenueService` (EMSR-b DP), `ReservationYieldService` (Interval Graph), `BayesianPriceElasticityService` & `DynamicPricingService`, `QuadraticMarkowitzMenuService`, `ShapleyBundleAttributionService`, `VickreyComboAuctionService`, `CustomerLifetimeValueService` (Markov CLV), `HmmCustomerStateService` (3-state Viterbi), `KaplanMeierChurnSurvivalService`, `SeasonalHoltWintersDaypartService`, `ConformalRevenueForecastService`, `ThompsonSamplingPromoService`, `WilcoxonAbCampaignTestService`.
 5. **An Ninh Giao Dịch & Giám Sát Vận Hành:** `IdempotencyService` (SHA-256 lock + pruning), `IsolationForestFraudService` (Unsupervised Random Subspace iTree Outlier Detector), `RateLimitAspect` (Token Bucket nanoTime), `MerkleLedgerIntegrityService` (SHA-256 Merkle proofs), `GraphFraudRingDetectionService` (Personalized PageRank), `CusumShrinkageMonitorService`, `ExponentialMovingEwmaBaristaService`, `OperationalAnomalyDetectionService` (CUSUM/MAD/SPRT), `NaiveBayesReviewSentimentService`, `MonteCarloSimulationService` (Rush VaR/CVaR).
 
 ---
@@ -288,9 +288,9 @@ Hệ thống tài liệu đồ án được biên soạn đầy đủ, khoa họ
 | **00** | [00-bao-cao-tong-hop-toan-bo-do-an-utecoffe.docx](docs/reports/00-bao-cao-tong-hop-toan-bo-do-an-utecoffe.docx)<br><em>Báo cáo tổng hợp toàn bộ đề tài, tích hợp logo chính thức và đồng bộ trạng thái triển khai thực tế.</em> |
 | **01** | [01-khao-sat-thuc-te-cac-chuoi-fnb.docx](docs/reports/01-khao-sat-thuc-te-cac-chuoi-fnb.docx)<br><em>Khảo sát thực trạng quy trình vận hành của các chuỗi F&B lớn (Highlands, Phúc Long, The Coffee House, % Arabica).</em> |
 | **02** | [02-phan-tich-nghiep-vu-va-65-quy-tac-br.docx](docs/reports/02-phan-tich-nghiep-vu-va-65-quy-tac-br.docx)<br><em>Từ điển nghiệp vụ, phạm vi P0/P1/P2 và đặc tả 65 quy tắc kinh doanh bắt buộc (BR-01 đến BR-65).</em> |
-| **03** | [03-thiet-ke-kien-truc-csdl-va-api.docx](docs/reports/03-thiet-ke-kien-truc-csdl-va-api.docx)<br><em>Thiết kế cơ sở dữ liệu chuẩn 3NF (32 bảng thiết kế nền -> 33 JPA Entities thực tế), cấu hình Spring Data JPA và 197 REST API.</em> |
+| **03** | [03-thiet-ke-kien-truc-csdl-va-api.docx](docs/reports/03-thiet-ke-kien-truc-csdl-va-api.docx)<br><em>Thiết kế cơ sở dữ liệu chuẩn 3NF (32 bảng thiết kế nền -> 33 JPA Entities thực tế), cấu hình Spring Data JPA và 202 REST API.</em> |
 | **04** | [04-ke-hoach-wbs-33-goi-va-tien-do-24-tuan.docx](docs/reports/04-ke-hoach-wbs-33-goi-va-tien-do-24-tuan.docx)<br><em>Cấu trúc phân rã công việc (33 gói WBS), phân bổ Sprint và biểu đồ tiến độ triển khai chi tiết 24 tuần.</em> |
-| **05** | [05-ke-hoach-kiem-thu-chat-luong-191-tc.docx](docs/reports/05-ke-hoach-kiem-thu-chat-luong-191-tc.docx)<br><em>Kế hoạch kiểm thử nghiệm thu toàn diện với 191 Test Cases nghiệp vụ & 231 JUnit 5 automated tests PASS.</em> |
+| **05** | [05-ke-hoach-kiem-thu-chat-luong-191-tc.docx](docs/reports/05-ke-hoach-kiem-thu-chat-luong-191-tc.docx)<br><em>Kế hoạch kiểm thử nghiệm thu toàn diện với 191 Test Cases nghiệp vụ & 241 JUnit 5 automated tests PASS.</em> |
 | **06** | [06-nhat-ky-ra-soat-va-quan-ly-quyet-dinh.docx](docs/reports/06-nhat-ky-ra-soat-va-quan-ly-quyet-dinh.docx)<br><em>Nhật ký kiểm soát thay đổi, quản trị rủi ro và các quyết định kiến trúc công nghệ (ADR).</em> |
 | **07** | [07-doi-chieu-12-tieu-chi-de-bai-va-cong-nghe.docx](docs/reports/07-doi-chieu-12-tieu-chi-de-bai-va-cong-nghe.docx)<br><em>Ma trận đối chiếu đáp ứng 12 tiêu chí công nghệ đề bài yêu cầu (Spring Boot 3.3.5, JSP, SiteMesh 3.2.1, JPA, JWT, WebSocket...).</em> |
 | **08** | [08-dac-ta-chi-tiet-41-luong-nghiep-vu-uc.docx](docs/reports/08-dac-ta-chi-tiet-41-luong-nghiep-vu-uc.docx)<br><em>Đặc tả chi tiết 41 luồng ca sử dụng (Use Cases UC-01 đến UC-41) gồm luồng chính, luồng phụ và xử lý ngoại lệ.</em> |
@@ -322,7 +322,7 @@ Hệ thống biểu tượng **UTECOFFE** được thiết kế theo phong cách
 
 ## ✅ Kiểm Thử & CI/CD
 
-- **Kiểm thử tự động:** `59` test suites JUnit 5 với **`231` test cases** (`Tests run: 231, Failures: 0, Errors: 0, Skipped: 0`).
+- **Kiểm thử tự động:** `60` test suites JUnit 5 với **`241` test cases** (`Tests run: 241, Failures: 0, Errors: 0, Skipped: 0`).
 - **CI Pipeline (`.github/workflows/ci.yml`):** Tự động chạy `mvn test` và đóng gói `apps/backend/target/*.war` trên JDK 21 Temurin cho mọi `push` và `pull_request`.
 
 ---

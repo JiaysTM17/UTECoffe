@@ -291,6 +291,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.AStarDeliveryGridService aStarDeliveryGridService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.BranchAndBoundDispatchService branchAndBoundDispatchService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.GaussianProcessSeatingService gaussianProcessSeatingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.WelchExperimentTestService welchExperimentTestService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.HuffmanTicketCodecService huffmanTicketCodecService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.NelderMeadBrewService nelderMeadBrewService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -1220,5 +1235,50 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 aStarDeliveryGridService.routeWithObstacles(storeId),
                 "Tìm đường giao hàng tối ưu né điểm kẹt xe/ngập lụt bằng tìm kiếm A* (A-Star)"));
+    }
+
+    @Operation(summary = "Branch & Bound Exact Cost-Lower-Bounded Courier Order Assignment")
+    @GetMapping("/dispatch-branch-bound")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.BranchAndBoundDispatchDto>> getDispatchBranchBound(
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                branchAndBoundDispatchService.solveExactTimedDispatch(storeId),
+                "Phân công đơn giao hàng tối ưu toàn cục có cắt tỉa nhánh bằng Branch & Bound"));
+    }
+
+    @Operation(summary = "Gaussian Process Regression (1D RBF Kriging) Patio Occupancy Forecast")
+    @GetMapping("/patio-kriging-gp")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.GaussianProcessForecastDto>> getPatioKrigingGp(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(defaultValue = "2.5") double lengthScale) {
+        return ResponseEntity.ok(ApiResponse.success(
+                gaussianProcessSeatingService.forecastPatioOccupancyGp(storeId, lengthScale),
+                "Dự báo công suất bàn sân vườn kèm dải tin cậy 95% bằng Gaussian Process Regression"));
+    }
+
+    @Operation(summary = "Welch Two-Sample Unequal-Variance t-Test & Hedges' g A/B Menu Experiment")
+    @GetMapping("/menu-welch-ttest")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.WelchExperimentReportDto>> getMenuWelchTTest(
+            @RequestParam(required = false) String experimentName) {
+        return ResponseEntity.ok(ApiResponse.success(
+                welchExperimentTestService.evaluateRecipeExperiment(experimentName),
+                "Kiểm định giả thuyết A/B Menu bằng Welch's t-Test và Effect Size Hedges' g"));
+    }
+
+    @Operation(summary = "Optimal Prefix-Free Huffman Modifier Codebook & Shannon Entropy Calculator")
+    @GetMapping("/kds-huffman-codec")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.HuffmanModifierCodecDto>> getKdsHuffmanCodec() {
+        return ResponseEntity.ok(ApiResponse.success(
+                huffmanTicketCodecService.encodeKdsModifiersHuffman(),
+                "Nén tem pha chế KDS bằng mã tiền tố tối ưu Huffman và Entropy Shannon"));
+    }
+
+    @Operation(summary = "Nelder-Mead Derivative-Free Downhill Simplex Pour-Over Recipe Optimizer")
+    @GetMapping("/pourover-nelder-mead")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.NelderMeadPourOverDto>> getPourOverNelderMead(
+            @RequestParam(required = false) String dripperProfile) {
+        return ResponseEntity.ok(ApiResponse.success(
+                nelderMeadBrewService.optimizePourOverSimplex(dripperProfile),
+                "Tối ưu công thức pha thủ công Pour-Over phi đạo hàm bằng Nelder-Mead Simplex"));
     }
 }

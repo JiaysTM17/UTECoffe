@@ -32,11 +32,11 @@ public class DynamicPricingServiceImpl implements DynamicPricingService {
     @Override
     @Transactional(readOnly = true)
     public DynamicPricingResultDto calculateDynamicPrice(Long productId) {
-        if (productId == null) {
-            throw new IllegalArgumentException("Product ID must not be null");
+        if (productId == null || productId <= 0) {
+            throw new IllegalArgumentException("Product ID must be positive");
         }
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + productId));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Product not found with ID: " + productId));
         return calculateDynamicPriceForProduct(product, LocalTime.now());
     }
 
@@ -44,7 +44,11 @@ public class DynamicPricingServiceImpl implements DynamicPricingService {
     @Transactional(readOnly = true)
     public List<DynamicPricingResultDto> evaluateStorewidePricing() {
         LocalTime now = LocalTime.now();
-        return productRepository.findAvailableWithCategory().stream()
+        List<Product> products = productRepository.findAvailableWithCategory();
+        if (products == null || products.isEmpty()) {
+            return List.of();
+        }
+        return products.stream()
                 .map(product -> calculateDynamicPriceForProduct(product, now))
                 .collect(Collectors.toList());
     }
