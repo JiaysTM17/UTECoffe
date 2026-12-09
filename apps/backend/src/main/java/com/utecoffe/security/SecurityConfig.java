@@ -31,10 +31,10 @@ public class SecurityConfig {
     public org.springframework.security.web.firewall.HttpFirewall httpFirewall() {
         org.springframework.security.web.firewall.StrictHttpFirewall firewall = new org.springframework.security.web.firewall.StrictHttpFirewall();
         firewall.setAllowUrlEncodedSlash(true);
-        firewall.setAllowUrlEncodedDoubleSlash(true);
+        firewall.setAllowUrlEncodedDoubleSlash(false);
         firewall.setAllowUrlEncodedPercent(true);
-        firewall.setAllowBackSlash(true);
-        firewall.setAllowUrlEncodedPeriod(true);
+        firewall.setAllowBackSlash(false);
+        firewall.setAllowUrlEncodedPeriod(false);
         return firewall;
     }
 
@@ -84,6 +84,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/products/**", "/api/categories/**", "/api/stores/**", "/api/orders/**", "/api/payments/**", "/api/kds/**", "/api/inventory/**", "/api/reservations/**", "/api/v1/algorithms/**", "/api/reviews/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/barista/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
+                .requestMatchers("/api/uploads/**").hasAnyRole("ADMIN", "STORE_MANAGER", "BARISTA", "CUSTOMER")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

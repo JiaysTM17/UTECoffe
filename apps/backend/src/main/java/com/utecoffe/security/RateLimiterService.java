@@ -29,8 +29,10 @@ public class RateLimiterService {
         private long lastRefillNanos;
 
         public TokenBucket(double capacity, double refillRatePerSecond) {
-            this.capacity = Math.max(1.0, capacity);
-            this.refillRatePerSecond = Math.max(0.01, refillRatePerSecond);
+            double safeCap = (Double.isFinite(capacity) && capacity > 0.0) ? capacity : 1.0;
+            double safeRate = (Double.isFinite(refillRatePerSecond) && refillRatePerSecond > 0.0) ? refillRatePerSecond : 0.01;
+            this.capacity = Math.max(1.0, safeCap);
+            this.refillRatePerSecond = Math.max(0.01, safeRate);
             this.availableTokens = this.capacity;
             this.lastRefillNanos = System.nanoTime();
         }
@@ -78,11 +80,11 @@ public class RateLimiterService {
             return new AcquireResult(true, (int) capacity, 0L);
         }
         long now = System.nanoTime();
+        long prevCleanup = lastCleanupNanos.get();
         if (((acquireCounter.incrementAndGet() & 255) == 0 || buckets.size() >= MAX_BUCKETS)
-                && (now - lastCleanupNanos.get()) >= MIN_CLEANUP_INTERVAL_NANOS) {
-            if (lastCleanupNanos.compareAndSet(lastCleanupNanos.get(), now)) {
-                cleanup();
-            }
+                && (now - prevCleanup) >= MIN_CLEANUP_INTERVAL_NANOS
+                && lastCleanupNanos.compareAndSet(prevCleanup, now)) {
+            cleanup();
         }
         if (buckets.size() >= MAX_BUCKETS && !buckets.containsKey(key)) {
             return new AcquireResult(false, 0, 5L);

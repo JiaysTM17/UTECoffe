@@ -51,10 +51,13 @@ public class PaymentRestController {
 
     @GetMapping("/vietqr/{orderCode}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getVietQrDetails(@PathVariable String orderCode) {
-        Order order = orderService.getOrderByCode(orderCode);
+        if (orderCode == null || orderCode.isBlank()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ."));
+        }
+        Order order = orderService.getOrderByCode(orderCode.trim());
         if (!isPayableOrder(order)) {
             return ResponseEntity.badRequest().body(ApiResponse.error(
-                    "Đơn hàng #" + orderCode + " đang ở trạng thái " + order.getStatus() + ", không thể tạo mã thanh toán mới."));
+                    "Đơn hàng #" + orderCode.trim() + " không thể tạo mã thanh toán mới."));
         }
         String qrUrl = vietQrService.generateVietQrUrl(order);
 
@@ -97,15 +100,21 @@ public class PaymentRestController {
         }
 
         Order refreshed = orderService.getOrderById(order.getId());
-        if (refreshed.getStatus() == OrderStatus.PENDING || refreshed.getStatus() == OrderStatus.CONFIRMED) {
-            orderService.updateOrderStatus(refreshed.getId(), OrderStatus.PREPARING, "Xác nhận thanh toán VietQR thành công! Barista đang pha chế.");
-            notificationService.notifyOrderStatusChanged(refreshed, "Thanh toán VietQR thành công! Đơn hàng đã được chuyển sang quầy pha chế.");
-            notificationService.notifyNewOrderToKds(refreshed);
+        Order finalOrder = refreshed != null ? refreshed : order;
+        if (finalOrder.getStatus() == OrderStatus.PENDING || finalOrder.getStatus() == OrderStatus.CONFIRMED) {
+            Order updated = orderService.updateOrderStatus(finalOrder.getId(), OrderStatus.PREPARING, "Xác nhận thanh toán VietQR thành công! Barista đang pha chế.");
+            if (updated != null) {
+                finalOrder = updated;
+            } else {
+                finalOrder.setStatus(OrderStatus.PREPARING);
+            }
+            notificationService.notifyOrderStatusChanged(finalOrder, "Thanh toán VietQR thành công! Đơn hàng đã được chuyển sang quầy pha chế.");
+            notificationService.notifyNewOrderToKds(finalOrder);
         }
 
         Map<String, Object> resp = new HashMap<>();
-        resp.put("orderCode", order.getOrderCode());
-        resp.put("status", order.getStatus() != null ? order.getStatus().name() : "PREPARING");
+        resp.put("orderCode", finalOrder.getOrderCode());
+        resp.put("status", finalOrder.getStatus() != null ? finalOrder.getStatus().name() : OrderStatus.PREPARING.name());
         resp.put("idempotentReplay", alreadyPaid);
         resp.put("message", "Thanh toan VietQR thanh cong! Barista dang bat dau chiet xuat.");
         return ResponseEntity.ok(ApiResponse.success(resp, "Xac nhan thanh toan VietQR thanh cong"));
@@ -113,7 +122,10 @@ public class PaymentRestController {
 
     @GetMapping("/vnpay/create-url/{orderCode}")
     public ResponseEntity<ApiResponse<String>> createVnPayUrl(@PathVariable String orderCode, HttpServletRequest request) {
-        Order order = orderService.getOrderByCode(orderCode);
+        if (orderCode == null || orderCode.isBlank()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ."));
+        }
+        Order order = orderService.getOrderByCode(orderCode.trim());
         if (!isPayableOrder(order)) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng không ở trạng thái chờ thanh toán."));
         }
@@ -184,7 +196,10 @@ public class PaymentRestController {
 
     @GetMapping("/momo/create-url/{orderCode}")
     public ResponseEntity<ApiResponse<String>> createMoMoUrl(@PathVariable String orderCode) {
-        Order order = orderService.getOrderByCode(orderCode);
+        if (orderCode == null || orderCode.isBlank()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ."));
+        }
+        Order order = orderService.getOrderByCode(orderCode.trim());
         if (!isPayableOrder(order)) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng không ở trạng thái chờ thanh toán."));
         }
@@ -229,8 +244,13 @@ public class PaymentRestController {
         String resultCode = payload.get("resultCode");
 
         Map<String, Object> resp = new HashMap<>();
-        if (valid && "0".equals(resultCode) && orderCode != null) {
+        boolean safeOrderCode = orderCode != null && orderCode.matches("^[A-Za-z0-9\\-_]{1,64}$");
+        if (valid && "0".equals(resultCode) && safeOrderCode) {
             Order order = orderService.getOrderByCode(orderCode);
+            if (order == null) {
+                resp.put("message", "Order not found");
+                return ResponseEntity.status(404).body(resp);
+            }
             if (order.getStatus() == OrderStatus.CANCELLED) {
                 resp.put("message", "Order was already cancelled");
                 return ResponseEntity.badRequest().body(resp);

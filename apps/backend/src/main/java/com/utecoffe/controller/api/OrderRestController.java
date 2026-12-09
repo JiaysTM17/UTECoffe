@@ -98,7 +98,13 @@ public class OrderRestController {
     public ResponseEntity<ApiResponse<Order>> getOrderByCode(
             @PathVariable String orderCode,
             @AuthenticationPrincipal UserDetails userDetails) {
-        Order order = orderService.getOrderByCode(orderCode);
+        if (orderCode == null || orderCode.isBlank()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ"));
+        }
+        Order order = orderService.getOrderByCode(orderCode.trim());
+        if (order == null) {
+            return ResponseEntity.status(404).body(ApiResponse.error("Không tìm thấy đơn hàng"));
+        }
         if (order.getUser() != null) {
             boolean isStaff = userDetails != null && userDetails.getAuthorities().stream()
                     .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())
@@ -130,17 +136,32 @@ public class OrderRestController {
                                                          @RequestBody(required = false) java.util.Map<String, String> body,
                                                          @AuthenticationPrincipal UserDetails userDetails) {
         try {
-            Order order = orderService.getOrderByCode(orderCode);
+            if (orderCode == null || orderCode.isBlank()) {
+                return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ"));
+            }
+            Order order = orderService.getOrderByCode(orderCode.trim());
+            if (order == null) {
+                return ResponseEntity.status(404).body(ApiResponse.error("Không tìm thấy đơn hàng"));
+            }
             Long userId = null;
             if (userDetails != null) {
                 User user = authService.getByEmail(userDetails.getUsername());
                 if (user != null) userId = user.getId();
             }
 
-            String reason = (body != null) ? body.get("reason") : "Khách hàng hủy đơn";
-            Order cancelled = orderService.cancelOrder(order.getId(), userId, reason);
-            notificationService.notifyOrderStatusChanged(cancelled, "Đơn hàng #" + orderCode + " đã được hủy.");
-            return ResponseEntity.ok(ApiResponse.success(cancelled, "Hủy đơn hàng thành công"));
+            String rawReason = (body != null && body.get("reason") != null)
+                    ? body.get("reason").replaceAll("[\\r\\n]+", " ").trim()
+                    : "Khách hàng hủy đơn";
+            if (rawReason.isEmpty()) {
+                rawReason = "Khách hàng hủy đơn";
+            }
+            String safeReason = rawReason.length() > 500 ? rawReason.substring(0, 500) : rawReason;
+
+            Order cancelled = orderService.cancelOrder(order.getId(), userId, safeReason);
+            Order targetNotify = cancelled != null ? cancelled : order;
+            String displayCode = targetNotify.getOrderCode() != null ? targetNotify.getOrderCode() : order.getOrderCode();
+            notificationService.notifyOrderStatusChanged(targetNotify, "Đơn hàng #" + displayCode + " đã được hủy.");
+            return ResponseEntity.ok(ApiResponse.success(targetNotify, "Hủy đơn hàng thành công"));
         } catch (IllegalArgumentException | IllegalStateException ex) {
             return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
         }

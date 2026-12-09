@@ -1,6 +1,6 @@
 # UTECoffe — Bộ hồ sơ phân tích và kế hoạch phát triển
 
-**Phiên bản:** 1.3 · **Ngày lập:** 17/11/2026 · **Rà soát cuối:** 08/12/2026 · **Trạng thái:** Đã triển khai Fullstack thực tế (v2.5 — Spring Boot 3.3.5, Java 21, 33 bảng JPA, 118 Services với 102 động cơ OR/ML, 202 REST APIs, 241/241 JUnit 5 PASS).
+**Phiên bản:** 1.3 · **Ngày lập:** 17/11/2026 · **Rà soát cuối:** 09/12/2026 · **Trạng thái:** Đã triển khai Fullstack thực tế (v2.6 — Spring Boot 3.3.5, Java 21, 33 bảng JPA, 123 Services với 107 động cơ OR/ML, 207 REST APIs, 251/251 JUnit 5 PASS).
 
 **Đề tài:** Website chuỗi bán trà và cà phê UTECoffe bằng Spring Boot, JSP/JSTL, SiteMesh, Bootstrap, JPA, PostgreSQL, JWT, WebSocket và Cloudinary.
 
@@ -11,7 +11,7 @@
 - Mô hình là **một thương hiệu sở hữu nhiều chi nhánh**, có quản lý tập trung và quyền theo cơ sở. Đây không phải sàn nhiều người bán độc lập.
 - Thị trường đầu tiên: Việt Nam; giao diện tiếng Việt; tiền VND; ưu tiên điện thoại; nhân viên sử dụng máy tính hoặc máy tính bảng.
 - “Cloudairy” được hiểu là **Cloudinary**. Giữ nguyên tên đề tài **UTECoffe**.
-- Bộ hồ sơ đã được đồng bộ 1-1 với mã nguồn Fullstack đang chạy tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA trên PostgreSQL 16 / H2, 118 Services, 202 REST endpoints, 65 MVC handlers, 241/241 JUnit 5 PASS).
+- Bộ hồ sơ đã được đồng bộ 1-1 với mã nguồn Fullstack đang chạy tại `apps/backend` (Java 21, Spring Boot 3.3.5, 33 bảng JPA trên PostgreSQL 16 / H2, 123 Services, 207 REST endpoints, 65 MVC handlers, 251/251 JUnit 5 PASS).
 - Hồ sơ này độc lập với dự án quần áo trước đó.
 
 ## 2. Đọc tài liệu theo thứ tự nào?
@@ -85,7 +85,7 @@ Lịch hiện hành24 tuần+2–4 dự phòng thay lịch20 tuần cũ. Các s�
 
 ## 9. Bổ sung lần ba — bản 1.3: Nghiệp vụ và kịch bản biên F&B thực tế
 
-Rà soát toàn diện kịch bản biên F&B và đồng bộ với mã nguồn Fullstack đang chạy (6 nhóm nghiệp vụ biên + 102 động cơ thuật toán Waves 1–51):
+Rà soát toàn diện kịch bản biên F&B và đồng bộ với mã nguồn Fullstack đang chạy (6 nhóm nghiệp vụ biên + 107 động cơ thuật toán Waves 1–52):
 1. **In ấn POS & Phần cứng**: Bất đồng bộ thanh toán và in, Spooler retry 3 lần, phân định KOT vs Bill, kiểm soát in lại hóa đơn (Bill Reprint) có Watermark BẢN SAO và PIN Quản lý (BR-41..44, F-129..133).
 2. **Quản lý Bàn (Dine-in)**: FSM 6 trạng thái thời gian thực, chuyển bàn nguyên tử cập nhật KDS Barista, gộp bàn hợp nhất hóa đơn, tách hóa đơn Dutch Treat, giải phóng bàn đặt trước No-show và tịch thu cọc vào TK 711 (BR-45..49, F-134..138).
 3. **Quản lý Ca & Ca đêm**: Chuẩn hóa `businessDate` cho ca đêm 22:00-06:00, chốt sổ kép Midnight Snapshot cuối tháng, kiểm tiền mù cuối ca (Blind Cash Count) và 3 ngưỡng dung sai, rút tiền giữa ca nộp két an toàn (Cash Drop), đóng ca khẩn cấp khi mất điện (BR-50..54, F-139..144).
@@ -95,10 +95,10 @@ Rà soát toàn diện kịch bản biên F&B và đồng bộ với mã nguồn
 
 Đọc tiếp [đặc tả 41 luồng](specs/08-dac-ta-luong-nghiep-vu-chi-tiet.md), [hợp đồng triển khai](specs/09-hop-dong-du-lieu-lenh-va-van-hanh.md) và [truy vết chức năng](specs/10-ma-tran-truy-vet-chuc-nang.md). Tài liệu báo cáo tổng hợp chi tiết nằm tại `docs/reports/` và `docs/specs/`.
 
-## 10. Đồng Bộ Thực Thi Fullstack (v2.5 — 08/12/2026)
+## 10. Đồng Bộ Thực Thi Fullstack (v2.6 — 09/12/2026)
 
 Toàn bộ đặc tả nghiệp vụ v1.3 (`65 BR`, `158 F`, `41 UC`, `191 TC`, `12 FX`, `33 WBS`) đã được hiện thực hóa và kiểm chứng trên mã nguồn `apps/backend`:
 - **Stack thực thi:** Java 21 LTS, Spring Boot 3.3.5, SiteMesh 3.2.1, Tomcat Embed 10.1.31 (`apps/backend/target/*.war`, build đa tầng qua `Dockerfile`), Bootstrap 5.3, PostgreSQL 16 (production/Docker/Render) & H2 `MODE=PostgreSQL` (`local`/`test`).
 - **CSDL & Bảo mật:** **33 JPA Entities / 33 bảng thực tế**, **4 vai trò RBAC** (`ROLE_ADMIN`, `ROLE_STORE_MANAGER`, `ROLE_BARISTA`, `ROLE_CUSTOMER`), Spring Security + JWT (`jjwt 0.12.5`) + Session Cookie (`UTECOFFE_SESSION`), WebSocket STOMP (`/ws-utecoffe`), Idempotency SHA-256 & Merkle Audit Proofs.
-- **Tầng Service & Thuật toán:** **118 Services** gồm **16 Core Services** và **102 Động cơ Thuật toán OR/ML/DSP/NLP/Graph/Supply Chain (Waves 1–51)** phục vụ qua **12 REST Controllers (202 endpoints)** và **9 MVC Controllers (65 handlers)**.
-- **Kiểm thử tự động:** **60 bộ test JUnit 5** với **241/241 test PASS** (chạy tự động qua `.github/workflows/ci.yml`).
+- **Tầng Service & Thuật toán:** **123 Services** gồm **16 Core Services** và **107 Động cơ Thuật toán OR/ML/DSP/NLP/Graph/Supply Chain (Waves 1–52)** phục vụ qua **12 REST Controllers (207 endpoints)** và **9 MVC Controllers (65 handlers)**.
+- **Kiểm thử tự động:** **61 bộ test JUnit 5** với **251/251 test PASS** (chạy tự động qua `.github/workflows/ci.yml`).

@@ -306,6 +306,21 @@ public class AlgorithmShowcaseRestController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.utecoffe.service.NelderMeadBrewService nelderMeadBrewService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.ParticleSwarmRoastService particleSwarmRoastService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.RidgeDemandRegressionService ridgeDemandRegressionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.AgglomerativeFlavorClusterService agglomerativeFlavorClusterService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.DinicColdChainFlowService dinicColdChainFlowService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.utecoffe.service.VcgShelfPlacementService vcgShelfPlacementService;
+
     public AlgorithmShowcaseRestController(DynamicPricingService dynamicPricingService,
                                            MarketBasketAnalysisService marketBasketAnalysisService,
                                            CouponOptimizationService couponOptimizationService,
@@ -1280,5 +1295,52 @@ public class AlgorithmShowcaseRestController {
         return ResponseEntity.ok(ApiResponse.success(
                 nelderMeadBrewService.optimizePourOverSimplex(dripperProfile),
                 "Tối ưu công thức pha thủ công Pour-Over phi đạo hàm bằng Nelder-Mead Simplex"));
+    }
+
+    @Operation(summary = "Particle Swarm Optimization (PSO) Roaster Drum Heat & Airflow Control")
+    @GetMapping("/roast-pso")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.ParticleSwarmRoastDto>> getRoastPso(
+            @RequestParam(required = false) String roastOrigin,
+            @RequestParam(defaultValue = "55") int iterations) {
+        return ResponseEntity.ok(ApiResponse.success(
+                particleSwarmRoastService.optimizeDrumProfilePso(roastOrigin, iterations),
+                "Tối ưu nhiệt độ nạp hạt & luồng gió lồng rang đa mục tiêu bằng Particle Swarm Optimization (PSO)"));
+    }
+
+    @Operation(summary = "L2 Ridge Multivariate Demand Regression via Cholesky Normal Equations")
+    @GetMapping("/demand-ridge-regression")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.RidgeRegressionDto>> getDemandRidgeRegression(
+            @RequestParam(required = false) String productSegment,
+            @RequestParam(defaultValue = "0.25") double lambda) {
+        return ResponseEntity.ok(ApiResponse.success(
+                ridgeDemandRegressionService.estimateDemandElasticityRidge(productSegment, lambda),
+                "Hồi quy đa biến chính quy L2 Ridge giải hệ phương trình chuẩn Cholesky cho độ co giãn cầu"));
+    }
+
+    @Operation(summary = "Hierarchical Agglomerative Clustering (Ward's Linkage) Beverage Flavor Dendrogram")
+    @GetMapping("/flavor-ward-dendrogram")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.AgglomerativeClusterDto>> getFlavorWardDendrogram(
+            @RequestParam(defaultValue = "3") int targetClusters) {
+        return ResponseEntity.ok(ApiResponse.success(
+                agglomerativeFlavorClusterService.buildWardFlavorDendrogram(targetClusters),
+                "Phân cụm phân cấp cây hương vị đồ uống theo liên kết phương sai tối thiểu Ward"));
+    }
+
+    @Operation(summary = "Dinic's Blocking-Flow Level-Graph Regional Cold-Chain Max-Flow Optimizer")
+    @GetMapping("/coldchain-dinic-flow")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.DinicDistributionFlowDto>> getColdChainDinicFlow(
+            @RequestParam(required = false) Long regionHubId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                dinicColdChainFlowService.optimizeColdChainMaxFlow(regionHubId),
+                "Tối ưu lưu thông chuỗi lạnh sữa thanh trùng & cold brew đa trạm bằng thuật toán Dinic O(V^2 E)"));
+    }
+
+    @Operation(summary = "Vickrey-Clarke-Groves (VCG) Multi-Slot Featured Shelf Externality Auction")
+    @GetMapping("/shelf-vcg-auction")
+    public ResponseEntity<ApiResponse<com.utecoffe.dto.response.VcgShelfAuctionDto>> getShelfVcgAuction(
+            @RequestParam(required = false) String campaignWindow) {
+        return ResponseEntity.ok(ApiResponse.success(
+                vcgShelfPlacementService.allocateSponsoredShelfVcg(campaignWindow),
+                "Đấu giá đa vị trí trưng bày trang chủ chuẩn cân bằng trung thực VCG (Vickrey-Clarke-Groves)"));
     }
 }
