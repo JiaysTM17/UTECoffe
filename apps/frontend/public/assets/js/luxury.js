@@ -225,7 +225,7 @@
             // Menu Details & Callout
             'menu.hero_desc': 'Trải nghiệm những nốt hương tinh tuyển từ cao nguyên Cầu Đất 1.600m và đồi chè cổ thụ. Mỗi mẻ rang được các Master Roaster chế tác thủ công để tôn vinh sự nguyên bản.',
             'menu.search_placeholder': 'Tìm kiếm cà phê, trà hoa, cold brew, bánh mộc...',
-            'menu.taste_btn': '✨ Trải Nghiệm AI Cupping: Tìm Cà Phê Hợp Gu (Sensory Matcher)',
+            'menu.taste_btn': 'Trải Nghiệm AI Cupping: Tìm Cà Phê Hợp Gu (Sensory Matcher)',
             'menu.taste_title': 'Định Hình Khẩu Vị Cảm Quan (Vector Space Model)',
             'menu.taste_subtitle': 'Thuật toán Cosine Similarity đối chiếu gu của bạn với thông số SCA Cupping của các mẻ rang đặc sản',
             'menu.taste_acidity': 'Độ Chua Thanh (Acidity)',
@@ -255,6 +255,7 @@
             'stores.btn_gps': 'Tìm Chi Nhánh Gần Nhất',
             'stores.open_now': 'Đang Mở Cửa',
             'stores.rating': '4.9 (420+ Đánh giá)',
+            'stores.reviews_label': 'Đánh giá',
             'stores.everyday': '(Mở cửa hàng ngày)',
             'stores.wifi': 'WiFi Tốc Độ Cao',
             'stores.parking': 'Giữ Xe Miễn Phí',
@@ -450,6 +451,25 @@
 
             // Detail Page
             'detail.terroir_title': 'Hồ Sơ Hương Vị & Xuất Xứ (Terroir)',
+            'detail.terroir_region_label': 'Vùng trồng / Xuất xứ:',
+            'detail.terroir_region_val': 'Cầu Đất Terroir (1.600m)',
+            'detail.terroir_process_label': 'Phương pháp sơ chế:',
+            'detail.terroir_roast_label': 'Mức độ rang:',
+            'detail.terroir_tea_region_label': 'Vùng đồi chè:',
+            'detail.terroir_tea_ferment_label': 'Phương pháp lên men:',
+            'detail.terroir_tea_dry_label': 'Công nghệ sấy:',
+            'detail.terroir_pastry_ing_label': 'Nguyên liệu hảo hạng:',
+            'detail.terroir_pastry_ferment_label': 'Phương pháp ủ bột:',
+            'detail.terroir_pastry_bake_label': 'Kỹ thuật nướng:',
+            'detail.taste_body': 'Độ đậm đà (Body):',
+            'detail.taste_aroma': 'Hương thơm nồng nàn (Aroma):',
+            'detail.taste_acid': 'Độ chua thanh hoa quả (Acidity):',
+            'detail.taste_after': 'Hậu vị ngọt sâu (Aftertaste):',
+            'detail.note_caramel': '🍂 Caramel nướng',
+            'detail.note_orange': '🍊 Cam vàng Sunkist',
+            'detail.note_choco': '🍫 Socola đen',
+            'detail.note_honey': '🍯 Mật ong dại',
+            'detail.reviews_unit': 'đánh giá',
             'detail.available': 'Sẵn Sàng Phục Vụ',
             'detail.price_label': 'Giá Thưởng Thức:',
             'detail.club_earn': 'Tích +10% Điểm Thẻ UTEClub',
@@ -457,11 +477,50 @@
             'detail.guarantee_fresh': 'Pha Chế Thủ Công Tươi Mới',
             'detail.guarantee_delivery': 'Giao Siêu Tốc Giữ Nhiệt 30\'',
             'detail.story_title': 'Câu Chuyện Nghệ Nhân & Nguồn Cảm Hứng',
+            'detail.heritage_badge': 'Heritage & Craft',
+            'detail.heritage_sub': '• Tuyệt Phẩm Chế Tác Độc Bản',
+            'detail.safety_badge': 'An Toàn & Sức Khỏe',
             'detail.allergen_title': 'Thành Phần & Lưu Ý Dị Ứng',
+            'detail.allergen_intro': 'UTECoffe luôn tôn trọng quyền được biết và sự an toàn sức khỏe của quý khách. Dưới đây là thông tin về các nhóm nguyên liệu cốt lõi và cảnh báo dị ứng thực phẩm:',
+            'detail.ingredients_title': 'Nhóm Nguyên Liệu Chính:',
+            'detail.advisory_title': 'Khuyến Nghị Dành Cho Khách Hàng:',
+            'detail.advisory_desc': 'Nếu quý khách có tiền sử dị ứng nghiêm trọng với sữa bò (Lactose), gluten lúa mì, trứng hoặc các loại hạt dinh dưỡng, vui lòng thông báo cho Barista hoặc lựa chọn phiên bản sữa yến mạch thuần chay trong mục Tùy Chỉnh phía trên.',
+            'detail.pairing_badge': 'Nghệ Thuật Ghép Vị Thượng Hạng',
             'detail.pairing_title': 'Gợi Ý Kết Hợp Hoàn Hảo (Artisanal Flavor Pairing)',
+            'detail.pairing_sub': 'Các chuyên gia pha chế UTECoffe đề xuất món dùng kèm tối ưu nhất để bùng nổ trọn vẹn tầng hương Terroir.',
+            'detail.pairing_btn': 'Xem Món',
             'detail.reviews_title': 'Cảm Nhận Từ Khách Hàng Thưởng Thức',
+            'detail.reviews_basis': 'Xếp hạng dựa trên trải nghiệm thực tế',
             'detail.reviews_sub': 'Chia Sẻ Cảm Nhận Của Bạn',
+            'detail.reviews_rating_label': 'Điểm đánh giá:',
+            'detail.reviews_comment_label': 'Cảm nhận hương vị chi tiết:',
+            'detail.reviews_placeholder': 'Ví dụ: Vị chua thanh rất êm, hương cam thơm bừng khi mở nắp...',
+            'detail.reviews_opt5': '5 / 5 — Tuyệt hảo',
+            'detail.reviews_opt4': '4 / 5 — Hài lòng',
+            'detail.reviews_opt3': '3 / 5 — Bình thường',
+            'detail.reviews_opt2': '2 / 5 — Chưa hài lòng',
+            'detail.reviews_opt1': '1 / 5 — Không đạt yêu cầu',
             'detail.reviews_submit': 'Gửi Đánh Giá Hương Vị',
+            'detail.badge_expert': 'Chuyên Gia Cà Phê',
+            'detail.badge_diamond': 'Hội Viên Kim Cương',
+            'detail.badge_verified': 'Khách Đã Mua',
+            'customizer.ice_hot': 'Uống Nóng',
+            'customizer.ice_none': 'Không Đá',
+            'customizer.ice_30': '30% Đá',
+            'customizer.ice_70': '70% Đá',
+            'customizer.ice_100': '100% Đá',
+            'customizer.sugar_100': '100% Chuẩn',
+            'customizer.sugar_70': '70% Ngọt Vừa',
+            'customizer.sugar_30': '30% Ít Ngọt',
+            'customizer.sugar_0': '0% Không Đường',
+            'customizer.milk_fresh': 'Sữa Đà Lạt (Mặc Định)',
+            'customizer.milk_oat': 'Sữa Yến Mạch Oatly (+12k)',
+            'customizer.milk_almond': 'Sữa Hạnh Nhân (+12k)',
+            'customizer.top_jelly': 'Thạch Cà Phê (+8k)',
+            'customizer.top_cheese': 'Kem Cheese Macchiato (+12k)',
+            'customizer.top_pearl': 'Trân Châu Trắng (+8k)',
+            'customizer.top_shot': 'Extra Double Shot (+15k)',
+            'login.placeholder_email': 'Email hoặc số điện thoại',
 
             // In Development Modal
             'in_dev.title': 'Thông Báo Trải Nghiệm',
@@ -680,7 +739,7 @@
             // Menu Details & Callout
             'menu.hero_desc': 'Savor exquisite flavor profiles from 1,600m Cau Dat highlands and ancient tea estates. Each batch is micro-roasted by Master Roasters to honor its terroir.',
             'menu.search_placeholder': 'Search specialty coffee, artisan tea, cold brew, pastries...',
-            'menu.taste_btn': '✨ AI Cupping Experience: Find Your Coffee Match (Sensory Matcher)',
+            'menu.taste_btn': 'AI Cupping Experience: Find Your Coffee Match (Sensory Matcher)',
             'menu.taste_title': 'Sensory Flavor Profiling (Vector Space Model)',
             'menu.taste_subtitle': 'Cosine Similarity algorithm matches your palate against SCA Cupping specs of artisanal micro-lots',
             'menu.taste_acidity': 'Acidity & Brightness',
@@ -710,6 +769,7 @@
             'stores.btn_gps': 'Find Nearest Roastery',
             'stores.open_now': 'Open Now',
             'stores.rating': '4.9 (420+ Reviews)',
+            'stores.reviews_label': 'Reviews',
             'stores.everyday': '(Open Daily)',
             'stores.wifi': 'High-Speed WiFi',
             'stores.parking': 'Complimentary Parking',
@@ -862,7 +922,7 @@
             'login.error': 'Invalid email or password!',
             'login.logout_msg': 'You have been securely signed out.',
             'login.email_label': 'Email or Phone Number:',
-            'login.placeholder_email': 'admin@utecoffe.vn',
+            'login.placeholder_email': 'Email or phone number',
             'login.password_label': 'Password:',
             'login.forgot_password': 'Forgot password?',
             'login.btn_login': 'Sign In',
@@ -903,6 +963,25 @@
 
             // Detail Page
             'detail.terroir_title': 'Flavor Profile & Terroir Origin',
+            'detail.terroir_region_label': 'Origin / Estate:',
+            'detail.terroir_region_val': 'Cau Dat Highlands (1,600m)',
+            'detail.terroir_process_label': 'Processing Method:',
+            'detail.terroir_roast_label': 'Roast Profile:',
+            'detail.terroir_tea_region_label': 'Tea Estate:',
+            'detail.terroir_tea_ferment_label': 'Fermentation:',
+            'detail.terroir_tea_dry_label': 'Drying Technique:',
+            'detail.terroir_pastry_ing_label': 'Signature Butter:',
+            'detail.terroir_pastry_ferment_label': 'Proofing Time:',
+            'detail.terroir_pastry_bake_label': 'Baking Craft:',
+            'detail.taste_body': 'Body & Mouthfeel:',
+            'detail.taste_aroma': 'Aromatic Bouquet:',
+            'detail.taste_acid': 'Vibrant Acidity:',
+            'detail.taste_after': 'Sweet Aftertaste:',
+            'detail.note_caramel': '🍂 Toasted Caramel',
+            'detail.note_orange': '🍊 Sunkist Orange',
+            'detail.note_choco': '🍫 Dark Chocolate',
+            'detail.note_honey': '🍯 Wild Blossom Honey',
+            'detail.reviews_unit': 'reviews',
             'detail.available': 'Ready to Brew',
             'detail.price_label': 'Tasting Price:',
             'detail.club_earn': 'Earn +10% UTEClub Points',
@@ -910,11 +989,49 @@
             'detail.guarantee_fresh': 'Freshly Handcrafted to Order',
             'detail.guarantee_delivery': 'Thermal 30-Min Express Delivery',
             'detail.story_title': 'Artisan Heritage & Craft Inspiration',
+            'detail.heritage_badge': 'Heritage & Craft',
+            'detail.heritage_sub': '• Bespoke Small-Batch Craftsmanship',
+            'detail.safety_badge': 'Allergen & Dietary Transparency',
             'detail.allergen_title': 'Ingredients & Allergen Transparency',
+            'detail.allergen_intro': 'UTECoffe values transparency and your well-being. Below are the core ingredients and allergen notes for this craft creation:',
+            'detail.ingredients_title': 'Core Ingredient Groups:',
+            'detail.advisory_title': 'Guest Dietary Advisory:',
+            'detail.advisory_desc': 'If you have sensitivities to dairy (lactose), wheat gluten, eggs, or nuts, please inform our Barista or select Oatly oat milk in the customizer above.',
+            'detail.pairing_badge': 'Curated Artisanal Pairing',
             'detail.pairing_title': 'Artisanal Flavor Pairing Recommendations',
+            'detail.pairing_sub': 'Recommended by UTECoffe Master Roasters to elevate the tasting harmony of your beverage.',
+            'detail.pairing_btn': 'View Item',
             'detail.reviews_title': 'Guest Tasting Notes & Reviews',
+            'detail.reviews_basis': 'Average rating from verified tastings',
             'detail.reviews_sub': 'Share Your Tasting Note',
+            'detail.reviews_rating_label': 'Tasting Score:',
+            'detail.reviews_comment_label': 'Detailed Tasting Impressions:',
+            'detail.reviews_placeholder': 'e.g., Bright citrus acidity with sweet wild honey finish...',
+            'detail.reviews_opt5': '5 / 5 — Exceptional',
+            'detail.reviews_opt4': '4 / 5 — Satisfied',
+            'detail.reviews_opt3': '3 / 5 — Balanced',
+            'detail.reviews_opt2': '2 / 5 — Below Expectations',
+            'detail.reviews_opt1': '1 / 5 — Needs Improvement',
             'detail.reviews_submit': 'Submit Tasting Review',
+            'detail.badge_expert': 'Coffee Specialist',
+            'detail.badge_diamond': 'Diamond Member',
+            'detail.badge_verified': 'Verified Guest',
+            'customizer.ice_hot': 'Hot Serve',
+            'customizer.ice_none': 'No Ice',
+            'customizer.ice_30': '30% Ice',
+            'customizer.ice_70': '70% Ice',
+            'customizer.ice_100': '100% Ice',
+            'customizer.sugar_100': '100% Regular',
+            'customizer.sugar_70': '70% Less Sweet',
+            'customizer.sugar_30': '30% Light Sweet',
+            'customizer.sugar_0': '0% Unsweetened',
+            'customizer.milk_fresh': 'Dalat Fresh Milk (Default)',
+            'customizer.milk_oat': 'Oatly Oat Milk (+$0.50)',
+            'customizer.milk_almond': 'Almond Milk (+$0.50)',
+            'customizer.top_jelly': 'Coffee Jelly (+$0.35)',
+            'customizer.top_cheese': 'Cheese Macchiato Foam (+$0.50)',
+            'customizer.top_pearl': 'Crystal Boba (+$0.35)',
+            'customizer.top_shot': 'Extra Double Shot (+$0.60)',
 
             // In Development Modal
             'in_dev.title': 'Experience Notice',
@@ -1304,8 +1421,34 @@
             }
         });
 
-        // Update document lang attribute
+        // Update document lang & localized page title
         document.documentElement.setAttribute('lang', lang);
+        if (!document.documentElement.getAttribute('data-vi-title')) {
+            document.documentElement.setAttribute('data-vi-title', document.title);
+        }
+        if (lang === 'en') {
+            const p = window.location.pathname.replace(/\/$/, '') || '/';
+            const titleMap = {
+                '/': 'Home - UTECoffe Specialty Tea & Coffee Roastery',
+                '/menu': 'Specialty Coffee & Tea Menu - UTECoffe Specialty Roastery',
+                '/story': 'Brand Heritage & Craft - UTECoffe Specialty Roastery',
+                '/reservation': 'Online Table Reservations - UTECoffe Specialty Roastery',
+                '/stores': 'Flagship Roasteries - UTECoffe Specialty Roastery',
+                '/cart': 'Your Beverage Cart - UTECoffe Specialty Roastery',
+                '/checkout': 'Secure Order Checkout - UTECoffe Specialty Roastery',
+                '/uteclub': 'UTEClub Loyalty Privileges - UTECoffe Specialty Roastery',
+                '/auth/login': 'Member Sign In - UTECoffe',
+                '/auth/register': 'Join UTEClub - UTECoffe'
+            };
+            if (titleMap[p]) {
+                document.title = titleMap[p];
+            } else if (p.startsWith('/menu/')) {
+                const h1 = document.querySelector('.product-title-text');
+                document.title = (h1 ? h1.textContent.trim() : 'Beverage Detail') + ' - UTECoffe Specialty Roastery';
+            }
+        } else {
+            document.title = document.documentElement.getAttribute('data-vi-title') || document.title;
+        }
 
         // Notify page-specific listeners
         window.dispatchEvent(new CustomEvent('utecoffe:langchange', { detail: { lang } }));
@@ -1348,8 +1491,8 @@
         if (!counters.length) return;
 
         const observerOptions = {
-            threshold: 0.25,
-            rootMargin: '0px 0px -40px 0px'
+            threshold: 0.1,
+            rootMargin: '0px 0px 40px 0px'
         };
 
         const counterObserver = new IntersectionObserver((entries, observer) => {
@@ -1362,16 +1505,25 @@
             });
         }, observerOptions);
 
-        counters.forEach(counter => counterObserver.observe(counter));
+        counters.forEach(counter => {
+            const rect = counter.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0) {
+                animateCounter(counter);
+            } else {
+                counterObserver.observe(counter);
+            }
+        });
     }
 
     function animateCounter(el) {
+        if (el.dataset.counted === '1') return;
+        el.dataset.counted = '1';
         const targetValue = parseFloat(el.getAttribute('data-counter')) || 0;
         const prefix = el.getAttribute('data-counter-prefix') || '';
         const suffix = el.getAttribute('data-counter-suffix') || '';
         const isDecimal = targetValue % 1 !== 0;
         const hasCommaFormat = el.getAttribute('data-counter-format') === 'comma';
-        const duration = parseInt(el.getAttribute('data-counter-duration')) || 1800; // ms
+        const duration = parseInt(el.getAttribute('data-counter-duration')) || 500; // crisp 0.5s
 
         const startTime = performance.now();
 
@@ -1391,7 +1543,6 @@
             }
 
             if (hasCommaFormat) {
-                // e.g. 1,600 or 1.600
                 formattedValue = formattedValue.toLocaleString('vi-VN');
             }
 

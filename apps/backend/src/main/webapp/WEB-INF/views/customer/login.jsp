@@ -35,7 +35,7 @@
                 
                 <div class="mb-3">
                     <label for="usernameInput" class="form-label text-gold small fw-bold" data-i18n="login.email_label">Email hoặc Số Điện Thoại:</label>
-                    <input type="text" id="usernameInput" name="username" class="form-control form-control-luxury" placeholder="Email hoặc số điện thoại" autocomplete="username" required autofocus>
+                    <input type="text" id="usernameInput" name="username" class="form-control form-control-luxury" placeholder="Email hoặc số điện thoại" data-i18n-placeholder="login.placeholder_email" autocomplete="username" required autofocus>
                 </div>
 
                 <div class="mb-4">

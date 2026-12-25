@@ -412,7 +412,17 @@ h1, h2, h3, h4, h5, h6, .font-serif {
    Luxury Buttons
    ========================================================================== */
 .btn-gold {
-    background: var(--gold-300);
+    --bs-btn-color: #12100E;
+    --bs-btn-bg: var(--gold-300);
+    --bs-btn-border-color: var(--gold-300);
+    --bs-btn-hover-color: #12100E;
+    --bs-btn-hover-bg: var(--gold-200);
+    --bs-btn-hover-border-color: var(--gold-200);
+    --bs-btn-active-color: #12100E;
+    --bs-btn-active-bg: var(--gold-300);
+    --bs-btn-active-border-color: var(--gold-300);
+    background: var(--gold-gradient) !important;
+    background-color: var(--gold-300) !important;
     color: #12100E !important;
     font-family: var(--font-body);
     font-size: 0.88rem;
@@ -430,14 +440,24 @@ h1, h2, h3, h4, h5, h6, .font-serif {
     gap: 0.5rem;
 }
 
-[data-theme="light"] .btn-gold {
-    color: #FFFFFF !important;
+.btn-gold:hover,
+.btn-gold:active,
+.btn-gold.active {
+    background: var(--gold-gradient) !important;
+    background-color: var(--gold-200) !important;
+    color: #12100E !important;
 }
 
-.btn-gold:hover {
-    background: var(--gold-200);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+[data-theme="light"] .btn-gold,
+[data-theme="light"] .btn-gold:hover,
+[data-theme="light"] .btn-gold:active,
+[data-theme="light"] .btn-gold.active {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--gold-300);
+    background: var(--gold-gradient) !important;
+    background-color: var(--gold-300) !important;
+    color: #FFFFFF !important;
 }
 
 .btn-outline-gold {
@@ -708,12 +728,20 @@ h1, h2, h3, h4, h5, h6, .font-serif {
 }
 
 select.form-select.form-control-luxury {
+    height: 46px;
+    min-height: 46px;
     padding-right: 2.5rem;
     cursor: pointer;
-    text-overflow: ellipsis;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
 }
 
 select.form-select-sm.form-control-luxury {
+    height: 38px;
     min-height: 38px;
     padding: 0.35rem 2.25rem 0.35rem 0.85rem;
     font-size: 0.85rem;

@@ -68,8 +68,8 @@
                             <span class="badge bg-espresso border border-gold text-gold position-absolute top-0 end-0 m-3 px-2 py-1 rounded-2 small">
                                 <i class="fa-solid fa-star text-gold me-1"></i>
                                 <c:choose>
-                                    <c:when test="${districtKey == 'quan1'}"><span>4.8 (350+ Đánh giá)</span></c:when>
-                                    <c:when test="${districtKey == 'binhthanh'}"><span>4.9 (290+ Đánh giá)</span></c:when>
+                                    <c:when test="${districtKey == 'quan1'}"><span>4.8 (350+ <span data-i18n="stores.reviews_label">Đánh giá</span>)</span></c:when>
+                                    <c:when test="${districtKey == 'binhthanh'}"><span>4.9 (290+ <span data-i18n="stores.reviews_label">Đánh giá</span>)</span></c:when>
                                     <c:otherwise><span data-i18n="stores.rating">4.9 (420+ Đánh giá)</span></c:otherwise>
                                 </c:choose>
                             </span>
