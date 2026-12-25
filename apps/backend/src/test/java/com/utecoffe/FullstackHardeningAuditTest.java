@@ -360,6 +360,13 @@ class FullstackHardeningAuditTest {
         assertNotNull(respId);
         assertFalse(respId.contains("\n") || respId.contains("/") || respId.contains("."));
         assertNull(org.slf4j.MDC.get("requestId"), "MDC must always be cleared after request finishes");
+
+        assertEquals("/reservation?success=true",
+                com.utecoffe.config.RequestCorrelationFilter.toRelativeInternalRedirect(
+                        "https://utecoffe-platform.onrender.com/reservation?success=true", "localhost"));
+        assertEquals("https://sandbox.vnpayment.vn/pay?id=1",
+                com.utecoffe.config.RequestCorrelationFilter.toRelativeInternalRedirect(
+                        "https://sandbox.vnpayment.vn/pay?id=1", "utecoffe-platform.onrender.com"));
     }
 
     @Test
