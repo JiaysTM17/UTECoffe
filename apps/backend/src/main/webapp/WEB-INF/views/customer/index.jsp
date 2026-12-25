@@ -63,7 +63,7 @@
                         <div class="col-sm-4 col-6">
                             <div class="hero-stat-card">
                                 <h3 class="font-serif text-gold fw-bold mb-1">
-                                    <span class="counter-metric" data-counter="3" data-counter-suffix="">03</span>
+                                    <span class="counter-metric" data-counter="3" data-counter-pad="2" data-counter-suffix="">03</span>
                                 </h3>
                                 <div class="text-secondary text-uppercase font-accent fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.08em;" data-i18n="hero.stat3_label">
                                     Cửa Hàng Flagship

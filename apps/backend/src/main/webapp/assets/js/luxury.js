@@ -477,6 +477,37 @@
             'detail.guarantee_fresh': 'Pha Chế Thủ Công Tươi Mới',
             'detail.guarantee_delivery': 'Giao Siêu Tốc Giữ Nhiệt 30\'',
             'detail.story_title': 'Câu Chuyện Nghệ Nhân & Nguồn Cảm Hứng',
+            'detail.story_hl1_title': 'Kiểm Soát Chuẩn Mực',
+            'detail.story_hl1_desc': 'Nhiệt độ nước và áp suất pha chế được căn chỉnh vi mô tới từng giây để bộc lộ tầng hương cao nhất.',
+            'detail.story_hl2_title': 'Nguyên Liệu Độc Bản',
+            'detail.story_hl2_desc': 'Nguồn nông sản và trái cây địa phương đạt chuẩn canh tác hữu cơ bền vững, không hóa chất.',
+            'detail.allergen_coffee_caffeine': 'Chứa Caffeine Tự Nhiên',
+            'detail.allergen_coffee_vegan': 'Thuần Thực Vật (Black Coffee)',
+            'detail.allergen_coffee_dairy': 'Chứa Lactose (Đổi Yến Mạch Được)',
+            'detail.allergen_coffee_egg': 'Chứa Lòng Đỏ Trứng Gà',
+            'detail.allergen_coffee_pure': 'Không Phẩm Màu & Hương Liệu',
+            'detail.allergen_tea_nocaf': '100% Caffeine-Free (Không Caffeine)',
+            'detail.allergen_tea_lowcaf': 'Caffeine Thấp (Thanh Lọc)',
+            'detail.allergen_tea_dairy': 'Chứa Sữa & Kem Phô Mai',
+            'detail.allergen_tea_vegan': 'Thuần Chay (Vegan Friendly)',
+            'detail.allergen_tea_fruit': '100% Trái Cây Tự Nhiên',
+            'detail.allergen_pastry_gluten': 'Chứa Gluten (Bột Mì)',
+            'detail.allergen_pastry_dairy': 'Chứa Sữa & Bơ Pháp (Dairy)',
+            'detail.allergen_pastry_egg': 'Có Trứng Thanh Trùng',
+            'detail.allergen_pastry_notrans': '0% Mỡ Trừ (Trans-Fat)',
+            'detail.ing_coffee_1': '100% Hạt cà phê Specialty Arabica & Robusta hái chín từ thổ nhưỡng Cầu Đất (1.600m).',
+            'detail.ing_coffee_2': 'Nước khoáng tinh khiết tiêu chuẩn Specialty Coffee Association (SCA).',
+            'detail.ing_coffee_3': 'Sữa tươi thanh trùng Đà Lạt Milk nguyên kem (hoặc sữa yến mạch Oatly Thụy Điển thuần chay).',
+            'detail.ing_coffee_4': 'Nguyên liệu phụ trợ tự nhiên: muối biển hầm caramel, nước cốt dừa Bến Tre tươi, trứng gà sạch.',
+            'detail.ing_tea_1': 'Lá trà búp thượng hạng (Oolong nướng Mộc Châu, Trà hoa sen Tây Hồ, Trà nhài hữu cơ).',
+            'detail.ing_tea_2': 'Trái cây tươi dầm nguyên chất (bưởi hồng Ruby, dâu tây Đà Lạt, đào, vải, mãng cầu).',
+            'detail.ing_tea_3': 'Mật ong hoa rừng tự nhiên và nước khoáng tinh lọc đa tầng.',
+            'detail.ing_tea_4': 'Lớp foam béo ngậy chế tác từ kem tươi phô mai tiệt trùng (với các dòng Macchiato).',
+            'detail.ing_pastry_1': 'Bột lúa mì chuyên dụng cho bánh nướng thủ công.',
+            'detail.ing_pastry_2': '100% Bơ lạt tinh khiết Elle & Vire cao cấp từ vùng Normandy (Pháp).',
+            'detail.ing_pastry_3': 'Đường mía tự nhiên, men sống tự nhiên ủ men chậm, muối biển tinh khiết.',
+            'detail.ing_pastry_4': 'Tùy món: Socola Bỉ nguyên chất, phô mai Cheddar/Mascarpone, dâu tây hoặc thịt nguội Jambon.',
+            'detail.pairing_match_word': 'Hòa Hợp',
             'detail.heritage_badge': 'Heritage & Craft',
             'detail.heritage_sub': '• Tuyệt Phẩm Chế Tác Độc Bản',
             'detail.safety_badge': 'An Toàn & Sức Khỏe',
@@ -989,6 +1020,37 @@
             'detail.guarantee_fresh': 'Freshly Handcrafted to Order',
             'detail.guarantee_delivery': 'Thermal 30-Min Express Delivery',
             'detail.story_title': 'Artisan Heritage & Craft Inspiration',
+            'detail.story_hl1_title': 'Precision Extraction',
+            'detail.story_hl1_desc': 'Brew water temperature and pressure are micro-calibrated down to the second to express peak aromatics.',
+            'detail.story_hl2_title': 'Single-Estate Ingredients',
+            'detail.story_hl2_desc': 'Sustainably grown local produce and single-estate harvests with zero artificial additives.',
+            'detail.allergen_coffee_caffeine': 'Natural Caffeine',
+            'detail.allergen_coffee_vegan': 'Plant-Based (Black Coffee)',
+            'detail.allergen_coffee_dairy': 'Contains Dairy (Oat Milk Swappable)',
+            'detail.allergen_coffee_egg': 'Contains Egg Yolk',
+            'detail.allergen_coffee_pure': 'Zero Artificial Flavors or Colors',
+            'detail.allergen_tea_nocaf': '100% Caffeine-Free',
+            'detail.allergen_tea_lowcaf': 'Low Caffeine (Refreshing)',
+            'detail.allergen_tea_dairy': 'Contains Milk & Cream Cheese',
+            'detail.allergen_tea_vegan': 'Vegan Friendly',
+            'detail.allergen_tea_fruit': '100% Real Fruit Infusion',
+            'detail.allergen_pastry_gluten': 'Contains Gluten (Wheat Flour)',
+            'detail.allergen_pastry_dairy': 'Contains French Butter & Dairy',
+            'detail.allergen_pastry_egg': 'Contains Pasteurized Egg',
+            'detail.allergen_pastry_notrans': '0% Trans-Fat',
+            'detail.ing_coffee_1': '100% ripe-harvested Specialty Arabica & Robusta beans from Cau Dat highlands (1,600m).',
+            'detail.ing_coffee_2': 'Multi-stage purified mineral water meeting SCA brewing water standards.',
+            'detail.ing_coffee_3': 'Fresh pasteurized Dalat Milk (or plant-based Swedish Oatly oat milk).',
+            'detail.ing_coffee_4': 'Natural accents: sea-salt caramel, fresh Ben Tre young coconut cream, or farm-fresh eggs.',
+            'detail.ing_tea_1': 'Whole-leaf artisan teas (charcoal-roasted Moc Chau Oolong, Tay Ho lotus tea, organic jasmine).',
+            'detail.ing_tea_2': 'Freshly muddled natural fruits (Ruby grapefruit, Dalat strawberries, peach, lychee, soursop).',
+            'detail.ing_tea_3': 'Raw wildflower honey and multi-stage purified mountain mineral water.',
+            'detail.ing_tea_4': 'Velvety salted cheese macchiato crown crafted from pasteurized cream cheese.',
+            'detail.ing_pastry_1': 'Artisan French pastry wheat flour milled for laminated dough.',
+            'detail.ing_pastry_2': '100% pure Elle & Vire Normandy gourmet unsalted butter.',
+            'detail.ing_pastry_3': 'Natural cane sugar, slow wild-yeast levain, and fine sea salt.',
+            'detail.ing_pastry_4': 'Select fillings: Belgian couverture chocolate, Cheddar/Mascarpone cheese, strawberries, or ham.',
+            'detail.pairing_match_word': 'Harmony',
             'detail.heritage_badge': 'Heritage & Craft',
             'detail.heritage_sub': '• Bespoke Small-Batch Craftsmanship',
             'detail.safety_badge': 'Allergen & Dietary Transparency',
@@ -1421,6 +1483,43 @@
             }
         });
 
+        // Translate Detail Story & Pairing Descriptions
+        document.querySelectorAll('.detail-story-body').forEach(el => {
+            if (!el.getAttribute('data-vi-html')) {
+                el.setAttribute('data-vi-html', el.innerHTML);
+            }
+            if (lang === 'en') {
+                const cat = el.getAttribute('data-cat') || '1';
+                const prodNameEl = document.querySelector('h1.product-title-text');
+                const prodName = prodNameEl ? prodNameEl.textContent.trim() : 'this signature creation';
+                if (cat === '2') {
+                    el.innerHTML = 'Each whole tea leaf in <strong>' + prodName + '</strong> begins at dawn across the mist-blanketed hillsides of Moc Chau and ancient lotus ponds of Tay Ho. Our tea masters hand-pick tender buds and pan-fire them gently to lock in delicate white down and pure floral aromatics, harmonizing traditional serenity with contemporary craft.';
+                } else if (cat === '3') {
+                    el.innerHTML = 'Born inside our French artisanal bakery kitchen, every batch of <strong>' + prodName + '</strong> celebrates patience and French culinary heritage. Laminated exclusively with imported Elle &amp; Vire Normandy butter and slow-fermented 24–36 hours, each bake achieves a shattering golden crust with a rich, honeycombed crumb.';
+                } else {
+                    el.innerHTML = '<strong>' + prodName + '</strong> originates from volcanic basalt slopes in Cau Dat highlands (Lam Dong) at 1,600m altitude. 100% ripe-picked red cherries undergo slow Honey Process drying to preserve vibrant fruit sweetness, before small-batch roasting on our precision drum roaster to highlight caramel, citrus blossom, and a clean honeyed finish.';
+                }
+            } else {
+                el.innerHTML = el.getAttribute('data-vi-html');
+            }
+        });
+
+        document.querySelectorAll('.pairing-reason-text').forEach(el => {
+            if (!el.getAttribute('data-vi-text')) {
+                el.setAttribute('data-vi-text', el.textContent.trim());
+            }
+            if (lang === 'en') {
+                const viText = el.getAttribute('data-vi-text');
+                const map = {
+                    'Hương thơm rang mộc tinh tế nâng đỡ vị ngọt thanh của bánh nướng thủ công thượng hạng.': 'Subtle artisanal roast aromatics lift and balance the delicate sweetness of warm handmade pastry.',
+                    'Sự tương phản giữa vị béo ngậy bơ Pháp và độ chua sáng tự nhiên từ hạt Arabica Cầu Đất.': 'Rich Normandy butter pastry contrasts cleanly with the bright citrus acidity of Cau Dat Arabica.'
+                };
+                el.textContent = map[viText] || 'Balanced flavor harmony curated by UTECoffe Master Roasters to complement your tasting flight.';
+            } else {
+                el.textContent = el.getAttribute('data-vi-text');
+            }
+        });
+
         // Update document lang & localized page title
         document.documentElement.setAttribute('lang', lang);
         if (!document.documentElement.getAttribute('data-vi-title')) {
@@ -1523,9 +1622,20 @@
         const suffix = el.getAttribute('data-counter-suffix') || '';
         const isDecimal = targetValue % 1 !== 0;
         const hasCommaFormat = el.getAttribute('data-counter-format') === 'comma';
+        const padLength = parseInt(el.getAttribute('data-counter-pad')) || 0;
         const duration = parseInt(el.getAttribute('data-counter-duration')) || 500; // crisp 0.5s
 
         const startTime = performance.now();
+
+        function formatCounterVal(val, final) {
+            let formatted = isDecimal ? val.toFixed(1) : (final ? val : Math.floor(val));
+            if (hasCommaFormat) {
+                formatted = formatted.toLocaleString('vi-VN');
+            } else if (padLength > 0) {
+                formatted = String(formatted).padStart(padLength, '0');
+            }
+            return formatted;
+        }
 
         function updateCounter(currentTime) {
             const elapsed = currentTime - startTime;
@@ -1535,27 +1645,12 @@
             const easeProgress = 1 - Math.pow(1 - progress, 3);
             const currentValue = targetValue * easeProgress;
 
-            let formattedValue;
-            if (isDecimal) {
-                formattedValue = currentValue.toFixed(1);
-            } else {
-                formattedValue = Math.floor(currentValue);
-            }
-
-            if (hasCommaFormat) {
-                formattedValue = formattedValue.toLocaleString('vi-VN');
-            }
-
-            el.textContent = prefix + formattedValue + suffix;
+            el.textContent = prefix + formatCounterVal(currentValue, false) + suffix;
 
             if (progress < 1) {
                 requestAnimationFrame(updateCounter);
             } else {
-                let finalFormatted = isDecimal ? targetValue.toFixed(1) : targetValue;
-                if (hasCommaFormat) {
-                    finalFormatted = finalFormatted.toLocaleString('vi-VN');
-                }
-                el.textContent = prefix + finalFormatted + suffix;
+                el.textContent = prefix + formatCounterVal(targetValue, true) + suffix;
             }
         }
 

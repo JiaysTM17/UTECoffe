@@ -740,6 +740,10 @@ select.form-select.form-control-luxury {
     appearance: none !important;
 }
 
+select.form-select.form-control-luxury::picker-icon {
+    display: none !important;
+}
+
 select.form-select-sm.form-control-luxury {
     height: 38px;
     min-height: 38px;

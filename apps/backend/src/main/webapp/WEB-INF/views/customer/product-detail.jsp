@@ -551,7 +551,7 @@
                         Câu Chuyện Nghệ Nhân &amp; Nguồn Cảm Hứng
                     </h3>
 
-                    <p class="text-secondary leading-relaxed mb-4" style="line-height: 1.8;">
+                    <p class="text-secondary leading-relaxed mb-4 detail-story-body" data-cat="${product.category.id}" style="line-height: 1.8;">
                         <c:choose>
                             <c:when test="${product.category.id == 2}">
                                 Mỗi búp trà trong <strong>${product.name}</strong> bắt đầu từ những sớm tinh sương trên những triền đồi bạt ngàn sương mù tại Mộc Châu và vùng đầm sen cổ Tây Hồ. Các nghệ nhân UTECoffe tuyển chọn thủ công từng lá trà non một tôm hai lá, sao trên chảo gang truyền thống để giữ trọn vẹn lớp mao trắng và hương hoa tự nhiên tinh tế. Sự hòa quyện nhịp nhàng giữa chất thanh tao cổ truyền và nghệ thuật pha chế đương đại mang đến trải nghiệm thưởng trà sâu lắng, an yên cho tâm hồn.
@@ -570,9 +570,9 @@
                         <div class="col-sm-6">
                             <div class="p-3 rounded-3 bg-espresso border border-gold-subtle h-100">
                                 <div class="text-gold fw-bold small mb-1">
-                                    <i class="fa-solid fa-temperature-arrow-up me-1"></i> Kiểm Soát Chuẩn Mực
+                                    <i class="fa-solid fa-temperature-arrow-up me-1"></i> <span data-i18n="detail.story_hl1_title">Kiểm Soát Chuẩn Mực</span>
                                 </div>
-                                <div class="text-secondary small">
+                                <div class="text-secondary small" data-i18n="detail.story_hl1_desc">
                                     Nhiệt độ nước và áp suất pha chế được căn chỉnh vi mô tới từng giây để bộc lộ tầng hương cao nhất.
                                 </div>
                             </div>
@@ -580,9 +580,9 @@
                         <div class="col-sm-6">
                             <div class="p-3 rounded-3 bg-espresso border border-gold-subtle h-100">
                                 <div class="text-gold fw-bold small mb-1">
-                                    <i class="fa-solid fa-gem me-1"></i> Nguyên Liệu Độc Bản
+                                    <i class="fa-solid fa-gem me-1"></i> <span data-i18n="detail.story_hl2_title">Nguyên Liệu Độc Bản</span>
                                 </div>
-                                <div class="text-secondary small">
+                                <div class="text-secondary small" data-i18n="detail.story_hl2_desc">
                                     Nguồn nông sản và trái cây địa phương đạt chuẩn canh tác hữu cơ bền vững, không hóa chất.
                                 </div>
                             </div>
@@ -611,70 +611,70 @@
                         <c:choose>
                             <c:when test="${product.category.id == 3}">
                                 <span class="badge bg-espresso border border-warning text-warning small py-1 px-2">
-                                    <i class="fa-solid fa-wheat-awn me-1"></i> Chứa Gluten (Bột Mì)
+                                    <i class="fa-solid fa-wheat-awn me-1"></i> <span data-i18n="detail.allergen_pastry_gluten">Chứa Gluten (Bột Mì)</span>
                                 </span>
                                 <span class="badge bg-espresso border border-info text-info small py-1 px-2">
-                                    <i class="fa-solid fa-cow me-1"></i> Chứa Sữa &amp; Bơ Pháp (Dairy)
+                                    <i class="fa-solid fa-cow me-1"></i> <span data-i18n="detail.allergen_pastry_dairy">Chứa Sữa &amp; Bơ Pháp (Dairy)</span>
                                 </span>
                                 <span class="badge bg-espresso border border-light text-secondary small py-1 px-2">
-                                    <i class="fa-solid fa-egg me-1"></i> Có Trứng Thanh Trùng
+                                    <i class="fa-solid fa-egg me-1"></i> <span data-i18n="detail.allergen_pastry_egg">Có Trứng Thanh Trùng</span>
                                 </span>
                                 <span class="badge bg-espresso border border-success text-success small py-1 px-2">
-                                    <i class="fa-solid fa-ban me-1"></i> 0% Mỡ Trừ (Trans-Fat)
+                                    <i class="fa-solid fa-ban me-1"></i> <span data-i18n="detail.allergen_pastry_notrans">0% Mỡ Trừ (Trans-Fat)</span>
                                 </span>
                             </c:when>
                             <c:when test="${product.category.id == 2}">
                                 <c:choose>
                                     <c:when test="${product.slug.contains('cuc-la-ma')}">
                                         <span class="badge bg-espresso border border-success text-success small py-1 px-2">
-                                            <i class="fa-solid fa-moon me-1"></i> 100% Caffeine-Free (Không Caffeine)
+                                            <i class="fa-solid fa-moon me-1"></i> <span data-i18n="detail.allergen_tea_nocaf">100% Caffeine-Free (Không Caffeine)</span>
                                         </span>
                                     </c:when>
                                     <c:otherwise>
                                         <span class="badge bg-espresso border border-secondary text-gold small py-1 px-2">
-                                            <i class="fa-solid fa-feather me-1"></i> Caffeine Thấp (Thanh Lọc)
+                                            <i class="fa-solid fa-feather me-1"></i> <span data-i18n="detail.allergen_tea_lowcaf">Caffeine Thấp (Thanh Lọc)</span>
                                         </span>
                                     </c:otherwise>
                                 </c:choose>
                                 <c:choose>
                                     <c:when test="${product.slug.contains('kem') or product.slug.contains('macchiato') or product.slug.contains('sua') or product.slug.contains('latte')}">
                                         <span class="badge bg-espresso border border-info text-info small py-1 px-2">
-                                            <i class="fa-solid fa-cheese me-1"></i> Chứa Sữa &amp; Kem Phô Mai
+                                            <i class="fa-solid fa-cheese me-1"></i> <span data-i18n="detail.allergen_tea_dairy">Chứa Sữa &amp; Kem Phô Mai</span>
                                         </span>
                                     </c:when>
                                     <c:otherwise>
                                         <span class="badge bg-espresso border border-success text-success small py-1 px-2">
-                                            <i class="fa-solid fa-seedling me-1"></i> Thuần Chay (Vegan Friendly)
+                                            <i class="fa-solid fa-seedling me-1"></i> <span data-i18n="detail.allergen_tea_vegan">Thuần Chay (Vegan Friendly)</span>
                                         </span>
                                     </c:otherwise>
                                 </c:choose>
                                 <span class="badge bg-espresso border border-success text-success small py-1 px-2">
-                                    <i class="fa-solid fa-apple-whole me-1"></i> 100% Trái Cây Tự Nhiên
+                                    <i class="fa-solid fa-apple-whole me-1"></i> <span data-i18n="detail.allergen_tea_fruit">100% Trái Cây Tự Nhiên</span>
                                 </span>
                             </c:when>
                             <c:otherwise>
                                 <span class="badge bg-espresso border border-warning text-warning small py-1 px-2">
-                                    <i class="fa-solid fa-bolt me-1"></i> Chứa Caffeine Tự Nhiên
+                                    <i class="fa-solid fa-bolt me-1"></i> <span data-i18n="detail.allergen_coffee_caffeine">Chứa Caffeine Tự Nhiên</span>
                                 </span>
                                 <c:choose>
                                     <c:when test="${product.slug.contains('latte') or product.slug.contains('bac-xiu') or product.slug.contains('flat-white') or product.slug.contains('muoi')}">
                                         <span class="badge bg-espresso border border-info text-info small py-1 px-2">
-                                            <i class="fa-solid fa-cow me-1"></i> Chứa Lactose (Đổi Yến Mạch Được)
+                                            <i class="fa-solid fa-cow me-1"></i> <span data-i18n="detail.allergen_coffee_dairy">Chứa Lactose (Đổi Yến Mạch Được)</span>
                                         </span>
                                     </c:when>
                                     <c:when test="${product.slug.contains('trung')}">
                                         <span class="badge bg-espresso border border-warning text-warning small py-1 px-2">
-                                            <i class="fa-solid fa-egg me-1"></i> Chứa Lòng Đỏ Trứng Gà
+                                            <i class="fa-solid fa-egg me-1"></i> <span data-i18n="detail.allergen_coffee_egg">Chứa Lòng Đỏ Trứng Gà</span>
                                         </span>
                                     </c:when>
                                     <c:otherwise>
                                         <span class="badge bg-espresso border border-success text-success small py-1 px-2">
-                                            <i class="fa-solid fa-seedling me-1"></i> Thuần Thực Vật (Black Coffee)
+                                            <i class="fa-solid fa-seedling me-1"></i> <span data-i18n="detail.allergen_coffee_vegan">Thuần Thực Vật (Black Coffee)</span>
                                         </span>
                                     </c:otherwise>
                                 </c:choose>
                                 <span class="badge bg-espresso border border-gold text-gold small py-1 px-2">
-                                    <i class="fa-solid fa-circle-check me-1"></i> Không Phẩm Màu &amp; Hương Liệu
+                                    <i class="fa-solid fa-circle-check me-1"></i> <span data-i18n="detail.allergen_coffee_pure">Không Phẩm Màu &amp; Hương Liệu</span>
                                 </span>
                             </c:otherwise>
                         </c:choose>
@@ -688,22 +688,22 @@
                         <ul class="text-secondary small mb-0 ps-3" style="line-height: 1.7;">
                             <c:choose>
                                 <c:when test="${product.category.id == 3}">
-                                    <li>Bột lúa mì chuyên dụng cho bánh nướng thủ công.</li>
-                                    <li>100% Bơ lạt tinh khiết Elle &amp; Vire cao cấp từ vùng Normandy (Pháp).</li>
-                                    <li>Đường mía tự nhiên, men sống tự nhiên ủ men chậm, muối biển tinh khiết.</li>
-                                    <li>Tùy món: Socola Bỉ nguyên chất, phô mai Cheddar/Mascarpone, dâu tây hoặc thịt nguội Jambon.</li>
+                                    <li data-i18n="detail.ing_pastry_1">Bột lúa mì chuyên dụng cho bánh nướng thủ công.</li>
+                                    <li data-i18n="detail.ing_pastry_2">100% Bơ lạt tinh khiết Elle &amp; Vire cao cấp từ vùng Normandy (Pháp).</li>
+                                    <li data-i18n="detail.ing_pastry_3">Đường mía tự nhiên, men sống tự nhiên ủ men chậm, muối biển tinh khiết.</li>
+                                    <li data-i18n="detail.ing_pastry_4">Tùy món: Socola Bỉ nguyên chất, phô mai Cheddar/Mascarpone, dâu tây hoặc thịt nguội Jambon.</li>
                                 </c:when>
                                 <c:when test="${product.category.id == 2}">
-                                    <li>Lá trà búp thượng hạng (Oolong nướng Mộc Châu, Trà hoa sen Tây Hồ, Trà nhài hữu cơ).</li>
-                                    <li>Trái cây tươi dầm nguyên chất (bưởi hồng Ruby, dâu tây Đà Lạt, đào, vải, mãng cầu).</li>
-                                    <li>Mật ong hoa rừng tự nhiên và nước khoáng tinh lọc đa tầng.</li>
-                                    <li>Lớp foam béo ngậy chế tác từ kem tươi phô mai tiệt trùng (với các dòng Macchiato).</li>
+                                    <li data-i18n="detail.ing_tea_1">Lá trà búp thượng hạng (Oolong nướng Mộc Châu, Trà hoa sen Tây Hồ, Trà nhài hữu cơ).</li>
+                                    <li data-i18n="detail.ing_tea_2">Trái cây tươi dầm nguyên chất (bưởi hồng Ruby, dâu tây Đà Lạt, đào, vải, mãng cầu).</li>
+                                    <li data-i18n="detail.ing_tea_3">Mật ong hoa rừng tự nhiên và nước khoáng tinh lọc đa tầng.</li>
+                                    <li data-i18n="detail.ing_tea_4">Lớp foam béo ngậy chế tác từ kem tươi phô mai tiệt trùng (với các dòng Macchiato).</li>
                                 </c:when>
                                 <c:otherwise>
-                                    <li>100% Hạt cà phê Specialty Arabica &amp; Robusta hái chín từ thổ nhưỡng Cầu Đất (1.600m).</li>
-                                    <li>Nước khoáng tinh khiết tiêu chuẩn Specialty Coffee Association (SCA).</li>
-                                    <li>Sữa tươi thanh trùng Đà Lạt Milk nguyên kem (hoặc sữa yến mạch Oatly Thụy Điển thuần chay).</li>
-                                    <li>Nguyên liệu phụ trợ tự nhiên: muối biển hầm caramel, nước cốt dừa Bến Tre tươi, trứng gà sạch.</li>
+                                    <li data-i18n="detail.ing_coffee_1">100% Hạt cà phê Specialty Arabica &amp; Robusta hái chín từ thổ nhưỡng Cầu Đất (1.600m).</li>
+                                    <li data-i18n="detail.ing_coffee_2">Nước khoáng tinh khiết tiêu chuẩn Specialty Coffee Association (SCA).</li>
+                                    <li data-i18n="detail.ing_coffee_3">Sữa tươi thanh trùng Đà Lạt Milk nguyên kem (hoặc sữa yến mạch Oatly Thụy Điển thuần chay).</li>
+                                    <li data-i18n="detail.ing_coffee_4">Nguyên liệu phụ trợ tự nhiên: muối biển hầm caramel, nước cốt dừa Bến Tre tươi, trứng gà sạch.</li>
                                 </c:otherwise>
                             </c:choose>
                         </ul>
@@ -745,8 +745,8 @@
                                     <img src="${not empty pair.recommendedProduct.imageUrl ? pair.recommendedProduct.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80'}" 
                                          alt="${pair.recommendedProduct.name}" 
                                          class="w-100 h-100 object-fit-cover">
-                                    <span class="badge bg-gold text-dark position-absolute top-0 end-0 m-2 px-2 py-1 rounded-2 small fw-bold">
-                                        <fmt:formatNumber value="${pair.pairingScore * 100}" pattern="#0"/>% Hòa Hợp
+                                    <span class="badge bg-gold text-obsidian position-absolute top-0 end-0 m-2 px-2 py-1 rounded-2 small fw-bold">
+                                        <fmt:formatNumber value="${pair.pairingScore * 100}" pattern="#0"/>% <span data-i18n="detail.pairing_match_word">Hòa Hợp</span>
                                     </span>
                                 </div>
                                 <span class="badge bg-dark-roast text-gold border border-gold-subtle mb-2 align-self-start small font-accent" style="font-size: 0.7rem;">
@@ -757,7 +757,7 @@
                                         ${pair.recommendedProduct.name}
                                     </a>
                                 </h6>
-                                <p class="text-secondary small mb-3 flex-grow-1" style="font-size: 0.8rem; line-height: 1.6;">
+                                <p class="text-secondary small mb-3 flex-grow-1 pairing-reason-text" style="font-size: 0.8rem; line-height: 1.6;">
                                     ${pair.harmonyReason}
                                 </p>
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top border-gold-subtle">
@@ -796,7 +796,7 @@
                     <h6 class="font-serif fw-bold text-gold mb-3" data-i18n="detail.reviews_sub">Chia Sẻ Cảm Nhận Của Bạn</h6>
                     <form id="reviewForm" onsubmit="submitReview(event)">
                         <div class="row g-3 mb-3">
-                            <div class="col-sm-4">
+                            <div class="col-md-5 col-sm-6">
                                 <label class="form-label small text-gold" data-i18n="detail.reviews_rating_label">Điểm đánh giá:</label>
                                 <select class="form-select form-control-luxury" id="reviewRating">
                                     <option value="5" data-i18n="detail.reviews_opt5">5 / 5 — Tuyệt hảo</option>
@@ -806,7 +806,7 @@
                                     <option value="1" data-i18n="detail.reviews_opt1">1 / 5 — Không đạt yêu cầu</option>
                                 </select>
                             </div>
-                            <div class="col-sm-8">
+                            <div class="col-md-7 col-sm-6">
                                 <label class="form-label small text-gold" data-i18n="detail.reviews_comment_label">Cảm nhận hương vị chi tiết:</label>
                                 <input type="text" class="form-control form-control-luxury" id="reviewComment" placeholder="Ví dụ: Vị chua thanh rất êm, hương cam thơm bừng khi mở nắp..." data-i18n-placeholder="detail.reviews_placeholder" required>
                             </div>
@@ -896,11 +896,12 @@
 
             if (type === 'size') {
                 selectedSizeExtra = extra;
+                const extraStr = extra > 0 ? (isEn ? '+$' + (extra / 24500).toFixed(2) : '+' + extra.toLocaleString('vi-VN') + '₫') : (isEn ? 'Standard' : 'Tiêu Chuẩn');
                 const label = val === 'S' 
                     ? (isEn ? 'Size S (Regular)' : 'Size S (Tiêu Chuẩn)') 
                     : val === 'M' 
-                        ? (isEn ? 'Size M (Grande) ' + (extra > 0 ? '+10,000 VND' : 'Tiêu Chuẩn') : 'Size M (Grande) ' + (extra > 0 ? '+10.000 VNĐ' : 'Tiêu Chuẩn')) 
-                        : (isEn ? 'Size L (Venti) ' + (extra > 10000 ? '+18,000 VND' : '+10,000 VND') : 'Size L (Venti) ' + (extra > 10000 ? '+18.000 VNĐ' : '+10.000 VNĐ'));
+                        ? 'Size M (Grande) ' + extraStr
+                        : 'Size L (Venti) ' + extraStr;
                 const el = document.getElementById('selectedSizeLabel');
                 if (el) el.innerText = label;
             } else if (type === 'pastry-pack') {
@@ -922,8 +923,8 @@
                 if (el) el.innerText = label;
             } else if (type === 'ice') {
                 const label = val === 'HOT' 
-                    ? (isEn ? 'Hot Beverage (Cup)' : 'Uống Nóng (Hot Cup)') 
-                    : (val + '% ' + (isEn ? 'Ice' : 'Đá'));
+                    ? (isEn ? 'Hot Serve (Cup)' : 'Uống Nóng (Hot Cup)') 
+                    : (val + '% ' + (isEn ? (val === '100' ? 'Ice (Standard)' : 'Ice') : (val === '100' ? 'Đá (Tiêu Chuẩn)' : 'Đá')));
                 const el = document.getElementById('selectedIceLabel');
                 if (el) el.innerText = label;
             } else if (type === 'sugar') {
@@ -932,7 +933,7 @@
                     : val === '70' 
                         ? (isEn ? '70% Medium Sweet' : '70% Ngọt Vừa') 
                         : val === '30' 
-                            ? (isEn ? '30% Less Sweet' : '30% Ít Ngọt') 
+                            ? (isEn ? '30% Light Sweet' : '30% Ít Ngọt') 
                             : (isEn ? '0% Unsweetened' : '0% Không Đường');
                 const el = document.getElementById('selectedSugarLabel');
                 if (el) el.innerText = label;
@@ -986,13 +987,15 @@
             }
         }
 
-        window.addEventListener('utecoffe:langchange', function() {
+        function syncDetailLangBadges() {
             calculateLiveTotal();
-            const activeSize = document.querySelector('.btn-option-pill[data-type="size"].active');
-            if (activeSize) selectOption('size', activeSize);
-            const activeMilk = document.querySelector('.btn-option-pill[data-type="milk"].active');
-            if (activeMilk) selectOption('milk', activeMilk);
-        });
+            ['size', 'ice', 'sugar', 'milk', 'pastry-pack', 'pastry-serve'].forEach(t => {
+                const activeBtn = document.querySelector('.btn-option-pill[data-type="' + t + '"].active');
+                if (activeBtn) selectOption(t, activeBtn);
+            });
+        }
+
+        window.addEventListener('utecoffe:langchange', syncDetailLangBadges);
 
         function changeQty(delta) {
             quantity = Math.max(1, quantity + delta);
@@ -1069,7 +1072,7 @@
             document.getElementById('reviewComment').value = '';
         }
 
-        // Initialize Calculation
-        document.addEventListener('DOMContentLoaded', calculateLiveTotal);
+        // Initialize Calculation & Localized Labels
+        document.addEventListener('DOMContentLoaded', syncDetailLangBadges);
     </script>
 </body>
