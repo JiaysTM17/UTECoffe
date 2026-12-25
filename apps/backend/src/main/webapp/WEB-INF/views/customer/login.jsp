@@ -59,8 +59,8 @@
             <c:if test="${quickLoginEnabled == null || quickLoginEnabled}">
                 <!-- Quick Trial Role Switcher -->
                 <div class="pt-3 border-top border-gold-subtle mt-2">
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
-                        <span class="text-gold font-accent small fw-bold text-uppercase d-flex align-items-center gap-1 text-nowrap">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 pb-1">
+                        <span class="text-gold font-accent small fw-bold text-uppercase d-flex align-items-center gap-1">
                             <i class="fa-solid fa-bolt text-gold"></i> <span data-i18n="login.quick_demo">Tài Khoản Thử Nghiệm Nhanh</span>
                         </span>
                         <span class="badge quick-trial-badge text-nowrap" data-i18n="login.quick_one_click">

@@ -1839,10 +1839,11 @@ body {
 }
 
 .quick-tier-pill {
-    min-width: 82px;
+    min-width: 98px;
+    flex-shrink: 0;
     text-align: center;
-    font-size: 0.7rem;
-    letter-spacing: 0.03em;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
     --bs-badge-color: #181512;
     color: #181512 !important;
 }
