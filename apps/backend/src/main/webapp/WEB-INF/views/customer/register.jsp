@@ -40,7 +40,7 @@
                     <label for="regPasswordInput" class="form-label text-gold small fw-bold" data-i18n="reg.password_label">Mật Khẩu:</label>
                     <div class="input-group">
                         <input type="password" id="regPasswordInput" name="password" class="form-control form-control-luxury" placeholder="Ít nhất 6 ký tự" data-i18n-placeholder="reg.placeholder_password" minlength="6" required>
-                        <button type="button" class="btn btn-outline-gold px-3" onclick="const i=document.getElementById('regPasswordInput');const ic=this.querySelector('i');if(i.type==='password'){i.type='text';ic.className='fa-regular fa-eye-slash';}else{i.type='password';ic.className='fa-regular fa-eye';}" aria-label="Hiện/Ẩn mật khẩu">
+                        <button type="button" class="btn btn-outline-gold px-3" onclick="const i=document.getElementById('regPasswordInput');const ic=this.querySelector('i');if(i.type==='password'){i.type='text';ic.className='fa-regular fa-eye-slash';}else{i.type='password';ic.className='fa-regular fa-eye';}" aria-label="Toggle password visibility">
                             <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>

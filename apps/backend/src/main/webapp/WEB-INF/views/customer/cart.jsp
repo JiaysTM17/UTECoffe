@@ -115,7 +115,7 @@
                                                 <td class="text-end">
                                                     <form action="${pageContext.request.contextPath}/cart/remove/${item.id}" method="post" class="d-inline">
                                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger border-0 rounded-circle p-2 text-secondary hover-danger" title="Xóa món">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger border-0 rounded-circle p-2 text-secondary hover-danger" title="Xóa món" data-i18n-title="cart.remove_item" aria-label="Remove item">
                                                             <i class="fa-regular fa-trash-can fa-sm"></i>
                                                         </button>
                                                     </form>
@@ -178,7 +178,7 @@
                             <div class="mb-3">
                                 <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="cart.voucher_label">Mã Ưu Đãi / Voucher:</label>
                                 <div class="input-group input-group-sm">
-                                    <input type="text" id="voucherCodeInput" class="form-control form-control-luxury font-monospace text-uppercase" placeholder="VD: DIAMOND15, FREESHIP" value="${cart.couponCode}" style="font-size: 0.82rem; min-height: 38px;">
+                                    <input type="text" id="voucherCodeInput" class="form-control form-control-luxury font-monospace text-uppercase" placeholder="VD: DIAMOND15, FREESHIP" data-i18n-placeholder="cart.voucher_placeholder" value="${cart.couponCode}" style="font-size: 0.82rem; min-height: 38px;">
                                     <button class="btn btn-outline-gold px-3 font-accent fw-bold" type="button" id="applyVoucherBtn" style="font-size: 0.8rem;">
                                         <span data-i18n="cart.voucher_apply">Áp Dụng</span>
                                     </button>

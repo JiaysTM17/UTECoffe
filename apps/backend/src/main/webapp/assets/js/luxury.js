@@ -448,6 +448,8 @@
             'cart.pairing_add': 'Thêm Nhanh',
             'cart.voucher_wallet': 'Ví Voucher Của Bạn',
             'cart.voucher_pick': 'Chọn mã',
+            'cart.voucher_placeholder': 'VD: DIAMOND15, FREESHIP',
+            'cart.remove_item': 'Xóa món',
 
             // Checkout Page
             'checkout.badge': 'BẢO MẬT & CHÍNH XÁC',
@@ -1081,6 +1083,8 @@
             'cart.pairing_add': 'Quick Add',
             'cart.voucher_wallet': 'Your Voucher Wallet',
             'cart.voucher_pick': 'Select code',
+            'cart.voucher_placeholder': 'e.g., DIAMOND15, FREESHIP',
+            'cart.remove_item': 'Remove item',
 
             // Login Page
             'login.title': 'Welcome Back',
@@ -1556,6 +1560,7 @@
             en_desc: '36-hour slow-fermented artisan sourdough stone-baked and brushed with aromatic roasted garlic and fresh thyme butter.'
         }
     };
+    window.UTECoffeCatalog = PRODUCT_I18N_CATALOG;
 
     const CATEGORY_I18N = {
         'Cà Phê Đặc Sản': 'Specialty Coffee',
@@ -1594,6 +1599,14 @@
             const key = el.getAttribute('data-i18n-placeholder');
             if (dict[key]) {
                 el.setAttribute('placeholder', dict[key]);
+            }
+        });
+
+        // Translate data-i18n-title elements
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+            const key = el.getAttribute('data-i18n-title');
+            if (dict[key]) {
+                el.setAttribute('title', dict[key]);
             }
         });
 

@@ -62,10 +62,10 @@
                                     <i class="fa-solid fa-location-crosshairs text-gold me-1"></i> <span data-i18n="checkout.gps_btn">Định Vị Gần Nhất</span>
                                 </button>
                             </div>
-                            <select class="form-select form-control-luxury" name="storeId" id="storeSelect" style="font-size: 0.84rem; padding-right: 2.75rem;" required>
-                                <option value="1">UTECoffe Flagship Thủ Đức - 01 Võ Văn Ngân, P. Linh Chiểu, TP. Thủ Đức</option>
-                                <option value="2">UTECoffe Roastery Quận 1 - 68 Lê Lợi, P. Bến Nghé, Quận 1</option>
-                                <option value="3">UTECoffe Garden Bình Thạnh - 180 Ung Văn Khiêm, Phường 25, Q. Bình Thạnh, TP.HCM</option>
+                            <select class="form-select form-control-luxury" name="storeId" id="storeSelect" style="font-size: 0.84rem;" required>
+                                <option value="1">UTECoffe Flagship Thủ Đức (01 Võ Văn Ngân)</option>
+                                <option value="2">UTECoffe Roastery Quận 1 (68 Lê Lợi)</option>
+                                <option value="3">UTECoffe Garden Bình Thạnh (180 Ung Văn Khiêm)</option>
                             </select>
                             <div id="nearestStoreNotice" class="small text-gold mt-1 d-none" style="font-size: 0.75rem;">
                                 <i class="fa-solid fa-circle-check me-1 text-success"></i> <span id="nearestStoreText"></span>

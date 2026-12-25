@@ -784,7 +784,8 @@ h1, h2, h3, h4, h5, h6, .font-serif {
 select.form-select.form-control-luxury {
     height: 46px;
     min-height: 46px;
-    padding-right: 2.5rem;
+    padding: 0.65rem 2.75rem 0.65rem 1rem !important;
+    background-position: right 0.9rem center !important;
     cursor: pointer;
     white-space: nowrap !important;
     overflow: hidden !important;

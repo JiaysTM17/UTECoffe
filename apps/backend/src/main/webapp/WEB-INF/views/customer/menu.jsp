@@ -464,10 +464,13 @@
                                     const imgUrl = item.productImageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800';
                                     const scorePct = item.matchScorePercent || 95;
                                     const scaScore = item.scaCuppingScore || 'SCA 86+';
-                                    const pName = item.productName || '';
-                                    const pTerroir = item.terroir || (isEn ? 'Cau Dat, Lam Dong' : 'Cầu Đất, Lâm Đồng');
-                                    const pVerdict = item.sensoryVerdict || '';
                                     const pSlug = item.productSlug || '';
+                                    const catalogEn = (isEn && window.UTECoffeCatalog && window.UTECoffeCatalog[pSlug]) ? window.UTECoffeCatalog[pSlug] : null;
+                                    const pName = (catalogEn && catalogEn.en_name) ? catalogEn.en_name : (item.productName || '');
+                                    const pTerroir = isEn ? 'Cau Dat, Lam Dong (1,600m)' : (item.terroir || 'Cầu Đất, Lâm Đồng');
+                                    const pVerdict = isEn
+                                        ? ('Matched to your sensory balance across acidity, body, sweetness, and aromatic profile (' + scorePct + '% compatibility).')
+                                        : (item.sensoryVerdict || '');
 
                                     col.innerHTML =
                                         '<div class="card-luxury bg-card-dark p-3 border-gold h-100 d-flex flex-column">' +
