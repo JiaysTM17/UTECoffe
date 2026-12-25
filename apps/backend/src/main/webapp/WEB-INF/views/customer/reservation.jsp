@@ -150,7 +150,7 @@
                                 <div class="mb-4">
                                     <label class="form-label text-gold small fw-bold" data-i18n="res.zone_label">2. Khu Vực Không Gian Ưa Thích:</label>
                                     <div class="row g-3">
-                                        <div class="col-md-3 col-6">
+                                        <div class="col-lg-3 col-sm-6">
                                             <input type="radio" class="btn-check" name="zonePreference" id="zoneBar" value="BAR" checked>
                                             <label class="zone-option-card d-flex flex-column align-items-center justify-content-center p-3 text-center rounded-3 h-100" for="zoneBar">
                                                 <i class="fa-solid fa-mug-saucer fs-3 mb-2 text-gold"></i>
@@ -158,7 +158,7 @@
                                                 <span class="zone-desc text-secondary" data-i18n="res.zone_bar_desc">Trải nghiệm pha chế</span>
                                             </label>
                                         </div>
-                                        <div class="col-md-3 col-6">
+                                        <div class="col-lg-3 col-sm-6">
                                             <input type="radio" class="btn-check" name="zonePreference" id="zoneLounge" value="LOUNGE">
                                             <label class="zone-option-card d-flex flex-column align-items-center justify-content-center p-3 text-center rounded-3 h-100" for="zoneLounge">
                                                 <i class="fa-solid fa-couch fs-3 mb-2 text-gold"></i>
@@ -166,7 +166,7 @@
                                                 <span class="zone-desc text-secondary" data-i18n="res.zone_lounge_desc">Yên tĩnh, sang trọng</span>
                                             </label>
                                         </div>
-                                        <div class="col-md-3 col-6">
+                                        <div class="col-lg-3 col-sm-6">
                                             <input type="radio" class="btn-check" name="zonePreference" id="zoneGarden" value="GARDEN">
                                             <label class="zone-option-card d-flex flex-column align-items-center justify-content-center p-3 text-center rounded-3 h-100" for="zoneGarden">
                                                 <i class="fa-solid fa-tree fs-3 mb-2 text-gold"></i>
@@ -174,7 +174,7 @@
                                                 <span class="zone-desc text-secondary" data-i18n="res.zone_garden_desc">Thoáng đãng tự nhiên</span>
                                             </label>
                                         </div>
-                                        <div class="col-md-3 col-6">
+                                        <div class="col-lg-3 col-sm-6">
                                             <input type="radio" class="btn-check" name="zonePreference" id="zoneWork" value="WORK">
                                             <label class="zone-option-card d-flex flex-column align-items-center justify-content-center p-3 text-center rounded-3 h-100" for="zoneWork">
                                                 <i class="fa-solid fa-laptop fs-3 mb-2 text-gold"></i>
@@ -223,7 +223,7 @@
                                     </div>
                                 </div>
 
-                                <button type="submit" class="btn btn-gold w-100 py-2.5 fw-semibold fs-6">
+                                <button type="submit" class="btn btn-gold w-100 py-3 fw-semibold fs-6">
                                     <i class="fa-solid fa-calendar-check me-2"></i> <span data-i18n="res.submit_btn">Xác Nhận Giữ Chỗ Trực Tuyến</span>
                                 </button>
                             </form>

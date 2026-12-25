@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><sitemesh:write property='title'/> - UTECoffe Specialty Tea &amp; Coffee Roastery</title>
+    <title><sitemesh:write property='title'>UTECoffe Specialty Tea &amp; Coffee Roastery</sitemesh:write></title>
     
     <!-- Primary Domain & SEO Meta Tags -->
     <meta name="title" content="UTECOFFE - Nghệ Thuật Cà Phê &amp; Trà Đặc Sản Cầu Đất 1.600m">
@@ -57,17 +57,17 @@
 
     <!-- Top Luxury Announcement Banner (High Contrast) -->
     <div class="top-announcement-bar">
-        <div class="container-fluid px-3 px-xl-5 d-flex justify-content-between align-items-center flex-nowrap" style="max-width: 1720px; margin: 0 auto;">
+        <div class="container-fluid px-3 px-xl-5 d-flex flex-wrap justify-content-between align-items-center gap-1" style="max-width: 1720px; margin: 0 auto;">
             <div class="d-none d-lg-flex align-items-center gap-2 top-bar-info flex-shrink-0 text-nowrap">
                 <i class="fa-solid fa-location-dot text-gold"></i>
                 <span data-i18n="topbar.location">Flagship: 01 Võ Văn Ngân, TP. Thủ Đức, TP.HCM</span>
             </div>
-            <div class="mx-auto text-center top-bar-promo text-nowrap px-2">
+            <div class="mx-auto text-center top-bar-promo px-2">
                 <i class="fa-solid fa-gem text-gold me-1"></i>
                 <span class="top-bar-promo-text" data-i18n="topbar.promo">Ưu đãi 20% đơn đầu tiên • Freeship toàn quốc từ 150.000₫</span>
             </div>
             <div class="d-none d-md-flex align-items-center gap-3 top-bar-right flex-shrink-0 text-nowrap">
-                <span class="text-secondary"><i class="fa-regular fa-clock text-gold me-1"></i><span data-i18n="topbar.hours">07:00 - 22:30</span></span>
+                <span class="text-secondary"><i class="fa-regular fa-clock text-gold me-1"></i><span data-i18n="topbar.hours">06:30 - 23:00</span></span>
                 <span class="opacity-50">|</span>
                 <a href="tel:19002026" class="top-bar-hotline"><i class="fa-solid fa-phone text-gold me-1"></i>1900 2026</a>
             </div>
@@ -76,20 +76,20 @@
 
     <!-- Glassmorphism Sticky Navbar -->
     <nav class="navbar navbar-expand-xl navbar-luxury sticky-top">
-        <div class="container-fluid px-3 px-xl-5 d-flex align-items-center justify-content-between flex-nowrap" style="max-width: 1720px; margin: 0 auto;">
+        <div class="container-fluid px-3 px-xl-5 d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between" style="max-width: 1720px; margin: 0 auto;">
             <!-- Brand Logo (Official Vector SVG Transparent) -->
             <a class="navbar-brand py-0 me-3 me-xxl-4 flex-shrink-0" href="${pageContext.request.contextPath}/">
                 <img id="navbarLogo" src="${pageContext.request.contextPath}/assets/images/logo_dark.svg" alt="UTECOFFE Specialty Roastery" height="48" class="brand-logo-img d-inline-block align-text-top">
             </a>
 
             <!-- Mobile Toggle -->
-            <button class="navbar-toggler border-gold text-gold p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-label="Toggle navigation">
+            <button class="navbar-toggler border-gold text-gold p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
                 <i class="fa-solid fa-bars-staggered fa-lg"></i>
             </button>
 
             <!-- Nav Items -->
             <div class="collapse navbar-collapse" id="navbarContent">
-                <ul class="navbar-nav me-auto mb-2 mb-xl-0 flex-row flex-nowrap align-items-center gap-1 gap-xxl-2">
+                <ul class="navbar-nav me-auto mb-2 mb-xl-0 flex-column flex-xl-row flex-xl-nowrap align-items-xl-center gap-1 gap-xxl-2">
                     <li class="nav-item">
                         <a class="nav-link nav-link-luxury text-nowrap" data-i18n="nav.home" href="${pageContext.request.contextPath}/">Trang Chủ</a>
                     </li>
@@ -108,7 +108,7 @@
                 </ul>
 
                 <!-- Right Actions: Language + Theme Switcher + Cart + User -->
-                <div class="d-flex align-items-center gap-2 gap-xl-3 flex-nowrap ms-auto header-actions-group">
+                <div class="d-flex align-items-center gap-2 gap-xl-3 flex-wrap flex-xl-nowrap ms-xl-auto header-actions-group">
                     <!-- Bilingual Language Toggle -->
                     <div class="lang-switcher flex-shrink-0" role="group" aria-label="Bilingual selector">
                         <button type="button" class="btn-lang-toggle active" data-lang="vi" title="Tiếng Việt">VN</button>
@@ -240,21 +240,21 @@
                     <p class="text-secondary small mb-3"><i class="fa-solid fa-phone text-gold me-2"></i> <span data-i18n="footer.contact_hotline">Tổng đài đặt món: 1900 2026</span></p>
                     
                     <div class="pt-2">
-                        <span class="text-muted small d-block mb-1" data-i18n="footer.payment_partners">Đối tác thanh toán bảo mật:</span>
+                        <span class="text-secondary small d-block mb-1" data-i18n="footer.payment_partners">Đối tác thanh toán bảo mật:</span>
                         <div class="d-flex gap-2 align-items-center flex-wrap">
-                            <span class="badge bg-secondary text-primary px-2 py-1"><i class="fa-solid fa-qrcode me-1 text-gold"></i> VietQR</span>
-                            <span class="badge bg-secondary text-primary px-2 py-1"><i class="fa-regular fa-credit-card me-1 text-gold"></i> VNPay</span>
-                            <span class="badge bg-secondary text-primary px-2 py-1"><i class="fa-solid fa-wallet me-1 text-gold"></i> MoMo</span>
-                            <span class="badge bg-secondary text-primary px-2 py-1"><i class="fa-solid fa-money-bill-1 me-1 text-gold"></i> <span data-i18n="footer.pay_cash">Tiền mặt</span></span>
+                            <span class="badge bg-dark-roast border border-gold-subtle text-secondary px-2 py-1"><i class="fa-solid fa-qrcode me-1 text-gold"></i> VietQR</span>
+                            <span class="badge bg-dark-roast border border-gold-subtle text-secondary px-2 py-1"><i class="fa-regular fa-credit-card me-1 text-gold"></i> VNPay</span>
+                            <span class="badge bg-dark-roast border border-gold-subtle text-secondary px-2 py-1"><i class="fa-solid fa-wallet me-1 text-gold"></i> MoMo</span>
+                            <span class="badge bg-dark-roast border border-gold-subtle text-secondary px-2 py-1"><i class="fa-solid fa-money-bill-1 me-1 text-gold"></i> <span data-i18n="footer.pay_cash">Tiền mặt</span></span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Bottom Copyright -->
-            <div class="border-top border-secondary opacity-25 pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted">
+            <div class="border-top border-gold-subtle pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-secondary text-center text-md-start">
                 <p class="mb-0" data-i18n="footer.rights">© 2026 UTECoffe Specialty Tea &amp; Coffee Roastery. Bản quyền thuộc về Trương Gia Kiệt (@JiaysTM17).</p>
-                <p class="mb-0">Spring Boot 3.3.5 • PostgreSQL 16 • WebSocket STOMP • SiteMesh 3.2.1</p>
+                <p class="mb-0 text-muted">Spring Boot 3.3.5 • PostgreSQL 16 • WebSocket STOMP • SiteMesh 3.2.1</p>
             </div>
         </div>
     </footer>

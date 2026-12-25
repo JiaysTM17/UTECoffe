@@ -157,8 +157,8 @@
                             <i class="fa-solid fa-star-half-stroke"></i>
                         </div>
                         <span class="text-gold fw-bold small">${not empty avgRating ? avgRating : '4.9'} / 5.0</span>
-                        <span class="text-secondary small">(${reviews.size()} đánh giá từ khách hàng)</span>
-                        <span class="badge bg-success-subtle text-success small ms-2"><i class="fa-solid fa-circle-check me-1"></i>Sẵn Sàng Phục Vụ</span>
+                        <span class="text-secondary small">(${not empty reviews ? reviews.size() : 2} <span data-i18n="detail.reviews_unit">đánh giá</span>)</span>
+                        <span class="badge bg-gold-subtle border border-gold-subtle text-gold small ms-2"><i class="fa-solid fa-circle-check me-1"></i><span data-i18n="detail.available">Sẵn Sàng Phục Vụ</span></span>
                     </div>
 
                     <h1 class="display-5 fw-bold font-serif text-primary mb-2 product-title-text" data-slug="${product.slug}">${product.name}</h1>
@@ -173,7 +173,7 @@
                             </span>
                         </div>
                         <div class="badge bg-gold-subtle border border-gold text-gold py-2 px-3 small">
-                            <i class="fa-solid fa-bolt me-1"></i> Tích +10% Điểm Thẻ UTEClub
+                            <i class="fa-solid fa-bolt me-1"></i> <span data-i18n="detail.club_earn">Tích +10% Điểm Thẻ UTEClub</span>
                         </div>
                     </div>
 
@@ -516,13 +516,13 @@
                     <!-- Commitment Guarantees -->
                     <div class="row g-2 text-secondary small pt-3 border-top border-gold">
                         <div class="col-sm-4 d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-shield-heart text-gold"></i> 100% Cà phê sạch nguyên chất
+                            <i class="fa-solid fa-shield-heart text-gold"></i> <span data-i18n="detail.guarantee_pure">100% Nguyên Liệu Tuyển Chọn</span>
                         </div>
                         <div class="col-sm-4 d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-stopwatch text-gold"></i> Pha chế thủ công tươi mới
+                            <i class="fa-solid fa-stopwatch text-gold"></i> <span data-i18n="detail.guarantee_fresh">Pha chế thủ công tươi mới</span>
                         </div>
                         <div class="col-sm-4 d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-truck-fast text-gold"></i> Giao siêu tốc giữ nhiệt 30'
+                            <i class="fa-solid fa-truck-fast text-gold"></i> <span data-i18n="detail.guarantee_delivery">Giao siêu tốc giữ nhiệt 30'</span>
                         </div>
                     </div>
                 </div>
@@ -547,7 +547,7 @@
                         <span class="text-secondary small">&bull; Tuyệt Phẩm Chế Tác Độc Bản</span>
                     </div>
 
-                    <h3 class="font-serif fw-bold text-primary mb-3">
+                    <h3 class="font-serif fw-bold text-primary mb-3" data-i18n="detail.story_title">
                         Câu Chuyện Nghệ Nhân &amp; Nguồn Cảm Hứng
                     </h3>
 
@@ -598,7 +598,7 @@
                         </span>
                     </div>
 
-                    <h4 class="font-serif fw-bold text-gold mb-3">
+                    <h4 class="font-serif fw-bold text-gold mb-3" data-i18n="detail.allergen_title">
                         Thành Phần &amp; Lưu Ý Dị Ứng
                     </h4>
                     
@@ -730,7 +730,7 @@
                         <span class="badge bg-gold text-dark px-3 py-1 rounded-2 small fw-semibold mb-2">
                             <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Nghệ Thuật Ghép Vị Thượng Hạng
                         </span>
-                        <h4 class="font-serif fw-bold text-primary mb-1">
+                        <h4 class="font-serif fw-bold text-primary mb-1" data-i18n="detail.pairing_title">
                             Gợi Ý Kết Hợp Hoàn Hảo (Artisanal Flavor Pairing)
                         </h4>
                         <p class="text-secondary small mb-0">Các chuyên gia pha chế UTECoffe đề xuất món dùng kèm tối ưu nhất để bùng nổ trọn vẹn tầng hương Terroir.</p>
@@ -776,7 +776,7 @@
         <!-- Customer Reviews & Tasting Notes Section -->
         <div class="card-luxury p-4 p-lg-5 mb-5">
             <h4 class="font-serif fw-bold text-primary mb-4">
-                <i class="fa-regular fa-comments text-gold me-2"></i>Cảm Nhận Từ Khách Hàng Thưởng Thức
+                <i class="fa-regular fa-comments text-gold me-2"></i><span data-i18n="detail.reviews_title">Cảm Nhận Từ Khách Hàng Thưởng Thức</span>
             </h4>
 
             <div class="row g-4 mb-4">
@@ -793,7 +793,7 @@
                 </div>
 
                 <div class="col-md-8">
-                    <h6 class="font-serif fw-bold text-gold mb-3">Chia Sẻ Cảm Nhận Của Bạn</h6>
+                    <h6 class="font-serif fw-bold text-gold mb-3" data-i18n="detail.reviews_sub">Chia Sẻ Cảm Nhận Của Bạn</h6>
                     <form id="reviewForm" onsubmit="submitReview(event)">
                         <div class="row g-3 mb-3">
                             <div class="col-sm-4">
@@ -812,7 +812,7 @@
                             </div>
                         </div>
                         <button type="submit" class="btn btn-gold btn-sm px-4">
-                            <i class="fa-solid fa-paper-plane me-1"></i> Gửi Đánh Giá Hương Vị
+                            <i class="fa-solid fa-paper-plane me-1"></i> <span data-i18n="detail.reviews_submit">Gửi Đánh Giá Hương Vị</span>
                         </button>
                     </form>
                 </div>
@@ -880,7 +880,7 @@
     <!-- Live Customizer Calculation Engine -->
     <script>
         const BASE_PRICE = parseFloat('${product.basePrice}') || 55000;
-        let selectedSizeExtra = 10000;
+        let selectedSizeExtra = parseFloat('${product.category.id == 1 ? 10000 : 0}') || 0;
         let selectedMilkExtra = 0;
         let quantity = 1;
 

@@ -76,8 +76,8 @@
                 <div class="col-lg-5 text-center">
                     <div class="position-relative d-inline-block">
                         <div class="card-luxury p-3 shadow-md rounded-3">
-                            <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=700&q=80" 
-                                 alt="UTECOFFE Signature Pour Over" class="img-fluid rounded-3" style="max-height: 480px; object-fit: cover;">
+                            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85" 
+                                 alt="UTECOFFE Signature Pour Over" class="img-fluid rounded-3" style="max-height: 480px; width: 100%; object-fit: cover;">
                         </div>
                         <div class="badge-luxury-tag px-3 py-1.5 small shadow-sm" style="top: 14px; right: 14px; left: auto;">
                             <i class="fa-solid fa-award text-gold me-1"></i> <span data-i18n="hero.badge_artisan">Artisanal Roasters</span>
@@ -98,25 +98,27 @@
             </div>
 
             <div class="row g-4">
-                <c:forEach var="prod" items="${featuredProducts}" varStatus="status">
-                    <div class="col-lg-3 col-md-6">
+                <c:forEach var="prod" items="${featuredProducts}" end="7" varStatus="status">
+                    <div class="col-lg-3 col-md-6 product-card-col">
                         <div class="card card-luxury h-100 d-flex flex-column">
                             <a href="${pageContext.request.contextPath}/menu/${prod.slug}" class="product-image-container d-block text-decoration-none position-relative" style="cursor: pointer;" title="${prod.name} - Khám phá câu chuyện &amp; thành phần">
                                 <img src="${not empty prod.imageUrl ? prod.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80'}" 
-                                     alt="${prod.name}">
+                                     alt="${prod.name}" loading="lazy">
                                 <c:if test="${prod.isFeatured}">
                                     <span class="badge-luxury-tag"><i class="fa-solid fa-star text-gold me-1"></i> Bán Chạy</span>
                                 </c:if>
                             </a>
                             <div class="card-body p-4 d-flex flex-column flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
                                     <span class="text-gold font-accent small text-uppercase product-category-badge" style="letter-spacing: 0.1em;" data-category-name="${prod.category.name}">${prod.category.name}</span>
-                                    <span class="badge bg-espresso text-secondary small border border-gold roast-badge"><i class="fa-solid fa-fire-flame-curved me-1 text-gold"></i> Rang Mộc</span>
+                                    <c:if test="${prod.category.id == 1}">
+                                        <span class="badge bg-espresso text-secondary small border border-gold-subtle roast-badge text-nowrap"><i class="fa-solid fa-fire-flame-curved me-1 text-gold"></i> Rang Mộc</span>
+                                    </c:if>
                                 </div>
-                                <h5 class="font-serif fw-bold mb-2" style="min-height: 2.85rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                <h5 class="font-serif fw-bold mb-2 product-title-clamp">
                                     <a href="${pageContext.request.contextPath}/menu/${prod.slug}" class="text-primary text-decoration-none hover-gold product-title-text" data-slug="${prod.slug}">${prod.name}</a>
                                 </h5>
-                                <p class="text-secondary small mb-3 product-desc-text" style="min-height: 2.85rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" data-slug="${prod.slug}">
+                                <p class="text-secondary small mb-3 product-desc-text product-desc-clamp" data-slug="${prod.slug}">
                                     ${not empty prod.description ? prod.description : 'Hương vị nguyên bản từ hạt Arabica chín cây tuyển chọn, kết hợp kỹ thuật pha thủ công tinh tế.'}
                                 </p>
                                 <div class="d-flex justify-content-between align-items-center pt-3 border-top border-gold mt-auto gap-2">
@@ -221,47 +223,47 @@
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content bg-espresso border border-gold shadow-lg" style="box-shadow: 0 15px 50px rgba(0,0,0,0.8), 0 0 25px rgba(212,175,55,0.2) !important;">
                 <!-- Modal Header -->
-                <div class="modal-header border-bottom border-gold px-4 py-3 position-relative" style="background: linear-gradient(135deg, rgba(212,175,55,0.15) 0%, rgba(20,20,20,0.95) 100%);">
+                <div class="modal-header border-bottom border-gold px-3 px-md-4 py-3 position-relative bg-gold-subtle">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center border border-gold" style="width: 48px; height: 48px; background: rgba(212,175,55,0.15);">
-                            <i class="fa-solid fa-crown text-gold fs-4"></i>
+                        <div class="rounded-circle d-flex align-items-center justify-content-center border border-gold flex-shrink-0 bg-gold-subtle" style="width: 44px; height: 44px;">
+                            <i class="fa-solid fa-crown text-gold fs-5"></i>
                         </div>
                         <div>
-                            <span class="text-gold font-accent text-uppercase small fw-bold" style="letter-spacing: 0.15em;" data-i18n="modal.uteclub_tag">UTEClub Loyalty Privilege</span>
-                            <h4 class="font-serif fw-bold text-gold-gradient mb-0" id="uteClubPrivilegeModalLabel" data-i18n="modal.uteclub_title">Đặc Quyền Hội Viên Danh Dự UTECoffe</h4>
+                            <span class="text-gold font-accent text-uppercase small fw-bold d-block" style="letter-spacing: 0.12em; font-size: 0.7rem;" data-i18n="modal.uteclub_tag">UTEClub Loyalty Privilege</span>
+                            <h5 class="font-serif fw-bold text-primary mb-0" id="uteClubPrivilegeModalLabel" data-i18n="modal.uteclub_title">Đặc Quyền Hội Viên Danh Dự UTECoffe</h5>
                         </div>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <!-- Modal Body -->
-                <div class="modal-body p-4 p-md-5">
+                <div class="modal-body p-3 p-md-4">
                     <!-- 4 Core Pillars -->
-                    <div class="row g-3 mb-5">
+                    <div class="row g-3 mb-4">
                         <div class="col-md-6 col-lg-3">
-                            <div class="p-3 rounded-3 h-100 border border-gold-subtle text-center" style="background: rgba(255,255,255,0.02);">
-                                <div class="text-gold fs-2 mb-2"><i class="fa-solid fa-percent"></i></div>
+                            <div class="p-3 rounded-3 h-100 border border-gold-subtle text-center bg-card-dark">
+                                <div class="text-gold fs-3 mb-2"><i class="fa-solid fa-percent"></i></div>
                                 <h6 class="font-serif fw-bold text-gold mb-1" data-i18n="modal.pillar1_title">Tích 10% Mọi Hóa Đơn</h6>
                                 <p class="text-secondary small mb-0" data-i18n="modal.pillar1_desc">Mỗi 1.000₫ chi tiêu tích 1 điểm, quy đổi đồ uống và quà tặng cao cấp.</p>
                             </div>
                         </div>
                         <div class="col-md-6 col-lg-3">
-                            <div class="p-3 rounded-3 h-100 border border-gold-subtle text-center" style="background: rgba(255,255,255,0.02);">
-                                <div class="text-gold fs-2 mb-2"><i class="fa-solid fa-cake-candles"></i></div>
+                            <div class="p-3 rounded-3 h-100 border border-gold-subtle text-center bg-card-dark">
+                                <div class="text-gold fs-3 mb-2"><i class="fa-solid fa-cake-candles"></i></div>
                                 <h6 class="font-serif fw-bold text-gold mb-1" data-i18n="modal.pillar2_title">Quà Tặng Sinh Nhật</h6>
                                 <p class="text-secondary small mb-0" data-i18n="modal.pillar2_desc">Tặng 01 thức uống Signature và thiệp chúc mừng riêng biệt trong tháng sinh nhật.</p>
                             </div>
                         </div>
                         <div class="col-md-6 col-lg-3">
-                            <div class="p-3 rounded-3 h-100 border border-gold-subtle text-center" style="background: rgba(255,255,255,0.02);">
-                                <div class="text-gold fs-2 mb-2"><i class="fa-solid fa-arrow-up-right-dots"></i></div>
+                            <div class="p-3 rounded-3 h-100 border border-gold-subtle text-center bg-card-dark">
+                                <div class="text-gold fs-3 mb-2"><i class="fa-solid fa-arrow-up-right-dots"></i></div>
                                 <h6 class="font-serif fw-bold text-gold mb-1" data-i18n="modal.pillar3_title">Free Up-size Thứ 5</h6>
                                 <p class="text-secondary small mb-0" data-i18n="modal.pillar3_desc">Miễn phí nâng cỡ ly Size M lên Size L trên toàn bộ thực đơn vào mỗi thứ Năm.</p>
                             </div>
                         </div>
                         <div class="col-md-6 col-lg-3">
-                            <div class="p-3 rounded-3 h-100 border border-gold-subtle text-center" style="background: rgba(255,255,255,0.02);">
-                                <div class="text-gold fs-2 mb-2"><i class="fa-solid fa-couch"></i></div>
+                            <div class="p-3 rounded-3 h-100 border border-gold-subtle text-center bg-card-dark">
+                                <div class="text-gold fs-3 mb-2"><i class="fa-solid fa-couch"></i></div>
                                 <h6 class="font-serif fw-bold text-gold mb-1" data-i18n="modal.pillar4_title">Ưu Tiên VIP Lounge</h6>
                                 <p class="text-secondary small mb-0" data-i18n="modal.pillar4_desc">Giữ chỗ bàn trung tâm và phòng họp riêng tư với hệ thống đặt bàn ưu tiên.</p>
                             </div>
@@ -271,19 +273,19 @@
                     <!-- 4 Membership Tiers -->
                     <div class="text-center mb-4">
                         <span class="badge bg-gold text-obsidian px-3 py-1 font-accent fw-bold text-uppercase" data-i18n="modal.tiers_badge">4 Hạng Thẻ Hội Viên</span>
-                        <h4 class="font-serif fw-bold text-gold-gradient mt-2 mb-1" data-i18n="modal.tiers_title">Hành Trình Thăng Hạng &amp; Tích Lũy</h4>
+                        <h4 class="font-serif fw-bold text-primary mt-2 mb-1" data-i18n="modal.tiers_title">Hành Trình Thăng Hạng &amp; Tích Lũy</h4>
                         <p class="text-secondary small mb-0" data-i18n="modal.tiers_desc">Thăng hạng tức thì theo điểm tích lũy trọn đời (1.000₫ thanh toán = 1 Điểm UTEClub)</p>
                     </div>
 
-                    <div class="row g-4">
+                    <div class="row g-3">
                         <!-- Bronze Tier -->
                         <div class="col-lg-3 col-md-6">
-                            <div class="card-luxury p-3 h-100 text-start border position-relative" style="border-color: #cd7f32 !important;">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="badge px-2 py-1 text-white fw-bold font-accent" style="background: #cd7f32;" data-i18n="modal.tier_bronze_badge">HẠNG ĐỒNG</span>
+                            <div class="card-luxury tier-card-bronze p-3 h-100 text-start border position-relative" style="border-color: #cd7f32 !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-2 gap-1">
+                                    <span class="badge px-2 py-1 text-white fw-bold font-accent" style="background: #b86d24;" data-i18n="modal.tier_bronze_badge">HẠNG ĐỒNG</span>
                                     <span class="text-secondary small text-nowrap font-monospace" data-i18n="modal.tier_bronze_pts">0 - 499 pts</span>
                                 </div>
-                                <h5 class="font-serif fw-bold text-primary mb-2" data-i18n="modal.tier_bronze_name">Thành Viên Khởi Đầu</h5>
+                                <h5 class="font-serif fw-bold text-primary mb-2" style="min-height: 2.6em;" data-i18n="modal.tier_bronze_name">Khởi Đầu Đồng</h5>
                                 <p class="text-secondary small mb-3" data-i18n="modal.tier_bronze_desc">Kích hoạt ngay khi tạo tài khoản miễn phí tại UTECoffe.</p>
                                 <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
                                     <li><i class="fa-solid fa-check text-gold me-2"></i> <span data-i18n="modal.tier_bronze_b1">Tặng Voucher 20% đơn hàng đầu tiên</span></li>
@@ -295,12 +297,12 @@
 
                         <!-- Silver Tier -->
                         <div class="col-lg-3 col-md-6">
-                            <div class="card-luxury p-3 h-100 text-start border position-relative" style="border-color: #c0c0c0 !important;">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="badge px-2 py-1 text-dark fw-bold font-accent" style="background: #c0c0c0;" data-i18n="modal.tier_silver_badge">HẠNG BẠC</span>
+                            <div class="card-luxury tier-card-silver p-3 h-100 text-start border position-relative" style="border-color: #a8a8a8 !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-2 gap-1">
+                                    <span class="badge px-2 py-1 text-dark fw-bold font-accent" style="background: #c8c8c8;" data-i18n="modal.tier_silver_badge">HẠNG BẠC</span>
                                     <span class="text-secondary small text-nowrap font-monospace" data-i18n="modal.tier_silver_pts">500 - 1.499 pts</span>
                                 </div>
-                                <h5 class="font-serif fw-bold text-primary mb-2" data-i18n="modal.tier_silver_name">Hội Viên Bạc</h5>
+                                <h5 class="font-serif fw-bold text-primary mb-2" style="min-height: 2.6em;" data-i18n="modal.tier_silver_name">Hội Viên Bạc</h5>
                                 <p class="text-secondary small mb-3" data-i18n="modal.tier_silver_desc">Dành cho khách hàng thân thiết thường xuyên ghé thăm.</p>
                                 <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
                                     <li><i class="fa-solid fa-check text-gold me-2"></i> <span data-i18n="modal.tier_silver_b1">Tất cả quyền lợi Hạng Đồng</span></li>
@@ -313,12 +315,12 @@
 
                         <!-- Gold Tier -->
                         <div class="col-lg-3 col-md-6">
-                            <div class="card-luxury p-3 h-100 text-start border position-relative" style="border-color: #ffd700 !important; background: linear-gradient(180deg, rgba(212,175,55,0.06) 0%, rgba(20,20,20,0.6) 100%);">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="badge px-2 py-1 text-dark fw-bold font-accent" style="background: #ffd700;" data-i18n="modal.tier_gold_badge">HẠNG VÀNG</span>
+                            <div class="card-luxury tier-card-gold p-3 h-100 text-start border position-relative" style="border-color: #DEB76A !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-2 gap-1">
+                                    <span class="badge px-2 py-1 text-dark fw-bold font-accent" style="background: #DEB76A;" data-i18n="modal.tier_gold_badge">HẠNG VÀNG</span>
                                     <span class="text-gold small fw-bold text-nowrap font-monospace" data-i18n="modal.tier_gold_pts">1.500 - 2.999 pts</span>
                                 </div>
-                                <h5 class="font-serif fw-bold text-gold-gradient mb-2" data-i18n="modal.tier_gold_name">Hội Viên Vàng VIP</h5>
+                                <h5 class="font-serif fw-bold text-primary mb-2" style="min-height: 2.6em;" data-i18n="modal.tier_gold_name">Hội Viên Vàng VIP</h5>
                                 <p class="text-secondary small mb-3" data-i18n="modal.tier_gold_desc">Trải nghiệm dịch vụ chuyên biệt và ưu đãi giảm giá sâu.</p>
                                 <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
                                     <li><i class="fa-solid fa-check text-gold me-2"></i> <span data-i18n="modal.tier_gold_b1">Giảm trực tiếp 10% trên toàn bộ thực đơn</span></li>
@@ -331,12 +333,12 @@
 
                         <!-- Diamond Tier -->
                         <div class="col-lg-3 col-md-6">
-                            <div class="card-luxury p-3 h-100 text-start border position-relative" style="border-color: #b9f2ff !important; background: linear-gradient(180deg, rgba(185,242,255,0.08) 0%, rgba(20,20,20,0.6) 100%);">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="card-luxury tier-card-diamond p-3 h-100 text-start border position-relative" style="border-color: #8CD3E8 !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-2 gap-1">
                                     <span class="badge px-2 py-1 text-dark fw-bold font-accent" style="background: #b9f2ff;" data-i18n="modal.tier_diamond_badge">KIM CƯƠNG</span>
-                                    <span class="text-info small fw-bold text-nowrap font-monospace" data-i18n="modal.tier_diamond_pts">3.000+ pts</span>
+                                    <span class="text-gold small fw-bold text-nowrap font-monospace" data-i18n="modal.tier_diamond_pts">3.000+ pts</span>
                                 </div>
-                                <h5 class="font-serif fw-bold text-primary mb-2" data-i18n="modal.tier_diamond_name">Thượng Khách Kim Cương</h5>
+                                <h5 class="font-serif fw-bold text-primary mb-2" style="min-height: 2.6em;" data-i18n="modal.tier_diamond_name">Thượng Khách Kim Cương</h5>
                                 <p class="text-secondary small mb-3" data-i18n="modal.tier_diamond_desc">Đỉnh cao đặc quyền cá nhân hóa và trải nghiệm roastery độc bản.</p>
                                 <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
                                     <li><i class="fa-solid fa-check text-gold me-2"></i> <span data-i18n="modal.tier_diamond_b1">Giảm trực tiếp 15% trọn đời mọi đơn hàng</span></li>
@@ -350,14 +352,14 @@
                 </div>
 
                 <!-- Modal Footer -->
-                <div class="modal-footer border-top border-gold px-4 py-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4 text-secondary" data-bs-dismiss="modal" data-i18n="modal.btn_close">Đóng</button>
-                    <div class="d-flex gap-2">
-                        <a href="${pageContext.request.contextPath}/uteclub" class="btn btn-outline-gold rounded-pill px-4 fw-semibold">
-                            <i class="fa-solid fa-arrow-up-right-from-square me-2"></i><span data-i18n="modal.btn_details">Xem Chi Tiết Đầy Đủ</span>
+                <div class="modal-footer border-top border-gold px-3 px-md-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-gold btn-sm rounded-pill px-4" data-bs-dismiss="modal" data-i18n="modal.btn_close">Đóng</button>
+                    <div class="d-flex flex-wrap gap-2 justify-content-end">
+                        <a href="${pageContext.request.contextPath}/uteclub" class="btn btn-outline-gold btn-sm rounded-pill px-3 fw-semibold">
+                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i><span data-i18n="modal.btn_details">Xem Chi Tiết Đầy Đủ</span>
                         </a>
-                        <a href="${pageContext.request.contextPath}/auth/register" class="btn btn-gold rounded-pill px-4 fw-semibold">
-                            <i class="fa-solid fa-user-plus me-2"></i><span data-i18n="modal.btn_register">Đăng Ký UTEClub Miễn Phí</span>
+                        <a href="${pageContext.request.contextPath}/auth/register" class="btn btn-gold btn-sm rounded-pill px-4 fw-semibold">
+                            <i class="fa-solid fa-user-plus me-1"></i><span data-i18n="modal.btn_register">Đăng Ký UTEClub Miễn Phí</span>
                         </a>
                     </div>
                 </div>

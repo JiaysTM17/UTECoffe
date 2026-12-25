@@ -58,7 +58,7 @@
 
             <!-- Taste Matcher Trigger Button -->
             <div class="mt-3">
-                <button class="btn btn-dark-roast border border-gold text-gold rounded-2 px-3.5 py-2 shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#tasteMatcherCollapse" aria-expanded="false" aria-controls="tasteMatcherCollapse">
+                <button class="btn btn-dark-roast border border-gold text-gold rounded-2 px-4 py-2 shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#tasteMatcherCollapse" aria-expanded="false" aria-controls="tasteMatcherCollapse">
                     <i class="fa-solid fa-wand-magic-sparkles text-gold me-2"></i><span data-i18n="menu.taste_btn">Trải Nghiệm Tìm Cà Phê Hợp Gu (Sensory Taste Matcher)</span>
                 </button>
             </div>
@@ -137,13 +137,13 @@
             <div class="col-lg-9">
                 <div class="d-flex flex-wrap gap-2 category-filter-group" role="tablist">
                     <a href="${pageContext.request.contextPath}/menu" 
-                       class="btn ${empty selectedCategoryId ? 'btn-gold' : 'btn-outline-gold'} btn-sm px-3.5 py-1.5 rounded-2 fw-medium filter-btn ${empty selectedCategoryId ? 'active' : ''}" 
+                       class="btn ${empty selectedCategoryId ? 'btn-gold' : 'btn-outline-gold'} btn-sm px-3 py-2 rounded-2 fw-medium filter-btn ${empty selectedCategoryId ? 'active' : ''}" 
                        data-cat="all">
-                        <i class="fa-solid fa-layer-group me-1"></i> <span data-i18n="menu.filter_all">Tất Cả Món</span> (<span id="totalProductCount">${products.size()}</span>)
+                        <i class="fa-solid fa-layer-group me-1"></i> <span data-i18n="menu.filter_all">Tất Cả Món</span> <c:if test="${empty selectedCategoryId}">(<span id="totalProductCount">${products.size()}</span>)</c:if>
                     </a>
                     <c:forEach var="cat" items="${categories}">
                         <a href="${pageContext.request.contextPath}/menu?categoryId=${cat.id}" 
-                           class="btn ${selectedCategoryId == cat.id ? 'btn-gold' : 'btn-outline-gold'} btn-sm px-3.5 py-1.5 rounded-2 fw-medium filter-btn product-category-badge ${selectedCategoryId == cat.id ? 'active' : ''}"
+                           class="btn ${selectedCategoryId == cat.id ? 'btn-gold' : 'btn-outline-gold'} btn-sm px-3 py-2 rounded-2 fw-medium filter-btn product-category-badge ${selectedCategoryId == cat.id ? 'active' : ''}"
                            data-cat="${cat.id}" data-category-name="${cat.name}">
                             ${cat.name}
                         </a>
@@ -154,7 +154,7 @@
             <div class="col-lg-3 text-lg-end">
                 <div class="d-inline-flex align-items-center gap-2">
                     <span class="small text-secondary text-nowrap"><i class="fa-solid fa-arrow-down-short-wide text-gold me-1"></i><span data-i18n="menu.sort_label">Sắp xếp:</span></span>
-                    <select id="menuSortSelect" class="form-select form-control-luxury py-1 px-3 small font-accent" style="width: auto;">
+                    <select id="menuSortSelect" class="form-select form-select-sm form-control-luxury font-accent" style="min-width: 195px; width: auto;">
                         <option value="featured">Nổi bật nhất</option>
                         <option value="price-asc">Giá: Thấp &rarr; Cao</option>
                         <option value="price-desc">Giá: Cao &rarr; Thấp</option>
@@ -196,7 +196,7 @@
                         </c:if>
 
                         <!-- Product Image Area -->
-                        <div class="position-relative overflow-hidden" style="height: 220px; background-color: #120e0c;">
+                        <a href="${pageContext.request.contextPath}/menu/${p.slug}" class="d-block text-decoration-none position-relative overflow-hidden" style="height: 220px; background-color: #120e0c;">
                             <img src="${empty p.imageUrl ? 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800' : p.imageUrl}" 
                                  class="card-img-top w-100 h-100 object-fit-cover transition-transform" 
                                  alt="${p.name}"
@@ -206,14 +206,16 @@
                                     ${p.category.name}
                                 </span>
                             </div>
-                        </div>
+                        </a>
 
                         <!-- Card Body -->
                         <div class="p-3 d-flex flex-column flex-grow-1">
-                            <h5 class="font-serif fw-bold text-primary mb-1 line-clamp-1 product-title-text" title="${p.name}" data-slug="${p.slug}">
-                                ${p.name}
+                            <h5 class="font-serif fw-bold text-primary mb-2 product-title-clamp">
+                                <a href="${pageContext.request.contextPath}/menu/${p.slug}" class="text-primary text-decoration-none hover-gold product-title-text" title="${p.name}" data-slug="${p.slug}">
+                                    ${p.name}
+                                </a>
                             </h5>
-                            <p class="text-secondary small mb-3 flex-grow-1 line-clamp-2 product-desc-text" data-slug="${p.slug}" style="font-size: 0.825rem; line-height: 1.5;">
+                            <p class="text-secondary small mb-3 flex-grow-1 product-desc-text product-desc-clamp" data-slug="${p.slug}" style="font-size: 0.84rem;">
                                 ${empty p.description ? 'Hương vị cà phê đặc sản thủ công cao cấp được tuyển chọn từ các vùng nguyên liệu nổi tiếng.' : p.description}
                             </p>
 

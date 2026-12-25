@@ -19,7 +19,7 @@
             // Top Announcement Bar
             'topbar.location': 'Flagship: 01 Võ Văn Ngân, TP. Thủ Đức, TP.HCM',
             'topbar.promo': 'Ưu đãi 20% đơn đầu tiên • Freeship toàn quốc từ 150.000₫',
-            'topbar.hours': '07:00 - 22:30',
+            'topbar.hours': '06:30 - 23:00',
             'topbar.hotline': 'Hotline: 1900 2026',
 
             // Navigation Menu
@@ -135,7 +135,7 @@
             'modal.tiers_desc': 'Thăng hạng tức thì theo điểm tích lũy trọn đời (1.000₫ thanh toán = 1 Điểm UTEClub)',
             'modal.tier_bronze_badge': 'HẠNG ĐỒNG',
             'modal.tier_bronze_pts': '0 - 499 pts',
-            'modal.tier_bronze_name': 'Thành Viên Khởi Đầu',
+            'modal.tier_bronze_name': 'Khởi Đầu Đồng',
             'modal.tier_bronze_desc': 'Kích hoạt ngay khi tạo tài khoản miễn phí tại UTECoffe.',
             'modal.tier_bronze_b1': 'Tặng Voucher 20% đơn hàng đầu tiên',
             'modal.tier_bronze_b2': 'Tích lũy 10% điểm cho mọi đơn hàng',
@@ -450,6 +450,18 @@
 
             // Detail Page
             'detail.terroir_title': 'Hồ Sơ Hương Vị & Xuất Xứ (Terroir)',
+            'detail.available': 'Sẵn Sàng Phục Vụ',
+            'detail.price_label': 'Giá Thưởng Thức:',
+            'detail.club_earn': 'Tích +10% Điểm Thẻ UTEClub',
+            'detail.guarantee_pure': '100% Nguyên Liệu Tuyển Chọn',
+            'detail.guarantee_fresh': 'Pha Chế Thủ Công Tươi Mới',
+            'detail.guarantee_delivery': 'Giao Siêu Tốc Giữ Nhiệt 30\'',
+            'detail.story_title': 'Câu Chuyện Nghệ Nhân & Nguồn Cảm Hứng',
+            'detail.allergen_title': 'Thành Phần & Lưu Ý Dị Ứng',
+            'detail.pairing_title': 'Gợi Ý Kết Hợp Hoàn Hảo (Artisanal Flavor Pairing)',
+            'detail.reviews_title': 'Cảm Nhận Từ Khách Hàng Thưởng Thức',
+            'detail.reviews_sub': 'Chia Sẻ Cảm Nhận Của Bạn',
+            'detail.reviews_submit': 'Gửi Đánh Giá Hương Vị',
 
             // In Development Modal
             'in_dev.title': 'Thông Báo Trải Nghiệm',
@@ -462,7 +474,7 @@
             // Top Announcement Bar
             'topbar.location': 'Flagship: 01 Vo Van Ngan, Thu Duc City, HCMC',
             'topbar.promo': '20% off first order • Free shipping nationwide over 150,000₫',
-            'topbar.hours': '07:00 AM - 10:30 PM',
+            'topbar.hours': '06:30 AM - 11:00 PM',
             'topbar.hotline': 'Hotline: 1900 2026',
 
             // Navigation Menu
@@ -891,6 +903,18 @@
 
             // Detail Page
             'detail.terroir_title': 'Flavor Profile & Terroir Origin',
+            'detail.available': 'Ready to Brew',
+            'detail.price_label': 'Tasting Price:',
+            'detail.club_earn': 'Earn +10% UTEClub Points',
+            'detail.guarantee_pure': '100% Single-Origin Harvest',
+            'detail.guarantee_fresh': 'Freshly Handcrafted to Order',
+            'detail.guarantee_delivery': 'Thermal 30-Min Express Delivery',
+            'detail.story_title': 'Artisan Heritage & Craft Inspiration',
+            'detail.allergen_title': 'Ingredients & Allergen Transparency',
+            'detail.pairing_title': 'Artisanal Flavor Pairing Recommendations',
+            'detail.reviews_title': 'Guest Tasting Notes & Reviews',
+            'detail.reviews_sub': 'Share Your Tasting Note',
+            'detail.reviews_submit': 'Submit Tasting Review',
 
             // In Development Modal
             'in_dev.title': 'Experience Notice',
@@ -920,9 +944,10 @@
 
     function applyTheme(theme, animate) {
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-bs-theme', theme);
         localStorage.setItem('utecoffe_theme', theme);
 
-        // Update Logo Image
+        // Update Logo Image (Navbar + Footer)
         const logoImgs = document.querySelectorAll('#navbarLogo, .brand-logo-img');
         const contextPath = window.UTECOFFE_CONTEXT_PATH || '';
         const darkLogoSrc = contextPath + '/assets/images/logo_dark.svg';

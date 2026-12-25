@@ -66,7 +66,7 @@
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <div class="position-relative">
-                        <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80" 
+                        <img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=80" 
                              alt="Cầu Đất Terroir" class="img-fluid rounded-4 shadow-lg border border-gold">
                         <span class="badge bg-gold text-obsidian fw-bold font-monospace position-absolute top-0 start-0 m-3 px-3 py-2 rounded-2">
                             TERROIR 1.600M
