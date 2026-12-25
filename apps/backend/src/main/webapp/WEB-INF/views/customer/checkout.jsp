@@ -63,9 +63,9 @@
                                 </button>
                             </div>
                             <select class="form-select form-control-luxury" name="storeId" id="storeSelect" style="font-size: 0.84rem;" required>
-                                <option value="1">UTECoffe Flagship Thủ Đức (01 Võ Văn Ngân)</option>
-                                <option value="2">UTECoffe Roastery Quận 1 (68 Lê Lợi)</option>
-                                <option value="3">UTECoffe Garden Bình Thạnh (180 Ung Văn Khiêm)</option>
+                                <option value="1">UTECoffe Thủ Đức — 01 Võ Văn Ngân</option>
+                                <option value="2">UTECoffe Quận 1 — 68 Lê Lợi</option>
+                                <option value="3">UTECoffe Bình Thạnh — 180 Ung Văn Khiêm</option>
                             </select>
                             <div id="nearestStoreNotice" class="small text-gold mt-1 d-none" style="font-size: 0.75rem;">
                                 <i class="fa-solid fa-circle-check me-1 text-success"></i> <span id="nearestStoreText"></span>
@@ -249,7 +249,7 @@
                             </div>
                             <div class="d-flex justify-content-between small text-secondary mb-2" style="font-size: 0.84rem;">
                                 <span data-i18n="cart.discount_label">Giảm giá voucher:</span>
-                                <span class="text-gold font-monospace fw-bold product-price-val" data-raw-price="${not empty cart ? cart.discountAmount : 0}" data-vnd="${not empty cart ? cart.discountAmount : 0}">
+                                <span class="text-gold font-monospace fw-bold product-price-val" data-price-prefix="-" data-raw-price="${not empty cart ? cart.discountAmount : 0}" data-vnd="${not empty cart ? cart.discountAmount : 0}">
                                     -<fmt:formatNumber value="${not empty cart ? cart.discountAmount : 0}" pattern="#,##0"/>₫
                                 </span>
                             </div>

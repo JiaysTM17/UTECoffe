@@ -1712,21 +1712,22 @@
         // Translate & Convert Currency (1 USD = 24,500 VND)
         const RATE = 24500;
         document.querySelectorAll('[data-raw-price], [data-vnd], .product-price-val').forEach(el => {
-            let vnd = parseFloat(el.getAttribute('data-vnd') || el.getAttribute('data-raw-price'));
-            if (isNaN(vnd) || vnd <= 0) {
-                // Try parse from text content
+            const hasExplicitZero = el.hasAttribute('data-vnd') || el.hasAttribute('data-raw-price');
+            let vnd = parseFloat(el.getAttribute('data-vnd') !== null ? el.getAttribute('data-vnd') : el.getAttribute('data-raw-price'));
+            if (isNaN(vnd)) {
                 const matched = el.textContent.replace(/[^0-9]/g, '');
                 if (matched) {
                     vnd = parseFloat(matched);
                     el.setAttribute('data-vnd', vnd);
                 }
             }
-            if (!isNaN(vnd) && vnd > 0) {
+            if (!isNaN(vnd) && (vnd > 0 || (hasExplicitZero && vnd === 0))) {
+                const prefix = el.getAttribute('data-price-prefix') || '';
                 if (lang === 'en') {
                     const usd = (vnd / RATE).toFixed(2);
-                    el.textContent = '$' + usd;
+                    el.textContent = prefix + '$' + usd;
                 } else {
-                    el.textContent = Math.round(vnd).toLocaleString('vi-VN') + '₫';
+                    el.textContent = prefix + Math.round(vnd).toLocaleString('vi-VN') + '₫';
                 }
             }
         });

@@ -454,8 +454,16 @@
                                 res.data.forEach(item => {
                                     const col = document.createElement('div');
                                     col.className = 'col-md-4';
+                                    const noteEnMap = {
+                                        'Socola': 'Chocolate', 'Chocolate Đen': 'Dark Chocolate', 'Hạt Rang': 'Roasted Nuts',
+                                        'Caramel': 'Caramel', 'Cam Chanh': 'Citrus', 'Cam Vàng': 'Sweet Orange',
+                                        'Hoa Nhài': 'Jasmine', 'Hoa Trắng': 'White Blossom', 'Mật Ong': 'Wild Honey',
+                                        'Trái Cây': 'Orchard Fruit', 'Dâu Rừng': 'Wild Berry', 'Sữa Dừa': 'Coconut Cream',
+                                        'Vani': 'Vanilla', 'Khói Gỗ Sồi': 'Oak Smoke', 'Bơ Sữa': 'Normandy Butter'
+                                    };
                                     const notesHtml = (item.tastingNotes || []).map(function(n) {
-                                        return '<span class="badge bg-dark-roast border border-gold-subtle text-gold me-1 mb-1 font-accent" style="font-size:0.7rem;">' + n + '</span>';
+                                        const label = (isEn && noteEnMap[n]) ? noteEnMap[n] : n;
+                                        return '<span class="badge bg-dark-roast border border-gold-subtle text-gold me-1 mb-1 font-accent" style="font-size:0.7rem;">' + label + '</span>';
                                     }).join('');
                                     const rawPrice = Number(item.price || 0);
                                     const priceLabel = isEn
