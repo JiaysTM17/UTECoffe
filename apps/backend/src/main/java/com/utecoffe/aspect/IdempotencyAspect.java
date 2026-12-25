@@ -111,13 +111,17 @@ public class IdempotencyAspect {
                 || (arg instanceof BindingResult);
     }
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(IdempotencyAspect.class);
+
     private static String resolvePrincipalScope(HttpServletRequest request) {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth != null && auth.isAuthenticated() && auth.getName() != null && !"anonymousUser".equals(auth.getName())) {
                 return "user:" + auth.getName().toLowerCase();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            log.debug("Could not resolve authenticated principal for idempotency scope: {}", ex.getMessage());
+        }
         String ip = request.getRemoteAddr();
         return "anon:" + (ip != null ? ip : "unknown");
     }

@@ -235,8 +235,16 @@
     </div>
 
     <!-- Web Audio API Synthesizer & Client Logic -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
     <script>
+        function escKdsHtml(val) {
+            return String(val == null ? '' : val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
         let soundEnabled = true;
 
         // Pleasant dual-tone Barista audio chime (Web Audio API, no external mp3 needed)
@@ -304,48 +312,60 @@
         // Mark as preparing
         function markPreparing(orderId) {
             fetch('${pageContext.request.contextPath}/barista/orders/' + orderId + '/status?status=PREPARING', {
-                method: 'POST'
-            }).then(res => res.json()).then(data => {
-                if (data.success) {
-                    const ticket = document.getElementById('ticket-' + orderId);
-                    if (ticket) {
-                        const card = ticket.querySelector('.kds-card');
-                        card.classList.add('status-PREPARING');
-                        const badge = ticket.querySelector('.status-badge-' + orderId);
-                        if (badge) {
-                            badge.className = 'badge bg-warning text-dark ms-1 small';
-                            badge.textContent = 'Đang Pha';
-                        }
-                        const btn = ticket.querySelector('.btn-prepare-' + orderId);
-                        if (btn) btn.disabled = true;
-                    }
-                    playChime(false);
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
+            }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể chuyển sang Đang Pha');
                 }
-            }).catch(err => console.error(err));
+                const ticket = document.getElementById('ticket-' + orderId);
+                if (ticket) {
+                    const card = ticket.querySelector('.kds-card');
+                    card.classList.add('status-PREPARING');
+                    const badge = ticket.querySelector('.status-badge-' + orderId);
+                    if (badge) {
+                        badge.className = 'badge bg-warning text-dark ms-1 small';
+                        badge.textContent = 'Đang Pha';
+                    }
+                    const btn = ticket.querySelector('.btn-prepare-' + orderId);
+                    if (btn) btn.disabled = true;
+                }
+                playChime(false);
+            }).catch(err => {
+                console.error(err);
+                alert((err && err.message) ? err.message : 'Lỗi cập nhật trạng thái đơn hàng');
+            });
         }
 
         // Mark as completed
         function markCompleted(orderId) {
             fetch('${pageContext.request.contextPath}/barista/orders/' + orderId + '/status?status=COMPLETED', {
-                method: 'POST'
-            }).then(res => res.json()).then(data => {
-                if (data.success) {
-                    playChime(true);
-                    const ticket = document.getElementById('ticket-' + orderId);
-                    if (ticket) {
-                        ticket.style.transform = 'scale(0.95)';
-                        ticket.style.opacity = '0';
-                        ticket.style.transition = 'all 0.3s ease';
-                        setTimeout(() => {
-                            ticket.remove();
-                            const remaining = document.querySelectorAll('.ticket-col').length;
-                            if (remaining === 0) {
-                                location.reload();
-                            }
-                        }, 300);
-                    }
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
+            }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể hoàn tất đơn hàng');
                 }
-            }).catch(err => console.error(err));
+                playChime(true);
+                const ticket = document.getElementById('ticket-' + orderId);
+                if (ticket) {
+                    ticket.style.transform = 'scale(0.95)';
+                    ticket.style.opacity = '0';
+                    ticket.style.transition = 'all 0.3s ease';
+                    setTimeout(() => {
+                        ticket.remove();
+                        const remaining = document.querySelectorAll('.ticket-col').length;
+                        if (remaining === 0) {
+                            location.reload();
+                        }
+                    }, 300);
+                }
+            }).catch(err => {
+                console.error(err);
+                alert((err && err.message) ? err.message : 'Lỗi hoàn tất đơn hàng');
+            });
         }
 
         // WFQ Priority Dispatching Algorithm Hook
@@ -365,8 +385,11 @@
             }
 
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Đang tối ưu...';
-            fetch('${pageContext.request.contextPath}/api/kds/queue-optimization/${store.id}')
-                .then(res => res.json())
+            fetch('${pageContext.request.contextPath}/barista/kds/queue-optimization/${store.id}', { credentials: 'include' })
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(res => {
                     btn.innerHTML = '<i class="fa-solid fa-check me-1 text-success"></i> WFQ BẬT';
                     btn.className = 'btn btn-gold btn-sm rounded-2 px-3 font-accent fw-bold';
@@ -379,7 +402,7 @@
                             if (ticket) {
                                 container.appendChild(ticket); // Re-append in sorted order
 
-                                // Inject or update Priority Tag badge
+                                // Inject or update Priority Tag badge (avoiding EL inside JSP template literals)
                                 let badgeWrap = ticket.querySelector('.wfq-priority-pill');
                                 if (!badgeWrap) {
                                     badgeWrap = document.createElement('div');
@@ -387,10 +410,9 @@
                                     const cardBody = ticket.querySelector('.card-body');
                                     if (cardBody) cardBody.insertBefore(badgeWrap, cardBody.firstChild);
                                 }
-                                badgeWrap.innerHTML = `
-                                    <span class="small text-gold fw-bold"><i class="fa-solid fa-fire me-1"></i>Điểm: ${item.priorityScore} (${item.customerTier})</span>
-                                    <span class="badge bg-gold-subtle text-gold small">⏱️ ETA: ~${item.estimatedWaitEtaMinutes} phút</span>
-                                `;
+                                badgeWrap.innerHTML =
+                                    '<span class="small text-gold fw-bold"><i class="fa-solid fa-fire me-1"></i>Điểm: ' + escKdsHtml(item.priorityScore) + ' (' + escKdsHtml(item.customerTier) + ')</span>' +
+                                    '<span class="badge bg-gold-subtle text-gold small">ETA: ~' + escKdsHtml(item.estimatedWaitEtaMinutes) + ' phút</span>';
                             }
                         });
                     }
@@ -422,5 +444,55 @@
                 }
             });
         }, 1000);
+
+        // Live KDS STOMP WebSocket subscription for incoming tickets & status sync
+        (function initKdsWebSocket() {
+            const statusEl = document.getElementById('stompStatus');
+            const storeId = '${store.id}';
+            if (!window.StompJs || !window.SockJS || !storeId) return;
+
+            const client = new window.StompJs.Client({
+                webSocketFactory: function () {
+                    return new window.SockJS('${pageContext.request.contextPath}/ws-utecoffe');
+                },
+                reconnectDelay: 5000,
+                onConnect: function () {
+                    if (statusEl) {
+                        statusEl.className = 'badge bg-success-subtle border border-success text-success px-3 py-2';
+                        statusEl.innerHTML = '<i class="fa-solid fa-satellite-dish me-1"></i> STOMP Realtime: Đã Kết Nối';
+                    }
+                    client.subscribe('/topic/kds/' + storeId, function (message) {
+                        try {
+                            const payload = JSON.parse(message.body || '{}');
+                            if (payload && payload.type === 'NEW_ORDER') {
+                                playChime(true);
+                                setTimeout(() => location.reload(), 650);
+                            } else if (payload && payload.orderCode) {
+                                setTimeout(() => location.reload(), 500);
+                            }
+                        } catch (e) {
+                            console.warn('KDS STOMP parse note:', e);
+                        }
+                    });
+                },
+                onStompError: function () {
+                    if (statusEl) {
+                        statusEl.className = 'badge bg-warning-subtle border border-warning text-warning px-3 py-2';
+                        statusEl.innerHTML = '<i class="fa-solid fa-rotate me-1 fa-spin"></i> STOMP: Đang Kết Nối Lại';
+                    }
+                },
+                onWebSocketClose: function () {
+                    if (statusEl) {
+                        statusEl.className = 'badge bg-warning-subtle border border-warning text-warning px-3 py-2';
+                        statusEl.innerHTML = '<i class="fa-solid fa-rotate me-1 fa-spin"></i> STOMP: Đang Kết Nối Lại';
+                    }
+                }
+            });
+
+            client.activate();
+            window.addEventListener('beforeunload', function () {
+                try { client.deactivate(); } catch (e) {}
+            });
+        })();
     </script>
 </body>

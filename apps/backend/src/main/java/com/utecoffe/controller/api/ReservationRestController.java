@@ -129,12 +129,24 @@ public class ReservationRestController {
         }
         java.util.List<TableReservation> list = reservationService.getStoreReservations(storeId);
         if (!isStaffPrincipal(userDetails) && list != null) {
+            java.util.List<TableReservation> maskedList = new java.util.ArrayList<>(list.size());
             for (TableReservation r : list) {
                 if (r != null) {
-                    r.setNote(null);
-                    r.setUser(null);
+                    // Build detached copy so JPA persistence context never flushes nulled note/user
+                    maskedList.add(TableReservation.builder()
+                            .id(r.getId())
+                            .user(null)
+                            .store(r.getStore())
+                            .storeTable(r.getStoreTable())
+                            .reservationTime(r.getReservationTime())
+                            .guestCount(r.getGuestCount())
+                            .status(r.getStatus())
+                            .note(null)
+                            .createdAt(r.getCreatedAt())
+                            .build());
                 }
             }
+            return ResponseEntity.ok(ApiResponse.success(maskedList, "Danh sách đặt bàn tại chi nhánh"));
         }
         return ResponseEntity.ok(ApiResponse.success(list, "Danh sách đặt bàn tại chi nhánh"));
     }

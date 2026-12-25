@@ -39,14 +39,24 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
             return Collections.emptyList();
         }
 
-        List<Product> allActive = productRepository.findByIsAvailableTrue();
+        List<Product> allActive = productRepository.findAvailableWithCategory();
+        if (allActive == null || allActive.isEmpty()) {
+            allActive = productRepository.findByIsAvailableTrue();
+        }
         if (allActive == null || allActive.isEmpty()) {
             return Collections.emptyList();
         }
 
-        // Mine real transaction baskets: orderId -> distinct productIds
+        // Mine recent non-cancelled transaction baskets (bounded query avoids full-table OOM + N+1 lazy Product)
         Map<Long, Set<Long>> baskets = new HashMap<>();
-        List<OrderItem> allItems = orderItemRepository != null ? orderItemRepository.findAll() : Collections.emptyList();
+        List<OrderItem> allItems = Collections.emptyList();
+        if (orderItemRepository != null) {
+            allItems = orderItemRepository.findRecentNonCancelledWithProduct(
+                    org.springframework.data.domain.PageRequest.of(0, 2000));
+            if (allItems == null || allItems.isEmpty()) {
+                allItems = orderItemRepository.findAll();
+            }
+        }
         if (allItems != null) {
             for (OrderItem oi : allItems) {
                 if (oi == null || oi.getOrder() == null || oi.getOrder().getId() == null || oi.getProduct() == null || oi.getProduct().getId() == null) {

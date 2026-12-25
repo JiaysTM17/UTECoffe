@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/menu")
 public class MenuController {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(MenuController.class);
+
     @Autowired
     private ProductService productService;
 
@@ -21,6 +23,28 @@ public class MenuController {
 
     @Autowired
     private RecommendationService recommendationService;
+
+    @Autowired(required = false)
+    private com.utecoffe.service.AuthService authService;
+
+    @PostMapping("/reviews")
+    @ResponseBody
+    public org.springframework.http.ResponseEntity<com.utecoffe.dto.response.ApiResponse<com.utecoffe.entity.Review>> submitWebReview(
+            @jakarta.validation.Valid @RequestBody com.utecoffe.dto.request.ReviewRequest request,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        if (userDetails == null || authService == null) {
+            return org.springframework.http.ResponseEntity.status(401)
+                    .body(com.utecoffe.dto.response.ApiResponse.error("Vui lòng đăng nhập tài khoản để gửi đánh giá."));
+        }
+        var user = authService.getByEmail(userDetails.getUsername());
+        if (user == null) {
+            return org.springframework.http.ResponseEntity.status(401)
+                    .body(com.utecoffe.dto.response.ApiResponse.error("Phiên đăng nhập không hợp lệ."));
+        }
+        com.utecoffe.entity.Review created = reviewService.addReview(request, user.getId());
+        return org.springframework.http.ResponseEntity.ok(
+                com.utecoffe.dto.response.ApiResponse.success(created, "Cảm ơn bạn đã chia sẻ cảm nhận hương vị!"));
+    }
 
     @GetMapping
     public String menu(@RequestParam(name = "categoryId", required = false) Long categoryId, Model model) {
@@ -44,11 +68,15 @@ public class MenuController {
             model.addAttribute("product", product);
             try {
                 model.addAttribute("pairings", recommendationService.getPairingsForProduct(product.getId()));
-            } catch (Exception ignored) {}
+            } catch (Exception ex) {
+                log.warn("Could not load flavor pairings for product {}: {}", product.getId(), ex.getMessage());
+            }
             try {
                 model.addAttribute("reviews", reviewService.getApprovedReviewsByProduct(product.getId()));
                 model.addAttribute("avgRating", reviewService.getProductAverageRating(product.getId()));
-            } catch (Exception ignored) {}
+            } catch (Exception ex) {
+                log.warn("Could not load reviews for product {}: {}", product.getId(), ex.getMessage());
+            }
 
             return "customer/product-detail";
         } catch (Exception e) {

@@ -87,8 +87,11 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/kds/orders/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
-                .requestMatchers("/api/products/**", "/api/categories/**", "/api/stores/**", "/api/orders/**", "/api/payments/**", "/api/kds/**", "/api/inventory/**", "/api/reservations/**", "/api/v1/algorithms/**", "/api/reviews/**").permitAll()
+                .requestMatchers("/api/kds/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/products/**", "/api/categories/**", "/api/stores/**", "/api/inventory/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/products/**", "/api/categories/**", "/api/stores/**", "/api/inventory/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/products/**", "/api/categories/**", "/api/stores/**", "/api/inventory/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
+                .requestMatchers("/api/products/**", "/api/categories/**", "/api/stores/**", "/api/orders/**", "/api/payments/**", "/api/inventory/**", "/api/reservations/**", "/api/v1/algorithms/**", "/api/reviews/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/barista/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
                 .requestMatchers("/api/uploads/**").hasAnyRole("ADMIN", "STORE_MANAGER", "BARISTA", "CUSTOMER")
@@ -105,7 +108,7 @@ public class SecurityConfig {
     public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/ws-utecoffe/**", "/h2-console/**", "/auth/login-process", "/barista/orders/**", "/admin/**", "/cart/**", "/checkout/**", "/reservation/**", "/profile/**"))
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/ws-utecoffe/**", "/h2-console/**", "/auth/login-process"))
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
             .authorizeHttpRequests(auth -> auth
                 // Static resources

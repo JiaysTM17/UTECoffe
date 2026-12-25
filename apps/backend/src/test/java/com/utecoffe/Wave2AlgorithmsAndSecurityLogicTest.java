@@ -332,7 +332,8 @@ class Wave2AlgorithmsAndSecurityLogicTest {
         Order codPending = Order.builder().id(502L).orderCode("UTE-COD").status(OrderStatus.PENDING)
                 .createdAt(LocalDateTime.now().minusMinutes(45)).build();
 
-        when(orderRepo.findAll()).thenReturn(List.of(staleVnPay, codPending));
+        when(orderRepo.findStalePendingOrders(eq(OrderStatus.PENDING), any(LocalDateTime.class)))
+                .thenReturn(List.of(staleVnPay, codPending));
         when(orderRepo.findById(501L)).thenReturn(Optional.of(staleVnPay));
         when(orderRepo.save(any(Order.class))).thenAnswer(i -> i.getArgument(0));
         when(payRepo.findByOrderId(501L)).thenReturn(Optional.of(

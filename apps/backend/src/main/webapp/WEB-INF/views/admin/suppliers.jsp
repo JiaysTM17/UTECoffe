@@ -155,13 +155,19 @@
     <script>
         function updatePoStatus(id, status) {
             if (!confirm('Xác nhận đã nhận và nghiệm thu đầy đủ hàng hóa cho phiếu PO này?')) return;
-            fetch('${pageContext.request.contextPath}/admin/suppliers/po/' + id + '/status?status=' + status, {
-                method: 'POST'
-            }).then(res => res.json()).then(data => {
-                if (data.success) {
-                    location.reload();
+            fetch('${pageContext.request.contextPath}/admin/suppliers/po/' + id + '/status?status=' + encodeURIComponent(status), {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
+            }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể cập nhật phiếu PO');
                 }
-            }).catch(err => console.error(err));
+                location.reload();
+            }).catch(err => {
+                console.error(err);
+                alert((err && err.message) ? err.message : 'Có lỗi khi cập nhật trạng thái PO');
+            });
         }
 
         function handleCreatePo(e) {
@@ -172,13 +178,19 @@
 
             fetch('${pageContext.request.contextPath}/admin/suppliers/po/create', {
                 method: 'POST',
+                credentials: 'include',
+                headers: { 'X-CSRF-TOKEN': '${_csrf.token}' },
                 body: params
-            }).then(res => res.json()).then(data => {
-                if (data.success) {
-                    alert('Đã tạo thành công phiếu PO: ' + data.code);
-                    location.reload();
+            }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể tạo phiếu PO');
                 }
-            }).catch(err => console.error(err));
+                alert('Đã tạo thành công phiếu PO: ' + body.code);
+                location.reload();
+            }).catch(err => {
+                console.error(err);
+                alert((err && err.message) ? err.message : 'Có lỗi khi tạo phiếu PO');
+            });
         }
     </script>
 </body>

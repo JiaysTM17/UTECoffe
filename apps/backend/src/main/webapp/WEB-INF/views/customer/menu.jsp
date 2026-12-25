@@ -330,21 +330,32 @@
                 sortedCards.forEach(card => productGrid.appendChild(card));
             }
 
-            // 2. Smart Fuzzy Search API Hook
+            // 2. Smart Fuzzy Search API Hook with AbortController
             let debounceTimer = null;
+            let fuzzyAbortCtrl = null;
             searchInput.addEventListener('input', function () {
                 filterAndSort();
 
                 const q = searchInput.value.trim();
                 clearTimeout(debounceTimer);
+                if (fuzzyAbortCtrl) {
+                    fuzzyAbortCtrl.abort();
+                    fuzzyAbortCtrl = null;
+                }
                 if (q.length < 2) {
                     if (fuzzyBox) fuzzyBox.classList.add('d-none');
                     return;
                 }
 
                 debounceTimer = setTimeout(() => {
-                    fetch('${pageContext.request.contextPath}/api/products/fuzzy-search?q=' + encodeURIComponent(q) + '&threshold=0.35&limit=4')
-                        .then(res => res.json())
+                    fuzzyAbortCtrl = new AbortController();
+                    fetch('${pageContext.request.contextPath}/api/products/fuzzy-search?q=' + encodeURIComponent(q) + '&threshold=0.35&limit=4', {
+                        signal: fuzzyAbortCtrl.signal
+                    })
+                        .then(res => {
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            return res.json();
+                        })
                         .then(res => {
                             if (res.success && res.data && res.data.length > 0) {
                                 fuzzyList.innerHTML = '';
@@ -429,9 +440,12 @@
             const resultsArea = document.getElementById('tasteMatchResultsArea');
             const cardsRow = document.getElementById('tasteMatchCardsRow');
 
+            let tasteAbortCtrl = null;
             if (btnMatch) {
                 btnMatch.addEventListener('click', function () {
                     const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
+                    if (tasteAbortCtrl) tasteAbortCtrl.abort();
+                    tasteAbortCtrl = new AbortController();
                     btnMatch.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> ' + (isEn ? 'Analyzing your palate match...' : 'Đang tìm hương vị phù hợp nhất...');
                     btnMatch.disabled = true;
 
@@ -443,8 +457,11 @@
                         + '&aroma=' + sAroma.value
                         + '&limit=3';
 
-                    fetch(url)
-                        .then(res => res.json())
+                    fetch(url, { signal: tasteAbortCtrl.signal })
+                        .then(res => {
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            return res.json();
+                        })
                         .then(res => {
                             btnMatch.innerHTML = '<i class="fa-solid fa-microchip me-2"></i> <span data-i18n="menu.taste_run">' + (isEn ? 'ANALYZE SENSORY PALATE MATCH' : 'PHÂN TÍCH GU CẢM QUAN HOÀN HẢO') + '</span>';
                             btnMatch.disabled = false;

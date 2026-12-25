@@ -29,6 +29,21 @@ public class BaristaController {
     @Autowired(required = false)
     private OrderNotificationService notificationService;
 
+    @Autowired(required = false)
+    private com.utecoffe.service.KdsDispatchService kdsDispatchService;
+
+    @GetMapping("/barista/kds/queue-optimization/{storeId}")
+    @ResponseBody
+    public ResponseEntity<com.utecoffe.dto.response.ApiResponse<List<com.utecoffe.dto.response.KdsPriorityOrderDto>>> getKdsQueueOptimization(
+            @PathVariable("storeId") Long storeId) {
+        if (kdsDispatchService == null) {
+            return ResponseEntity.ok(com.utecoffe.dto.response.ApiResponse.success(List.of(), "Hàng đợi mặc định"));
+        }
+        return ResponseEntity.ok(com.utecoffe.dto.response.ApiResponse.success(
+                kdsDispatchService.getOptimizedQueue(storeId),
+                "Hàng đợi phục vụ tối ưu hóa theo thuật toán Weighted Fair Queuing"));
+    }
+
     @GetMapping({"/barista/kds", "/barista/orders"})
     public String kdsScreen(@RequestParam(defaultValue = "1") Long storeId, Model model) {
         Store store = storeService.getStoreById(storeId);

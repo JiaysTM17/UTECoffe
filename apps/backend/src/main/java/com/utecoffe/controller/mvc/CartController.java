@@ -37,6 +37,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Controller
 public class CartController {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CartController.class);
     private static final String CART_SESSION_KEY = "SESSION_CART";
     private final AtomicLong itemIdGenerator = new AtomicLong(1000);
 
@@ -117,11 +118,15 @@ public class CartController {
         }
 
         // 0/1 Knapsack Coupon Optimization
-        List<String> userVouchers = List.of("UTE2026", "FREESHIP", "VIP_COFFEE_30", "WELCOME10");
-        try {
-            CouponKnapsackResultDto optimal = couponOptimizationService.findOptimalCouponCombination(subtotal, userVouchers);
-            cart.setOptimalCoupon(optimal);
-        } catch (Exception ignored) {}
+        if (couponOptimizationService != null) {
+            List<String> userVouchers = List.of("UTE2026", "FREESHIP", "VIP_COFFEE_30", "WELCOME10");
+            try {
+                CouponKnapsackResultDto optimal = couponOptimizationService.findOptimalCouponCombination(subtotal, userVouchers);
+                cart.setOptimalCoupon(optimal);
+            } catch (Exception ex) {
+                log.warn("Coupon knapsack optimization fallback: {}", ex.getMessage());
+            }
+        }
 
         // Apply selected voucher from Database or Fallback Rules
         BigDecimal discount = BigDecimal.ZERO;
@@ -160,14 +165,17 @@ public class CartController {
         cart.setDiscountAmount(cappedDiscount);
 
         // Apriori Market Basket Analysis Recommendations
-        if (cart.getItems() != null && !cart.getItems().isEmpty()
+        if (marketBasketAnalysisService != null
+                && cart.getItems() != null && !cart.getItems().isEmpty()
                 && cart.getItems().get(0) != null && cart.getItems().get(0).getProduct() != null) {
             try {
                 Long firstProductId = cart.getItems().get(0).getProduct().getId();
                 List<CrossSellRecommendationDto> recommendations =
                         marketBasketAnalysisService.getRecommendationsForProduct(firstProductId, 3);
                 cart.setPairingRecommendations(recommendations);
-            } catch (Exception ignored) {}
+            } catch (Exception ex) {
+                log.warn("Market basket recommendation fallback: {}", ex.getMessage());
+            }
         }
 
         BigDecimal finalAmount = subtotal.subtract(cappedDiscount).add(cart.getShippingFee());
@@ -224,6 +232,10 @@ public class CartController {
 
     private boolean hasCompletedOrActiveOrders(Long userId) {
         if (userId == null) return false;
+        if (orderRepository.existsByUserIdAndStatusNotAndSubtotalGreaterThan(
+                userId, com.utecoffe.enums.OrderStatus.CANCELLED, BigDecimal.ZERO)) {
+            return true;
+        }
         List<Order> orders = orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
         return orders != null && orders.stream()
                 .anyMatch(o -> o.getStatus() != com.utecoffe.enums.OrderStatus.CANCELLED
@@ -332,20 +344,27 @@ public class CartController {
         BigDecimal unitPrice = product.getBasePrice().add(extraSize);
         List<Long> cleanToppingIds = new ArrayList<>();
         List<String> toppingNames = new ArrayList<>();
-        if (toppingIds != null) {
-            for (Long tid : new LinkedHashSet<>(toppingIds)) {
-                if (tid == null) continue;
-                toppingRepository.findById(tid).ifPresent(t -> {
-                    if (!Boolean.FALSE.equals(t.getIsAvailable())) {
-                        cleanToppingIds.add(t.getId());
-                        toppingNames.add(t.getName());
+        if (toppingIds != null && !toppingIds.isEmpty()) {
+            Set<Long> uniqueIds = new LinkedHashSet<>();
+            for (Long tid : toppingIds) {
+                if (tid != null) uniqueIds.add(tid);
+            }
+            if (!uniqueIds.isEmpty()) {
+                Map<Long, Topping> toppingMap = new LinkedHashMap<>();
+                toppingRepository.findAllById(uniqueIds).forEach(t -> {
+                    if (t != null && t.getId() != null) {
+                        toppingMap.put(t.getId(), t);
                     }
                 });
-            }
-            for (Long tid : cleanToppingIds) {
-                Topping t = toppingRepository.findById(tid).orElse(null);
-                if (t != null && t.getPrice() != null) {
-                    unitPrice = unitPrice.add(t.getPrice().max(BigDecimal.ZERO));
+                for (Long tid : uniqueIds) {
+                    Topping t = toppingMap.get(tid);
+                    if (t != null && !Boolean.FALSE.equals(t.getIsAvailable())) {
+                        cleanToppingIds.add(t.getId());
+                        toppingNames.add(t.getName());
+                        if (t.getPrice() != null) {
+                            unitPrice = unitPrice.add(t.getPrice().max(BigDecimal.ZERO));
+                        }
+                    }
                 }
             }
         }

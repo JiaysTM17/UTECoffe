@@ -29,6 +29,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/admin")
 public class AdminDashboardController {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AdminDashboardController.class);
+
     @Autowired
     private OrderRepository orderRepository;
 
@@ -218,52 +220,74 @@ public class AdminDashboardController {
     @Autowired(required = false)
     private com.utecoffe.websocket.OrderNotificationService notificationService;
 
+    @Autowired(required = false)
+    private com.utecoffe.service.InventoryOptimizationService inventoryOptimizationService;
+
+    @GetMapping("/inventory/optimization")
+    @ResponseBody
+    public ResponseEntity<com.utecoffe.dto.response.ApiResponse<List<com.utecoffe.dto.response.InventoryOptimizationDto>>> getAdminInventoryOptimization(
+            @RequestParam(value = "storeId", required = false) Long storeId) {
+        if (inventoryOptimizationService == null) {
+            return ResponseEntity.ok(com.utecoffe.dto.response.ApiResponse.success(List.of(), "Chưa có dữ liệu tồn kho"));
+        }
+        return ResponseEntity.ok(com.utecoffe.dto.response.ApiResponse.success(
+                inventoryOptimizationService.analyzeStoreInventory(storeId),
+                "Phân tích tồn kho tối ưu hóa theo mô hình EOQ & ROP"));
+    }
+
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         List<Order> allOrders = orderRepository.findAll();
-        BigDecimal totalRevenue = allOrders.stream()
-                .filter(o -> o.getStatus() == OrderStatus.COMPLETED)
-                .map(Order::getFinalAmount)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        long pendingOrdersCount = allOrders.stream()
-                .filter(o -> o.getStatus() == OrderStatus.PENDING || o.getStatus() == OrderStatus.PREPARING)
-                .count();
-
-        long completedOrdersCount = allOrders.stream()
-                .filter(o -> o.getStatus() == OrderStatus.COMPLETED)
-                .count();
-
-        // Channel breakdown
-        long dineInCount = allOrders.stream().filter(o -> o.getOrderType() == OrderType.DINE_IN).count();
-        long takeAwayCount = allOrders.stream().filter(o -> o.getOrderType() == OrderType.TAKE_AWAY).count();
-        long deliveryCount = allOrders.stream().filter(o -> o.getOrderType() == OrderType.DELIVERY).count();
-
-        List<Store> stores = storeRepository.findAll();
+        // Single-pass O(N) aggregation across orders, channels, and branches
+        BigDecimal totalRevenue = BigDecimal.ZERO;
+        long pendingOrdersCount = 0;
+        long completedOrdersCount = 0;
+        long dineInCount = 0;
+        long takeAwayCount = 0;
+        long deliveryCount = 0;
         Map<Long, Long> storeOrderCounts = new HashMap<>();
         Map<Long, BigDecimal> storeRevenues = new HashMap<>();
 
-        for (Store st : stores) {
-            long count = allOrders.stream()
-                    .filter(o -> o.getStore() != null && o.getStore().getId().equals(st.getId()))
-                    .count();
-            BigDecimal rev = allOrders.stream()
-                    .filter(o -> o.getStore() != null && o.getStore().getId().equals(st.getId()) && o.getStatus() == OrderStatus.COMPLETED)
-                    .map(Order::getFinalAmount)
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            storeOrderCounts.put(st.getId(), count);
-            storeRevenues.put(st.getId(), rev);
+        for (Order o : allOrders) {
+            if (o == null) continue;
+            OrderStatus stStatus = o.getStatus();
+            if (stStatus == OrderStatus.COMPLETED) {
+                completedOrdersCount++;
+                if (o.getFinalAmount() != null) {
+                    totalRevenue = totalRevenue.add(o.getFinalAmount());
+                }
+            } else if (stStatus == OrderStatus.PENDING || stStatus == OrderStatus.PREPARING) {
+                pendingOrdersCount++;
+            }
+            if (o.getOrderType() == OrderType.DINE_IN) dineInCount++;
+            else if (o.getOrderType() == OrderType.TAKE_AWAY) takeAwayCount++;
+            else if (o.getOrderType() == OrderType.DELIVERY) deliveryCount++;
+
+            if (o.getStore() != null && o.getStore().getId() != null) {
+                Long sid = o.getStore().getId();
+                storeOrderCounts.merge(sid, 1L, Long::sum);
+                if (stStatus == OrderStatus.COMPLETED && o.getFinalAmount() != null) {
+                    storeRevenues.merge(sid, o.getFinalAmount(), BigDecimal::add);
+                }
+            }
         }
 
-        // Top 5 Best-selling Products
-        List<OrderItem> allOrderItems = orderItemRepository.findAll();
+        List<Store> stores = storeRepository.findAll();
+        for (Store st : stores) {
+            storeOrderCounts.putIfAbsent(st.getId(), 0L);
+            storeRevenues.putIfAbsent(st.getId(), BigDecimal.ZERO);
+        }
+
+        // Top 5 Best-selling Products (bounded non-cancelled fetch with JOIN FETCH to avoid N+1 lazy Product)
+        List<OrderItem> allOrderItems = orderItemRepository.findRecentNonCancelledWithProduct(
+                org.springframework.data.domain.PageRequest.of(0, 2000));
+        if (allOrderItems == null || allOrderItems.isEmpty()) {
+            allOrderItems = orderItemRepository.findAll();
+        }
         Map<String, Long> productSalesMap = new HashMap<>();
         for (OrderItem item : allOrderItems) {
-            if (item.getProduct() != null) {
-                productSalesMap.put(item.getProduct().getName(),
-                        productSalesMap.getOrDefault(item.getProduct().getName(), 0L) + item.getQuantity());
+            if (item != null && item.getProduct() != null && item.getQuantity() != null) {
+                productSalesMap.merge(item.getProduct().getName(), item.getQuantity().longValue(), Long::sum);
             }
         }
         List<Map.Entry<String, Long>> topProducts = productSalesMap.entrySet().stream()
@@ -393,7 +417,9 @@ public class AdminDashboardController {
             if (chebyshevBlendCenterService != null) {
                 model.addAttribute("chebyshevBlendCenter", chebyshevBlendCenterService.solveRobustChebyshevBlend());
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            log.warn("Non-critical dashboard analytics enrichment skipped: {}", ex.getMessage());
+        }
 
         return "admin/dashboard";
     }
@@ -409,9 +435,14 @@ public class AdminDashboardController {
 
     @GetMapping("/orders")
     public String orders(Model model) {
-        List<Order> orders = orderRepository.findAll().stream()
-                .sorted(Comparator.comparing(Order::getId).reversed())
-                .toList();
+        List<Order> orders = orderRepository.findRecentOrdersWithStore(
+                org.springframework.data.domain.PageRequest.of(0, 200));
+        if (orders == null || orders.isEmpty()) {
+            orders = orderRepository.findAll().stream()
+                    .sorted(Comparator.comparing(Order::getId).reversed())
+                    .limit(200)
+                    .toList();
+        }
         model.addAttribute("orders", orders);
         model.addAttribute("stores", storeRepository.findAll());
         return "admin/orders";
@@ -419,6 +450,7 @@ public class AdminDashboardController {
 
     @PostMapping("/orders/{orderId}/status")
     @ResponseBody
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> updateOrderStatus(@PathVariable Long orderId,
                                                                  @RequestParam OrderStatus status,
                                                                  @RequestParam(required = false) String note) {
@@ -437,9 +469,13 @@ public class AdminDashboardController {
     public String stores(Model model) {
         List<Store> stores = storeRepository.findAll();
         List<StoreTable> tables = storeTableRepository.findAll();
-        List<TableReservation> reservations = tableReservationRepository.findAll().stream()
-                .sorted(Comparator.comparing(TableReservation::getId).reversed())
-                .toList();
+        List<TableReservation> reservations = tableReservationRepository.findAllWithDetails();
+        if (reservations == null || reservations.isEmpty()) {
+            reservations = tableReservationRepository.findAll().stream()
+                    .sorted(Comparator.comparing(TableReservation::getId).reversed())
+                    .limit(200)
+                    .toList();
+        }
 
         long occupiedTablesCount = tables.stream().filter(t -> Boolean.TRUE.equals(t.getIsOccupied())).count();
 
@@ -511,6 +547,7 @@ public class AdminDashboardController {
 
     @PostMapping("/coupons/{id}/toggle")
     @ResponseBody
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> toggleCoupon(@PathVariable Long id) {
         Optional<Coupon> opt = couponRepository.findById(id);
         if (opt.isPresent()) {
@@ -701,31 +738,42 @@ public class AdminDashboardController {
 
     @GetMapping("/inventory")
     public String inventory(Model model) {
-        List<StoreInventory> inventories = storeInventoryRepository.findAll();
+        List<StoreInventory> inventories = storeInventoryRepository.findAllWithStoreAndIngredient();
+        if (inventories == null || inventories.isEmpty()) {
+            inventories = storeInventoryRepository.findAll();
+        }
         long lowStockCount = inventories.stream()
                 .filter(i -> i.getCurrentStock() != null && i.getSafetyStock() != null
                         && i.getCurrentStock().compareTo(i.getSafetyStock()) <= 0)
                 .count();
 
+        List<InventoryLog> recentLogs = inventoryLogRepository.findRecentWithDetails(
+                org.springframework.data.domain.PageRequest.of(0, 20));
+        if (recentLogs == null || recentLogs.isEmpty()) {
+            recentLogs = inventoryLogRepository.findAll().stream()
+                    .sorted(Comparator.comparing(InventoryLog::getId).reversed())
+                    .limit(20)
+                    .toList();
+        }
+
         model.addAttribute("inventories", inventories);
         model.addAttribute("stores", storeRepository.findAll());
         model.addAttribute("ingredients", ingredientRepository.findAll());
         model.addAttribute("lowStockCount", lowStockCount);
-        model.addAttribute("logs", inventoryLogRepository.findAll().stream()
-                .sorted(Comparator.comparing(InventoryLog::getId).reversed())
-                .limit(20)
-                .toList());
+        model.addAttribute("logs", recentLogs);
         return "admin/inventory";
     }
 
     @PostMapping("/inventory/{id}/restock")
     @ResponseBody
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> restockInventory(@PathVariable Long id,
                                                                 @RequestParam BigDecimal amount) {
         if (amount == null || amount.signum() <= 0) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Số lượng nhập kho phải lớn hơn 0"));
         }
-        Optional<StoreInventory> opt = storeInventoryRepository.findById(id);
+        Optional<StoreInventory> opt = storeInventoryRepository.findWithLockById(id)
+                .or(() -> storeInventoryRepository.findById(id));
         if (opt.isPresent()) {
             StoreInventory inv = opt.get();
             BigDecimal current = inv.getCurrentStock() != null ? inv.getCurrentStock() : BigDecimal.ZERO;
@@ -909,6 +957,7 @@ public class AdminDashboardController {
 
     @PostMapping("/refunds/{id}/status")
     @ResponseBody
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> updateRefundStatus(@PathVariable Long id, @RequestParam String status) {
         Optional<Refund> opt = refundRepository.findById(id);
         if (opt.isEmpty()) {

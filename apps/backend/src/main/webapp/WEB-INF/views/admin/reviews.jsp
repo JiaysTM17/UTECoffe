@@ -102,13 +102,21 @@
             if (reply) {
                 fetch('${pageContext.request.contextPath}/admin/reviews/' + id + '/reply', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': '${_csrf.token}'
+                    },
                     body: 'reply=' + encodeURIComponent(reply)
-                }).then(res => res.json()).then(data => {
-                    if (data.success) {
-                        alert('Đã gửi phản hồi CSKH thành công!');
+                }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                    if (!ok || !body || !body.success) {
+                        throw new Error((body && body.message) ? body.message : 'Không thể gửi phản hồi');
                     }
-                }).catch(err => console.error(err));
+                    alert('Đã gửi phản hồi CSKH thành công!');
+                }).catch(err => {
+                    console.error(err);
+                    alert((err && err.message) ? err.message : 'Có lỗi khi gửi phản hồi đánh giá');
+                });
             }
         }
     </script>

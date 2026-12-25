@@ -17,6 +17,10 @@ public interface StoreInventoryRepository extends JpaRepository<StoreInventory, 
     Optional<StoreInventory> findByStoreIdAndIngredientId(Long storeId, Long ingredientId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT si FROM StoreInventory si WHERE si.id = :id")
+    Optional<StoreInventory> findWithLockById(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT si FROM StoreInventory si WHERE si.store.id = :storeId AND si.ingredient.id = :ingredientId")
     Optional<StoreInventory> findWithLockByStoreIdAndIngredientId(@Param("storeId") Long storeId, @Param("ingredientId") Long ingredientId);
 

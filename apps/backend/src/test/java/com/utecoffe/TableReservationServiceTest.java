@@ -174,7 +174,8 @@ class TableReservationServiceTest {
                 .reservationTime(LocalDateTime.now().plusHours(1))
                 .build();
 
-        when(reservationRepository.findAll()).thenReturn(List.of(overdue, future));
+        when(reservationRepository.findByStatusAndReservationTimeBefore(eq(ReservationStatus.CONFIRMED), any(LocalDateTime.class)))
+                .thenReturn(List.of(overdue));
         when(reservationRepository.save(any(TableReservation.class))).thenAnswer(i -> i.getArgument(0));
 
         int expiredCount = reservationService.autoExpireOverdueReservations();

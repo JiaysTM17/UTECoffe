@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "user_addresses")
+@Table(name = "user_addresses", indexes = {
+    @Index(name = "idx_user_addresses_user_default", columnList = "user_id, isDefault")
+})
 @Getter
 @Setter
 @NoArgsConstructor

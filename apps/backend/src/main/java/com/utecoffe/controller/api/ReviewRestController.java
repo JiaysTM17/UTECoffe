@@ -57,6 +57,7 @@ public class ReviewRestController {
     }
 
     @PostMapping
+    @com.utecoffe.aspect.RateLimited(keyPrefix = "rl_review_add", capacity = 10.0, refillTokensPerSecond = 0.2, message = "Bạn đang gửi đánh giá quá nhanh. Vui lòng chờ giây lát.")
     public ResponseEntity<ApiResponse<Review>> addReview(
             @Valid @RequestBody ReviewRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {

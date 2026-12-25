@@ -59,18 +59,38 @@ public class InventoryServiceImpl implements InventoryService {
 
     /**
      * Aggregates cumulative ingredient demand across all items of an order,
-     * sorted in ascending ingredientId order to guarantee deadlock-free locking.
+     * batch-loading recipes in one query (avoiding N+1) and sorted in ascending ingredientId order.
      */
     private TreeMap<Long, IngredientDemand> aggregateOrderIngredientDemands(Order order) {
         TreeMap<Long, IngredientDemand> demands = new TreeMap<>();
         List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
-        if (items == null) {
+        if (items == null || items.isEmpty()) {
             return demands;
         }
+        List<Long> productIds = items.stream()
+                .map(OrderItem::getProduct)
+                .filter(p -> p != null && p.getId() != null)
+                .map(Product::getId)
+                .distinct()
+                .toList();
+        Map<Long, List<Recipe>> recipesByProductId = new java.util.HashMap<>();
+        if (!productIds.isEmpty()) {
+            List<Recipe> batchRecipes = recipeRepository.findByProductIdIn(productIds);
+            if (batchRecipes != null) {
+                for (Recipe r : batchRecipes) {
+                    if (r != null && r.getProduct() != null && r.getProduct().getId() != null) {
+                        recipesByProductId.computeIfAbsent(r.getProduct().getId(), k -> new java.util.ArrayList<>()).add(r);
+                    }
+                }
+            }
+        }
         for (OrderItem item : items) {
-            if (item == null || item.getProduct() == null) continue;
+            if (item == null || item.getProduct() == null || item.getProduct().getId() == null) continue;
             BigDecimal sizeMult = resolveSizeVolumeMultiplier(item.getProductSize());
-            List<Recipe> recipes = recipeRepository.findByProductId(item.getProduct().getId());
+            List<Recipe> recipes = recipesByProductId.get(item.getProduct().getId());
+            if (recipes == null) {
+                recipes = recipeRepository.findByProductId(item.getProduct().getId());
+            }
             if (recipes == null) continue;
             for (Recipe recipe : recipes) {
                 if (recipe == null || recipe.getIngredient() == null || recipe.getQuantityRequired() == null) continue;

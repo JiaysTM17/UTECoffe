@@ -126,24 +126,31 @@ public class AnalyticsServiceImpl implements AnalyticsService {
                 .map(Map.Entry::getKey)
                 .orElse(9);
 
-        // Branch breakdown
-        List<ExecutiveAnalyticsDto.StorePerformanceDto> storePerformances = new ArrayList<>();
-        for (Store store : allStores) {
-            long storeOrders = 0;
-            long storeCompletedOrders = 0;
-            BigDecimal storeRev = BigDecimal.ZERO;
-
-            for (Order o : allOrders) {
-                if (o.getStore() != null && o.getStore().getId().equals(store.getId())) {
-                    storeOrders++;
-                    if (o.getStatus() == OrderStatus.COMPLETED) {
-                        storeCompletedOrders++;
-                        if (o.getFinalAmount() != null) {
-                            storeRev = storeRev.add(o.getFinalAmount());
-                        }
-                    }
+        // Single-pass O(N) store aggregation instead of O(S * N) nested scan
+        Map<Long, Long> storeOrderCountMap = new HashMap<>();
+        Map<Long, Long> storeCompletedCountMap = new HashMap<>();
+        Map<Long, BigDecimal> storeRevenueMap = new HashMap<>();
+        for (Order o : allOrders) {
+            if (o.getStore() == null || o.getStore().getId() == null) {
+                continue;
+            }
+            Long sid = o.getStore().getId();
+            storeOrderCountMap.merge(sid, 1L, Long::sum);
+            if (o.getStatus() == OrderStatus.COMPLETED) {
+                storeCompletedCountMap.merge(sid, 1L, Long::sum);
+                if (o.getFinalAmount() != null) {
+                    storeRevenueMap.merge(sid, o.getFinalAmount(), BigDecimal::add);
                 }
             }
+        }
+
+        // Branch breakdown O(S)
+        List<ExecutiveAnalyticsDto.StorePerformanceDto> storePerformances = new ArrayList<>(allStores.size());
+        for (Store store : allStores) {
+            Long sid = store.getId();
+            long storeOrders = sid != null ? storeOrderCountMap.getOrDefault(sid, 0L) : 0L;
+            long storeCompletedOrders = sid != null ? storeCompletedCountMap.getOrDefault(sid, 0L) : 0L;
+            BigDecimal storeRev = sid != null ? storeRevenueMap.getOrDefault(sid, BigDecimal.ZERO) : BigDecimal.ZERO;
 
             BigDecimal storeAov = (storeCompletedOrders > 0 && storeRev.compareTo(BigDecimal.ZERO) > 0)
                     ? storeRev.divide(BigDecimal.valueOf(storeCompletedOrders), 0, RoundingMode.HALF_UP)

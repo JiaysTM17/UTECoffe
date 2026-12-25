@@ -16,4 +16,7 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
     @Query("SELECT oi FROM OrderItem oi LEFT JOIN FETCH oi.product WHERE oi.order.store.id = :storeId AND oi.order.status <> com.utecoffe.enums.OrderStatus.CANCELLED")
     List<OrderItem> findNonCancelledByStoreId(@Param("storeId") Long storeId);
+
+    @Query("SELECT oi FROM OrderItem oi LEFT JOIN FETCH oi.product LEFT JOIN FETCH oi.order WHERE oi.order.status <> com.utecoffe.enums.OrderStatus.CANCELLED ORDER BY oi.id DESC")
+    List<OrderItem> findRecentNonCancelledWithProduct(org.springframework.data.domain.Pageable pageable);
 }

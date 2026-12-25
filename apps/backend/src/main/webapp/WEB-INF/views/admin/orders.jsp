@@ -177,13 +177,19 @@
 
         function adminUpdateStatus(orderId, status) {
             if (!confirm('Bạn có chắc chắn muốn chuyển trạng thái đơn hàng sang ' + status + '?')) return;
-            fetch('${pageContext.request.contextPath}/admin/orders/' + orderId + '/status?status=' + status, {
-                method: 'POST'
-            }).then(res => res.json()).then(data => {
-                if (data.success) {
-                    location.reload();
+            fetch('${pageContext.request.contextPath}/admin/orders/' + orderId + '/status?status=' + encodeURIComponent(status), {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
+            }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể chuyển trạng thái đơn hàng');
                 }
-            }).catch(err => console.error(err));
+                location.reload();
+            }).catch(err => {
+                console.error(err);
+                alert((err && err.message) ? err.message : 'Có lỗi khi cập nhật trạng thái đơn hàng');
+            });
         }
     </script>
 </body>

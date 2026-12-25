@@ -30,7 +30,10 @@ public class RecommendationServiceImpl implements RecommendationService {
         Product target = productRepository.findById(productId).orElse(null);
         if (target == null) return List.of();
 
-        List<Product> allProducts = productRepository.findByIsAvailableTrue();
+        List<Product> allProducts = productRepository.findAvailableWithCategory();
+        if (allProducts == null || allProducts.isEmpty()) {
+            allProducts = productRepository.findByIsAvailableTrue();
+        }
         List<FlavorPairingDto> pairings = new ArrayList<>();
 
         String targetName = target.getName().toLowerCase();

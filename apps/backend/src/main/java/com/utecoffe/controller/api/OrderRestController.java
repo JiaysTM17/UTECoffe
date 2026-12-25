@@ -80,6 +80,7 @@ public class OrderRestController {
 
     @PostMapping
     @Idempotent
+    @com.utecoffe.aspect.RateLimited(keyPrefix = "rl_order_create", capacity = 20.0, refillTokensPerSecond = 0.5, message = "Bạn đang gửi yêu cầu đặt hàng quá nhanh. Vui lòng thử lại sau giây lát.")
     public ResponseEntity<ApiResponse<Order>> createOrder(@Valid @RequestBody OrderCreateRequest request,
                                                          @AuthenticationPrincipal UserDetails userDetails) {
         Long userId = null;
@@ -116,10 +117,29 @@ public class OrderRestController {
                     if (userDetails != null) {
                         return ResponseEntity.status(403).body(ApiResponse.error("Bạn không có quyền xem chi tiết đơn hàng của người dùng khác"));
                     }
-                    // Mask customer PII when viewed unauthenticated over public REST tracking
-                    order.setRecipientName("Thành viên UTECoffe");
-                    order.setRecipientPhone(maskPhone(order.getRecipientPhone()));
-                    order.setDeliveryAddress("Đã ẩn địa chỉ bảo mật");
+                    // Return detached copy instead of mutating managed JPA entity (prevents Open-in-View flush leak)
+                    Order masked = Order.builder()
+                            .id(order.getId())
+                            .orderCode(order.getOrderCode())
+                            .user(null)
+                            .store(order.getStore())
+                            .orderType(order.getOrderType())
+                            .status(order.getStatus())
+                            .subtotal(order.getSubtotal())
+                            .discountAmount(order.getDiscountAmount())
+                            .shippingFee(order.getShippingFee())
+                            .finalAmount(order.getFinalAmount())
+                            .recipientName("Thành viên UTECoffe")
+                            .recipientPhone(maskPhone(order.getRecipientPhone()))
+                            .deliveryAddress("Đã ẩn địa chỉ bảo mật")
+                            .appliedCouponCode(order.getAppliedCouponCode())
+                            .cancelReason(order.getCancelReason())
+                            .createdAt(order.getCreatedAt())
+                            .updatedAt(order.getUpdatedAt())
+                            .items(order.getItems())
+                            .paymentMethod(order.getPaymentMethod())
+                            .build();
+                    return ResponseEntity.ok(ApiResponse.success(masked, "Thong tin don hang"));
                 }
             }
         }
@@ -132,6 +152,7 @@ public class OrderRestController {
     }
 
     @PostMapping("/{orderCode}/cancel")
+    @com.utecoffe.aspect.RateLimited(keyPrefix = "rl_order_cancel", capacity = 20.0, refillTokensPerSecond = 0.5, message = "Thao tác hủy đơn quá nhanh. Vui lòng thử lại sau giây lát.")
     public ResponseEntity<ApiResponse<Order>> cancelOrder(@PathVariable String orderCode,
                                                          @RequestBody(required = false) java.util.Map<String, String> body,
                                                          @AuthenticationPrincipal UserDetails userDetails) {

@@ -203,7 +203,11 @@ public class TableReservationServiceImpl implements TableReservationService {
         Long storeId = (currentRes.getStore() != null) ? currentRes.getStore().getId()
                 : (table.getStore() != null ? table.getStore().getId() : null);
         boolean anotherPartySeated = false;
-        if (storeId != null && table.getId() != null) {
+        if (table.getId() != null && currentRes.getId() != null) {
+            anotherPartySeated = reservationRepository.existsByStoreTableIdAndStatusAndIdNot(
+                    table.getId(), ReservationStatus.SEATED, currentRes.getId());
+        }
+        if (!anotherPartySeated && storeId != null && table.getId() != null) {
             List<TableReservation> storeRes = reservationRepository.findByStoreId(storeId);
             if (storeRes != null) {
                 anotherPartySeated = storeRes.stream()
@@ -283,13 +287,18 @@ public class TableReservationServiceImpl implements TableReservationService {
     @org.springframework.transaction.annotation.Transactional
     public int autoExpireOverdueReservations() {
         LocalDateTime cutoff = LocalDateTime.now().minusMinutes(30);
-        List<TableReservation> overdueList = reservationRepository.findAll().stream()
-                .filter(r -> r.getStatus() == ReservationStatus.CONFIRMED)
-                .filter(r -> r.getReservationTime() != null && r.getReservationTime().isBefore(cutoff))
-                .toList();
+        List<TableReservation> overdueList = reservationRepository.findByStatusAndReservationTimeBefore(
+                ReservationStatus.CONFIRMED, cutoff);
+        if (overdueList == null || overdueList.isEmpty()) {
+            return 0;
+        }
 
         int count = 0;
         for (TableReservation res : overdueList) {
+            if (res == null || res.getStatus() != ReservationStatus.CONFIRMED
+                    || res.getReservationTime() == null || !res.getReservationTime().isBefore(cutoff)) {
+                continue;
+            }
             res.setStatus(ReservationStatus.CANCELLED);
             String existingNote = res.getNote() != null ? res.getNote() + " | " : "";
             res.setNote(existingNote + "Tự động hủy do quá giờ hẹn 30 phút (No-show)");

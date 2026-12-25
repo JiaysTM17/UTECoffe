@@ -219,13 +219,24 @@
             loadEoqData();
         }
 
+        function escInvHtml(val) {
+            return String(val == null ? '' : val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function loadEoqData() {
             const tbody = document.getElementById('eoqTableBody');
             if (!tbody) return;
             tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-gold"><i class="fa-solid fa-spinner fa-spin me-2"></i> Đang tính toán định mức dự trữ tối ưu...</td></tr>';
 
-            fetch('${pageContext.request.contextPath}/api/inventory/optimization')
-                .then(res => res.json())
+            fetch('${pageContext.request.contextPath}/admin/inventory/optimization', { credentials: 'include' })
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(res => {
                     if (res.success && res.data && res.data.length > 0) {
                         tbody.innerHTML = '';
@@ -235,18 +246,18 @@
                             else if (item.stockStatus === 'WARNING_LOW') badgeClass = 'bg-warning text-dark';
 
                             const tr = document.createElement('tr');
-                            tr.innerHTML = `
-                                <td>
-                                    <strong class="text-primary">${item.ingredientName}</strong>
-                                    <small class="text-secondary d-block font-monospace">${item.sku}</small>
-                                </td>
-                                <td><span class="fw-bold text-primary">${item.currentStock} ${item.unit}</span></td>
-                                <td><span class="badge bg-gold text-dark font-accent fw-bold fs-6">${item.eoqOptimalBatch} ${item.unit}</span></td>
-                                <td><span class="text-gold fw-bold">${item.reorderPoint} ${item.unit}</span></td>
-                                <td><span class="text-secondary">${item.safetyStock} ${item.unit}</span></td>
-                                <td><span class="badge ${badgeClass} font-accent">${item.daysOfInventoryLeft} ngày</span></td>
-                                <td><small class="text-secondary d-block" style="font-size:0.8rem; line-height:1.4;">${item.actionRecommendation}</small></td>
-                            `;
+                            const unit = escInvHtml(item.unit);
+                            tr.innerHTML =
+                                '<td>' +
+                                    '<strong class="text-primary">' + escInvHtml(item.ingredientName) + '</strong>' +
+                                    '<small class="text-secondary d-block font-monospace">' + escInvHtml(item.sku) + '</small>' +
+                                '</td>' +
+                                '<td><span class="fw-bold text-primary">' + escInvHtml(item.currentStock) + ' ' + unit + '</span></td>' +
+                                '<td><span class="badge bg-gold text-dark font-accent fw-bold fs-6">' + escInvHtml(item.eoqOptimalBatch) + ' ' + unit + '</span></td>' +
+                                '<td><span class="text-gold fw-bold">' + escInvHtml(item.reorderPoint) + ' ' + unit + '</span></td>' +
+                                '<td><span class="text-secondary">' + escInvHtml(item.safetyStock) + ' ' + unit + '</span></td>' +
+                                '<td><span class="badge ' + badgeClass + ' font-accent">' + escInvHtml(item.daysOfInventoryLeft) + ' ngày</span></td>' +
+                                '<td><small class="text-secondary d-block" style="font-size:0.8rem; line-height:1.4;">' + escInvHtml(item.actionRecommendation) + '</small></td>';
                             tbody.appendChild(tr);
                         });
                     } else {
@@ -275,14 +286,20 @@
         function restockPrompt(id, name) {
             const amount = prompt('Nhập số lượng bổ sung cho "' + name + '":', '10');
             if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
-                fetch('${pageContext.request.contextPath}/admin/inventory/' + id + '/restock?amount=' + amount, {
-                    method: 'POST'
-                }).then(res => res.json()).then(data => {
-                    if (data.success) {
-                        alert('Đã nhập kho thành công! Tồn kho mới: ' + data.newStock);
-                        location.reload();
+                fetch('${pageContext.request.contextPath}/admin/inventory/' + id + '/restock?amount=' + encodeURIComponent(amount), {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
+                }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                    if (!ok || !body || !body.success) {
+                        throw new Error((body && body.message) ? body.message : 'Nhập kho thất bại');
                     }
-                }).catch(err => console.error(err));
+                    alert('Đã nhập kho thành công! Tồn kho mới: ' + body.newStock);
+                    location.reload();
+                }).catch(err => {
+                    console.error(err);
+                    alert((err && err.message) ? err.message : 'Lỗi khi nhập bổ sung tồn kho');
+                });
             }
         }
     </script>

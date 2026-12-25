@@ -16,6 +16,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         "https://utecoffe.io.vn",
                         "https://*.utecoffe.io.vn",
                         "http://utecoffe.io.vn",
+                        "https://*.vercel.app",
+                        "https://utecoffe-platform.onrender.com",
                         "http://localhost:*",
                         "http://127.0.0.1:*"
                 )
@@ -27,6 +29,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         "https://utecoffe.io.vn",
                         "https://*.utecoffe.io.vn",
                         "http://utecoffe.io.vn",
+                        "https://*.vercel.app",
+                        "https://utecoffe-platform.onrender.com",
                         "http://localhost:*",
                         "http://127.0.0.1:*"
                 );

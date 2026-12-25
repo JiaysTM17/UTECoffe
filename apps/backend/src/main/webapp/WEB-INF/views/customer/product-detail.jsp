@@ -1173,8 +1173,56 @@
 
         function submitReview(e) {
             e.preventDefault();
-            alert('Cảm ơn bạn đã chia sẻ cảm nhận hương vị! Đánh giá sẽ xuất hiện sau khi hệ thống ghi nhận.');
-            document.getElementById('reviewComment').value = '';
+            const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
+            const ratingEl = document.getElementById('reviewRating');
+            const commentEl = document.getElementById('reviewComment');
+            const submitBtn = e.target ? e.target.querySelector('button[type="submit"]') : null;
+
+            const ratingVal = parseInt(ratingEl ? ratingEl.value : '5', 10) || 5;
+            const commentVal = commentEl ? commentEl.value.trim() : '';
+            if (!commentVal) return;
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> ' + (isEn ? 'Submitting...' : 'Đang gửi...');
+            }
+
+            fetch('${pageContext.request.contextPath}/menu/reviews', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '${_csrf.token}'
+                },
+                body: JSON.stringify({
+                    productId: ${product.id},
+                    rating: ratingVal,
+                    comment: commentVal
+                })
+            })
+            .then(res => res.json().then(body => ({ status: res.status, ok: res.ok, body })))
+            .then(({ status, ok, body }) => {
+                if (status === 401) {
+                    alert(isEn ? 'Please sign in to submit a product review.' : 'Vui lòng đăng nhập tài khoản UTECoffe để gửi đánh giá.');
+                    window.location.href = '${pageContext.request.contextPath}/auth/login';
+                    return;
+                }
+                if (!ok || !body || body.success === false) {
+                    throw new Error((body && body.message) ? body.message : (isEn ? 'Could not submit review.' : 'Không thể gửi đánh giá lúc này.'));
+                }
+                alert(body.message || (isEn ? 'Thank you for your tasting review!' : 'Cảm ơn bạn đã chia sẻ cảm nhận hương vị!'));
+                if (commentEl) commentEl.value = '';
+                window.location.reload();
+            })
+            .catch(err => {
+                alert((err && err.message) ? err.message : (isEn ? 'Unable to submit review.' : 'Không thể kết nối máy chủ đánh giá.'));
+            })
+            .finally(() => {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-1"></i> <span data-i18n="detail.reviews_submit">' + (isEn ? 'Submit Review' : 'Gửi Đánh Giá Hương Vị') + '</span>';
+                }
+            });
         }
 
         // Initialize Calculation & Localized Labels

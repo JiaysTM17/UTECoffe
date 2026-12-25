@@ -9,7 +9,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "payments", indexes = {
-    @Index(name = "idx_payments_status_time", columnList = "status, paymentTime")
+    @Index(name = "idx_payments_status_time", columnList = "status, paymentTime"),
+    @Index(name = "idx_payments_transaction_id", columnList = "transactionId")
 })
 @Getter
 @Setter

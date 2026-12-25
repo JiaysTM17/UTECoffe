@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "stores")
+@Table(name = "stores", indexes = {
+    @Index(name = "idx_stores_active", columnList = "isActive")
+})
 @Getter
 @Setter
 @NoArgsConstructor

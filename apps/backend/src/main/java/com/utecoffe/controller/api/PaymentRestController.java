@@ -43,6 +43,9 @@ public class PaymentRestController {
     @Autowired
     private OrderNotificationService notificationService;
 
+    @Autowired(required = false)
+    private com.utecoffe.service.AuthService authService;
+
     private boolean isPayableOrder(Order order) {
         return order != null
                 && order.getStatus() != OrderStatus.CANCELLED
@@ -55,7 +58,7 @@ public class PaymentRestController {
             return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ."));
         }
         Order order = orderService.getOrderByCode(orderCode.trim());
-        if (!isPayableOrder(order)) {
+        if (order == null || !isPayableOrder(order)) {
             return ResponseEntity.badRequest().body(ApiResponse.error(
                     "Đơn hàng #" + orderCode.trim() + " không thể tạo mã thanh toán mới."));
         }
@@ -76,11 +79,31 @@ public class PaymentRestController {
 
     @PostMapping("/vietqr/verify/{orderCode}")
     @org.springframework.transaction.annotation.Transactional
+    @com.utecoffe.aspect.RateLimited(keyPrefix = "rl_vqr_verify", capacity = 25.0, refillTokensPerSecond = 0.5, message = "Thao tác xác nhận thanh toán quá nhanh. Vui lòng chờ giây lát.")
     public ResponseEntity<ApiResponse<Map<String, Object>>> verifyVietQr(@PathVariable String orderCode) {
         if (orderCode == null || orderCode.isBlank()) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ."));
         }
         Order order = orderService.getOrderByCode(orderCode.trim());
+        if (order == null) {
+            return ResponseEntity.status(404).body(ApiResponse.error("Không tìm thấy đơn hàng."));
+        }
+        // Protect member-owned orders from cross-account probing if authenticated as a different non-staff user
+        if (order.getUser() != null && authService != null) {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
+                boolean isStaff = auth.getAuthorities().stream().anyMatch(a ->
+                        "ROLE_ADMIN".equals(a.getAuthority())
+                                || "ROLE_STORE_MANAGER".equals(a.getAuthority())
+                                || "ROLE_BARISTA".equals(a.getAuthority()));
+                if (!isStaff) {
+                    var caller = authService.getByEmail(auth.getName());
+                    if (caller == null || !java.util.Objects.equals(caller.getId(), order.getUser().getId())) {
+                        return ResponseEntity.status(403).body(ApiResponse.error("Bạn không có quyền xác nhận đơn hàng của người dùng khác."));
+                    }
+                }
+            }
+        }
         if (order.getStatus() == OrderStatus.CANCELLED) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng đã hủy, không thể xác nhận thanh toán."));
         }
@@ -147,6 +170,10 @@ public class PaymentRestController {
 
         if (valid && "00".equals(responseCode) && !safeOrderCode.isEmpty()) {
             Order order = orderService.getOrderByCode(safeOrderCode);
+            if (order == null) {
+                response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=not_found");
+                return;
+            }
             if (order.getStatus() == OrderStatus.CANCELLED) {
                 response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=cancelled");
                 return;
@@ -200,10 +227,10 @@ public class PaymentRestController {
             return ResponseEntity.badRequest().body(ApiResponse.error("Mã đơn hàng không hợp lệ."));
         }
         Order order = orderService.getOrderByCode(orderCode.trim());
-        if (!isPayableOrder(order)) {
+        if (order == null || !isPayableOrder(order)) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng không ở trạng thái chờ thanh toán."));
         }
-        Payment payment = paymentRepository.findByOrderId(order.getId()).orElse(null);
+        Payment payment = paymentRepository != null ? paymentRepository.findByOrderId(order.getId()).orElse(null) : null;
         if (payment != null && payment.getStatus() == PaymentStatus.PAID) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng này đã được thanh toán thành công trước đó."));
         }
@@ -221,6 +248,10 @@ public class PaymentRestController {
 
         if (valid && "0".equals(resultCode) && !safeOrderCode.isEmpty()) {
             Order order = orderService.getOrderByCode(safeOrderCode);
+            if (order == null) {
+                response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=not_found");
+                return;
+            }
             if (order.getStatus() == OrderStatus.CANCELLED) {
                 response.sendRedirect("/orders/tracking/" + safeOrderCode + "?payment=cancelled");
                 return;

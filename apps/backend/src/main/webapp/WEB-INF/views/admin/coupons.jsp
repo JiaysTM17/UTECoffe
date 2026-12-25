@@ -181,12 +181,18 @@
     <script>
         function toggleCoupon(id) {
             fetch('${pageContext.request.contextPath}/admin/coupons/' + id + '/toggle', {
-                method: 'POST'
-            }).then(res => res.json()).then(data => {
-                if (data.success) {
-                    location.reload();
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
+            }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể đổi trạng thái mã ưu đãi');
                 }
-            }).catch(err => console.error(err));
+                location.reload();
+            }).catch(err => {
+                console.error(err);
+                alert((err && err.message) ? err.message : 'Có lỗi xảy ra khi cập nhật mã ưu đãi');
+            });
         }
 
         function handleCreateCoupon(e) {
@@ -197,13 +203,19 @@
 
             fetch('${pageContext.request.contextPath}/admin/coupons/create', {
                 method: 'POST',
+                credentials: 'include',
+                headers: { 'X-CSRF-TOKEN': '${_csrf.token}' },
                 body: params
-            }).then(res => res.json()).then(data => {
-                if (data.success) {
-                    alert('Đã tạo mã khuyến mãi thành công: ' + data.code);
-                    location.reload();
+            }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể tạo mã khuyến mãi');
                 }
-            }).catch(err => console.error(err));
+                alert('Đã tạo mã khuyến mãi thành công: ' + body.code);
+                location.reload();
+            }).catch(err => {
+                console.error(err);
+                alert((err && err.message) ? err.message : 'Lỗi khi tạo mã khuyến mãi');
+            });
         }
     </script>
 </body>

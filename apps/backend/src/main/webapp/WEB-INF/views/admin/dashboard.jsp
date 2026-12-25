@@ -270,16 +270,23 @@
             if (!confirm('Hệ thống sẽ tự động quét và thu hồi các bàn đã quá giờ hẹn 30 phút mà khách chưa đến (No-show). Tiếp tục?')) return;
             fetch('${pageContext.request.contextPath}/admin/reservations/auto-expire', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' }
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '${_csrf.token}'
+                }
             })
-            .then(res => res.json())
-            .then(data => {
-                alert(data.message || 'Đã xử lý quét bàn quá giờ');
+            .then(res => res.json().then(body => ({ ok: res.ok, body })))
+            .then(({ ok, body }) => {
+                if (!ok || !body || body.success === false) {
+                    throw new Error((body && body.message) ? body.message : 'Có lỗi khi quét bàn quá giờ');
+                }
+                alert(body.message || 'Đã xử lý quét bàn quá giờ');
                 location.reload();
             })
             .catch(err => {
                 console.error(err);
-                alert('Có lỗi khi thực hiện thao tác');
+                alert((err && err.message) ? err.message : 'Có lỗi khi thực hiện thao tác');
             });
         }
     </script>

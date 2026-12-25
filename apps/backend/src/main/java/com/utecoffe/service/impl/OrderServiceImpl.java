@@ -372,7 +372,10 @@ public class OrderServiceImpl implements OrderService {
         boolean stockAvailable = true;
         try {
             stockAvailable = inventoryService.verifyStockForOrder(savedOrder);
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            org.slf4j.LoggerFactory.getLogger(OrderServiceImpl.class)
+                    .warn("Stock availability check deferred for order {}: {}", savedOrder.getOrderCode(), ex.getMessage());
+        }
 
         OrderTracking tracking = OrderTracking.builder()
                 .order(savedOrder)
@@ -659,19 +662,35 @@ public class OrderServiceImpl implements OrderService {
         }
         List<Order> candidates = orderRepository.findStalePendingOrders(OrderStatus.PENDING, cutoff);
         if (candidates == null || candidates.isEmpty()) {
-            candidates = orderRepository.findAll();
-        }
-        if (candidates == null || candidates.isEmpty()) {
             return 0;
+        }
+        List<Long> candidateIds = candidates.stream()
+                .filter(o -> o != null && o.getId() != null && o.getStatus() == OrderStatus.PENDING
+                        && o.getCreatedAt() != null && o.getCreatedAt().isBefore(cutoff))
+                .map(Order::getId)
+                .toList();
+        if (candidateIds.isEmpty()) {
+            return 0;
+        }
+        java.util.Map<Long, Payment> paymentByOrderId = new java.util.HashMap<>();
+        List<Payment> batchPayments = paymentRepository.findByOrderIdIn(candidateIds);
+        if (batchPayments != null) {
+            for (Payment p : batchPayments) {
+                if (p != null && p.getOrder() != null && p.getOrder().getId() != null) {
+                    paymentByOrderId.put(p.getOrder().getId(), p);
+                }
+            }
         }
         int expired = 0;
         for (Order o : candidates) {
             if (o == null || o.getId() == null || o.getStatus() != OrderStatus.PENDING) continue;
             if (o.getCreatedAt() == null || !o.getCreatedAt().isBefore(cutoff)) continue;
 
-            Optional<Payment> payOpt = paymentRepository.findByOrderId(o.getId());
-            if (payOpt.isPresent()) {
-                Payment p = payOpt.get();
+            Payment p = paymentByOrderId.get(o.getId());
+            if (p == null) {
+                p = paymentRepository.findByOrderId(o.getId()).orElse(null);
+            }
+            if (p != null) {
                 boolean isElectronicGateway = p.getPaymentMethod() != null
                         && p.getPaymentMethod() != com.utecoffe.enums.PaymentMethod.COD;
                 if (isElectronicGateway && p.getStatus() == PaymentStatus.UNPAID) {

@@ -216,7 +216,7 @@
                                 <!-- Dynamic High-Resolution Universal QR Code Frame -->
                                 <div class="qr-token-card mx-auto mb-3 p-3 position-relative d-inline-block">
                                     <img id="dynamicQrImage" 
-                                         src="https://img.vietqr.io/image/ICB-108820269999-compact2.png?amount=${order.finalAmount}&addInfo=THANH+TOAN+DON+${order.orderCode}&accountName=CONG+TY+CP+CA+PHE+UTE+COFFE"
+                                         src="${not empty vietQrUrl ? vietQrUrl : 'https://img.vietqr.io/image/ICB-108868686868-compact2.png?amount=' += order.finalAmount += '&addInfo=THANH+TOAN+DON+' += order.orderCode += '&accountName=UTECOFFE+SPECIALTY'}"
                                          class="img-fluid rounded-2 d-block mx-auto"
                                          style="max-width: 195px; height: auto;"
                                          alt="Mã QR Thanh Toán UTECoffe">
@@ -236,15 +236,15 @@
                                     <div class="d-flex justify-content-between align-items-center py-2 transfer-line">
                                         <span class="text-secondary small">Số Tài Khoản:</span>
                                         <div class="d-flex align-items-center gap-2">
-                                            <strong class="text-gold font-monospace fs-5" id="qrAccNo">108820269999</strong>
-                                            <button type="button" class="btn btn-outline-gold btn-sm py-1 px-2 rounded-pill font-accent d-flex align-items-center gap-1" style="font-size: 0.72rem;" onclick="copyToClipboard('108820269999', this)">
+                                            <strong class="text-gold font-monospace fs-5" id="qrAccNo">108868686868</strong>
+                                            <button type="button" class="btn btn-outline-gold btn-sm py-1 px-2 rounded-pill font-accent d-flex align-items-center gap-1" style="font-size: 0.72rem;" onclick="copyToClipboard('108868686868', this)">
                                                 <i class="fa-regular fa-copy"></i> <span>Sao Chép</span>
                                             </button>
                                         </div>
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center py-2 transfer-line">
                                         <span class="text-secondary small">Chủ Tài Khoản:</span>
-                                        <strong class="text-primary text-uppercase font-serif" style="font-size: 0.85rem; letter-spacing: 0.03em;">CONG TY CP CA PHE UTE COFFE</strong>
+                                        <strong class="text-primary text-uppercase font-serif" style="font-size: 0.85rem; letter-spacing: 0.03em;">UTECOFFE SPECIALTY</strong>
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center py-2 transfer-line">
                                         <span class="text-secondary small">Số Tiền Cần Chuyển:</span>
@@ -299,7 +299,7 @@
                                 if (qrImg) {
                                     const amount = '${order.finalAmount}';
                                     const memo = 'THANH+TOAN+DON+${order.orderCode}';
-                                    const accountName = 'CONG+TY+CP+CA+PHE+UTE+COFFE';
+                                    const accountName = 'UTECOFFE+SPECIALTY';
                                     qrImg.src = 'https://img.vietqr.io/image/' + bankCode + '-' + accNo + '-compact2.png?amount=' + amount + '&addInfo=' + memo + '&accountName=' + accountName;
                                 }
                             }
@@ -337,14 +337,18 @@
                                         'X-CSRF-TOKEN': '${_csrf.token}'
                                     }
                                 })
-                                .then(res => res.json())
-                                .then(data => {
-                                    showPaymentSuccessUI(data.message || 'Xác nhận thanh toán thành công!');
+                                .then(res => res.json().then(body => ({ ok: res.ok, body })))
+                                .then(({ ok, body }) => {
+                                    if (!ok || !body || body.success === false) {
+                                        throw new Error((body && body.message) ? body.message : 'Không thể xác nhận thanh toán');
+                                    }
+                                    showPaymentSuccessUI(body.message || 'Xác nhận thanh toán thành công!');
                                 })
-                                .catch(() => {
+                                .catch(err => {
+                                    alert((err && err.message) ? err.message : 'Có lỗi kết nối khi xác nhận thanh toán. Vui lòng thử lại.');
                                     if (btn) {
                                         btn.disabled = false;
-                                        btn.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i> Tôi Đã Chuyển Khoản Thành Công';
+                                        btn.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i> Xác Nhận Đã Chuyển Khoản';
                                     }
                                     if (btnDemo) btnDemo.disabled = false;
                                 });
@@ -518,7 +522,7 @@
                     }
                 }
 
-                if (status === 'PENDING') {
+                if (status === 'PENDING' || status === 'CONFIRMED') {
                     if (progressBar) progressBar.style.width = '25%';
                     setStepState(stepPending, 'active');
                     setStepState(stepPreparing, 'inactive');
@@ -530,7 +534,7 @@
                     setStepState(stepPreparing, 'active');
                     setStepState(stepShipping, 'inactive');
                     setStepState(stepCompleted, 'inactive');
-                } else if (status === 'SHIPPING' || status === 'READY') {
+                } else if (status === 'DELIVERING' || status === 'SHIPPING' || status === 'READY') {
                     if (progressBar) progressBar.style.width = '75%';
                     setStepState(stepPending, 'completed');
                     setStepState(stepPreparing, 'completed');
@@ -547,28 +551,47 @@
 
             updateStepperUI(initialStatus);
 
-            try {
-                const socket = new SockJS('${pageContext.request.contextPath}/ws-kds');
-                const stompClient = Stomp.over(socket);
-                stompClient.debug = null;
+            let stompClient = null;
+            let reconnectTimer = null;
 
-                stompClient.connect({}, function () {
-                    stompClient.subscribe('/topic/orders/' + orderCode, function (msg) {
-                        try {
-                            const data = JSON.parse(msg.body);
-                            if (data && data.status) {
-                                updateStepperUI(data.status);
+            function connectOrderTrackingSocket() {
+                try {
+                    const socket = new SockJS('${pageContext.request.contextPath}/ws-utecoffe');
+                    stompClient = Stomp.over(socket);
+                    stompClient.debug = null;
+
+                    stompClient.connect({}, function () {
+                        stompClient.subscribe('/topic/order/' + orderCode, function (msg) {
+                            try {
+                                const data = JSON.parse(msg.body);
+                                if (data && data.status) {
+                                    updateStepperUI(data.status);
+                                }
+                                if (data && data.message) {
+                                    const desc = document.getElementById('statusDescText');
+                                    if (desc) desc.textContent = data.message;
+                                }
+                            } catch (e) {
+                                console.error('WebSocket parse error:', e);
                             }
-                        } catch (e) {
-                            console.error('WebSocket parse error:', e);
-                        }
+                        });
+                    }, function (err) {
+                        console.warn('WebSocket reconnecting in 5s:', err);
+                        reconnectTimer = setTimeout(connectOrderTrackingSocket, 5000);
                     });
-                }, function (err) {
-                    console.warn('WebSocket connection fallback:', err);
-                });
-            } catch (err) {
-                console.warn('Live WebSocket init deferred:', err);
+                } catch (err) {
+                    console.warn('Live WebSocket init deferred:', err);
+                }
             }
+
+            connectOrderTrackingSocket();
+
+            window.addEventListener('beforeunload', function () {
+                if (reconnectTimer) clearTimeout(reconnectTimer);
+                if (stompClient && stompClient.connected) {
+                    try { stompClient.disconnect(); } catch (e) {}
+                }
+            });
         });
     </script>
 </body>

@@ -49,7 +49,10 @@ public class FuzzySearchServiceImpl implements FuzzySearchService {
         String[] queryTokens = normalizedQuery.split("\\s+");
         Set<String> queryNGrams = generateNGrams(normalizedQuery, 2);
 
-        List<Product> allProducts = productRepository.findAll();
+        List<Product> allProducts = productRepository.findAvailableWithCategory();
+        if (allProducts == null || allProducts.isEmpty()) {
+            allProducts = productRepository.findAll();
+        }
         if (allProducts == null || allProducts.isEmpty()) {
             return Collections.emptyList();
         }
