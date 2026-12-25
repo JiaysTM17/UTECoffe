@@ -121,10 +121,6 @@ public class ResilientDatasourceEnvironmentPostProcessor implements EnvironmentP
     }
 
     private static String resolveFallbackH2Url() {
-        java.io.File writableDir = new java.io.File("/app/tomcat-work");
-        if (writableDir.isDirectory() && writableDir.canWrite()) {
-            return "jdbc:h2:file:/app/tomcat-work/utecoffe_prod;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE";
-        }
         return "jdbc:h2:mem:utecoffe_prod;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE";
     }
 
@@ -135,6 +131,7 @@ public class ResilientDatasourceEnvironmentPostProcessor implements EnvironmentP
         map.put("spring.datasource.username", "sa");
         map.put("spring.datasource.password", "");
         map.put("spring.jpa.properties.hibernate.dialect", "org.hibernate.dialect.H2Dialect");
+        map.put("spring.sql.init.mode", "never");
         env.getPropertySources().addFirst(new MapPropertySource(PROPERTY_SOURCE_NAME, map));
     }
 
