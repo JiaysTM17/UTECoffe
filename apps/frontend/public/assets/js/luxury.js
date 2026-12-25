@@ -57,7 +57,7 @@
             'feat.subtitle': 'SIGNATURE SELECTION',
             'feat.title': 'Bộ Sưu Tập Mùa Thu Hoạch',
             'feat.view_all': 'Xem Toàn Bộ Thực Đơn',
-            'feat.add_cart': 'Thêm Giỏ Hàng',
+            'feat.add_cart': 'Chọn Món',
 
             // Footer
             'footer.desc': 'Thương hiệu chuỗi bán lẻ trà và cà phê đặc sản nguyên bản kết hợp mô hình thương mại đa kênh OMO hiện đại.',
@@ -73,7 +73,7 @@
             'menu.subtitle': 'BỘ SƯU TẬP HƯƠNG VỊ 2026',
             'menu.filter_all': 'Tất Cả Món',
             'menu.original_price': 'Giá nguyên bản:',
-            'menu.customize': 'Tùy Chỉnh',
+            'menu.customize': 'Tùy Chỉnh & Đặt',
             'terroir.coffee': 'Cao Nguyên Cầu Đất 1.600m',
             'terroir.tea': 'Trà Cổ Thụ & Sen Tây Hồ',
             'terroir.pastry': 'Bơ Pháp Elle & Vire 100%',
@@ -500,7 +500,7 @@
             'feat.subtitle': 'SIGNATURE SELECTION',
             'feat.title': 'Harvest Micro-Lot Series',
             'feat.view_all': 'View Full Menu',
-            'feat.add_cart': 'Add to Cart',
+            'feat.add_cart': 'Select Item',
 
             // Footer
             'footer.desc': 'Artisanal specialty coffee & tea roastery with integrated Online-Merge-Offline (OMO) omnichannel experience.',
@@ -516,7 +516,7 @@
             'menu.subtitle': '2026 FLAVOR SELECTION',
             'menu.filter_all': 'All Items',
             'menu.original_price': 'Original Price:',
-            'menu.customize': 'Customize',
+            'menu.customize': 'Customize & Order',
             'terroir.coffee': 'Cau Dat Highlands 1,600m',
             'terroir.tea': 'Ancient Camellia & Tay Ho Lotus',
             'terroir.pastry': '100% French Elle & Vire Butter',
@@ -1274,7 +1274,7 @@
                     const usd = (vnd / RATE).toFixed(2);
                     el.textContent = '$' + usd;
                 } else {
-                    el.textContent = Math.round(vnd).toLocaleString('vi-VN') + ' VNĐ';
+                    el.textContent = Math.round(vnd).toLocaleString('vi-VN') + '₫';
                 }
             }
         });

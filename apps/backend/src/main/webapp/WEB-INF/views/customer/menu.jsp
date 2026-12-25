@@ -218,19 +218,13 @@
                             </p>
 
                             <!-- Price and Action Strip -->
-                            <div class="d-flex align-items-center justify-content-between pt-2 border-top border-gold-subtle mt-auto">
-                                <div>
-                                    <span class="small text-secondary d-block font-accent" style="font-size: 0.75rem;" data-i18n="menu.original_price">Giá nguyên bản:</span>
-                                    <span class="fw-bold text-gold fs-6 product-price-val" data-raw-price="${p.basePrice}" data-vnd="${p.basePrice}">
-                                        <fmt:formatNumber value="${p.basePrice}" pattern="#,###"/> VNĐ
-                                    </span>
-                                </div>
-                                <div>
-                                    <a href="${pageContext.request.contextPath}/menu/${p.slug}" 
-                                       class="btn btn-gold btn-sm px-3 fw-semibold">
-                                        <i class="fa-solid fa-sliders me-1"></i> <span data-i18n="menu.customize">Tùy Chỉnh</span>
-                                    </a>
-                                </div>
+                            <div class="d-flex align-items-center justify-content-between pt-3 border-top border-gold mt-auto gap-2">
+                                <fmt:setLocale value="vi_VN"/>
+                                <span class="font-serif fw-bold fs-5 text-gold product-price-val text-nowrap" data-raw-price="${p.basePrice}" data-vnd="${p.basePrice}"><fmt:formatNumber value="${p.basePrice}" pattern="#,##0"/>₫</span>
+                                <a href="${pageContext.request.contextPath}/menu/${p.slug}"
+                                   class="btn btn-sm btn-outline-gold rounded-pill px-3 text-nowrap">
+                                    <span data-i18n="menu.customize">Tùy Chỉnh &amp; Đặt</span>
+                                </a>
                             </div>
                         </div>
                     </div>

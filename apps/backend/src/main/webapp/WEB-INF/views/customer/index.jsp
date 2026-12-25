@@ -120,9 +120,10 @@
                                     ${not empty prod.description ? prod.description : 'Hương vị nguyên bản từ hạt Arabica chín cây tuyển chọn, kết hợp kỹ thuật pha thủ công tinh tế.'}
                                 </p>
                                 <div class="d-flex justify-content-between align-items-center pt-3 border-top border-gold mt-auto gap-2">
-                                    <span class="price-gold product-price-val fs-6 fw-bold text-nowrap" data-raw-price="${prod.basePrice}" data-vnd="${prod.basePrice}"><fmt:formatNumber value="${prod.basePrice}" pattern="#,##0"/> VNĐ</span>
-                                    <a href="${pageContext.request.contextPath}/menu/${prod.slug}" class="btn btn-gold btn-sm px-3 text-nowrap fw-semibold">
-                                        <i class="fa-solid fa-sliders me-1"></i> <span data-i18n="feat.add_cart">Thêm Giỏ Hàng</span>
+                                    <fmt:setLocale value="vi_VN"/>
+                                    <span class="font-serif fw-bold fs-5 text-gold product-price-val text-nowrap" data-raw-price="${prod.basePrice}" data-vnd="${prod.basePrice}"><fmt:formatNumber value="${prod.basePrice}" pattern="#,##0"/>₫</span>
+                                    <a href="${pageContext.request.contextPath}/menu/${prod.slug}" class="btn btn-sm btn-outline-gold rounded-pill px-3 text-nowrap">
+                                        <span data-i18n="feat.add_cart">Chọn Món</span>
                                     </a>
                                 </div>
                             </div>
