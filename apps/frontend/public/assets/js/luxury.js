@@ -115,7 +115,7 @@
             // Table Booking & Loyalty Banner
             'banner.loyalty_tag': 'Đặc Quyền Hội Viên UTEClub',
             'banner.table_title': 'Đặt Bàn Trực Tuyến & Tích Điểm Tự Động Cho Mọi Đơn Hàng',
-            'banner.table_desc': 'Thưởng thức không gian tinh tế tại 3 chi nhánh Flagship (Thủ Đức, Quận 1, Bình Thạnh). Tích lũy 10% giá trị đơn hàng để nâng hạng thẻ Bạc, Vàng và Kim Cương với hàng loạt đặc quyền vô song.',
+            'banner.table_desc': 'Thưởng thức không gian tinh tế tại hệ thống {storeCount} chi nhánh Flagship UTECoffe. Tích lũy 10% giá trị đơn hàng để nâng hạng thẻ Bạc, Vàng và Kim Cương với hàng loạt đặc quyền vô song.',
             'banner.btn_privilege': 'Xem Đặc Quyền',
             'banner.btn_reserve': 'Đặt Bàn Ngay',
 
@@ -213,7 +213,7 @@
             'ute.step1_title': 'Đăng Ký Miễn Phí',
             'ute.step1_desc': 'Tạo tài khoản trực tuyến chỉ với Email hoặc Số điện thoại trong 30 giây.',
             'ute.step2_title': 'Thưởng Thức Đồ Uống',
-            'ute.step2_desc': 'Đặt món trực tuyến hoặc đến trực tiếp chuỗi 3 chi nhánh Flagship.',
+            'ute.step2_desc': 'Đặt món trực tuyến hoặc đến trực tiếp chuỗi {storeCount} chi nhánh Flagship.',
             'ute.step3_title': 'Tích Điểm Tự Động',
             'ute.step3_desc': 'Mỗi hóa đơn được hệ thống ghi nhận và tích lũy 10% giá trị ngay lập tức.',
             'ute.step4_title': 'Tận Hưởng Đặc Quyền',
@@ -520,7 +520,7 @@
             'policy.terms_title': 'Điều Khoản Dịch Vụ & Bảo Mật',
             'policy.terms_sub': 'Quy Định Sử Dụng Hệ Thống UTECoffe Platform',
             'policy.terms_s1_t': '1. Điều Khoản Đặt Hàng & Giữ Chỗ',
-            'policy.terms_s1_p': 'Hệ thống đặt bàn trực tuyến và đặt món mang về của UTECoffe phục vụ tất cả khách hàng yêu thích cà phê đặc sản tại 3 chi nhánh Flagship (Thủ Đức, Quận 1, Bình Thạnh). Thời gian giữ chỗ đặt trước tối đa 15 phút so với giờ hẹn để đảm bảo phục vụ các khách hàng tiếp theo.',
+            'policy.terms_s1_p': 'Hệ thống đặt bàn trực tuyến và đặt món mang về của UTECoffe phục vụ tất cả khách hàng yêu thích cà phê đặc sản tại hệ thống {storeCount} chi nhánh Flagship UTECoffe. Thời gian giữ chỗ đặt trước tối đa 15 phút so với giờ hẹn để đảm bảo phục vụ các khách hàng tiếp theo.',
             'policy.terms_s2_t': '2. Chính Sách Tích Lũy Điểm UTEClub',
             'policy.terms_s2_p': 'Mỗi 1.000 VNĐ chi tiêu tương ứng với 1 điểm thưởng UTEClub. Điểm tích lũy có giá trị xét hạng thành viên (Đồng, Bạc, Vàng, Kim Cương) và không có giá trị quy đổi thành tiền mặt trực tiếp mà được sử dụng để đổi voucher, quà tặng sinh nhật và các đặc quyền hội viên.',
             'policy.terms_s3_t': '3. Cam Kết Bảo Mật Thông Tin Khách Hàng',
@@ -788,7 +788,7 @@
             // Table Booking & Loyalty Banner
             'banner.loyalty_tag': 'UTEClub Loyalty Privileges',
             'banner.table_title': 'Online Table Reservation & Automatic Reward Points',
-            'banner.table_desc': 'Experience refined roastery spaces across 3 Flagship locations. Earn 10% points on every order to unlock bespoke Silver, Gold, and Diamond privileges.',
+            'banner.table_desc': 'Experience refined roastery spaces across {storeCount} Flagship locations. Earn 10% points on every order to unlock bespoke Silver, Gold, and Diamond privileges.',
             'banner.btn_privilege': 'View Privileges',
             'banner.btn_reserve': 'Reserve Table Now',
 
@@ -886,7 +886,7 @@
             'ute.step1_title': 'Free Registration',
             'ute.step1_desc': 'Create an online account in 30 seconds with email or phone.',
             'ute.step2_title': 'Savor Crafted Drinks',
-            'ute.step2_desc': 'Order online or visit any of our 3 Flagship roasteries.',
+            'ute.step2_desc': 'Order online or visit any of our {storeCount} Flagship roasteries.',
             'ute.step3_title': 'Auto Point Accumulation',
             'ute.step3_desc': 'Every receipt is tracked to automatically earn 10% cash value in points.',
             'ute.step4_title': 'Enjoy Exclusive Privileges',
@@ -1191,7 +1191,7 @@
             'policy.terms_title': 'Terms of Service & Privacy Policy',
             'policy.terms_sub': 'Usage Guidelines for the UTECoffe Platform',
             'policy.terms_s1_t': '1. Ordering & Table Reservation Policy',
-            'policy.terms_s1_p': 'UTECoffe online ordering and table booking serve guests across all 3 Flagship roasteries (Thu Duc, District 1, Binh Thanh). Online table reservations are held for up to 15 minutes past the scheduled time.',
+            'policy.terms_s1_p': 'UTECoffe online ordering and table booking serve guests across all {storeCount} Flagship roasteries. Online table reservations are held for up to 15 minutes past the scheduled time.',
             'policy.terms_s2_t': '2. UTEClub Loyalty Points Program',
             'policy.terms_s2_p': 'Every 1,000 VND spent earns 1 UTEClub point. Points track tier progression (Bronze, Silver, Gold, Diamond) and unlock member vouchers, birthday treats, and exclusive privileges.',
             'policy.terms_s3_t': '3. Guest Data Privacy Commitment',
@@ -1604,11 +1604,12 @@
         });
 
         // Translate data-i18n elements
+        const storeCount = Number(window.UTECOFFE_STORE_COUNT) > 0 ? Number(window.UTECOFFE_STORE_COUNT) : 3;
         const dict = I18N_DICTIONARY[lang] || I18N_DICTIONARY.vi;
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');
             if (dict[key]) {
-                el.textContent = dict[key];
+                el.textContent = String(dict[key]).replace(/\{storeCount\}/g, String(storeCount));
             }
         });
 

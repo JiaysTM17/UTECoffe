@@ -15,8 +15,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -424,8 +429,43 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<Order> getKdsOrdersForStore(Long storeId) {
-        List<OrderStatus> kdsStatuses = Arrays.asList(OrderStatus.CONFIRMED, OrderStatus.PREPARING);
-        return orderRepository.findByStoreIdAndStatusInOrderByCreatedAtAsc(storeId, kdsStatuses);
+        List<OrderStatus> kdsStatuses = Arrays.asList(OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PREPARING);
+        return hydrateKdsOrderItems(orderRepository.findByStoreIdAndStatusInOrderByCreatedAtAsc(storeId, kdsStatuses));
+    }
+
+    @Override
+    public List<Order> getKdsOrdersForAllStores() {
+        List<OrderStatus> kdsStatuses = Arrays.asList(OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PREPARING);
+        return hydrateKdsOrderItems(orderRepository.findByStatusInOrderByCreatedAtAsc(kdsStatuses));
+    }
+
+    private List<Order> hydrateKdsOrderItems(List<Order> orders) {
+        if (orders == null || orders.isEmpty() || orderItemRepository == null) {
+            return orders != null ? orders : Collections.emptyList();
+        }
+        List<Long> orderIds = orders.stream()
+                .map(Order::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (orderIds.isEmpty()) {
+            return orders;
+        }
+        List<OrderItem> allItems = orderItemRepository.findByOrderIdIn(orderIds);
+        if (allItems == null || allItems.isEmpty()) {
+            return orders;
+        }
+        Map<Long, List<OrderItem>> itemsByOrder = new HashMap<>();
+        for (OrderItem oi : allItems) {
+            if (oi != null && oi.getOrder() != null && oi.getOrder().getId() != null) {
+                itemsByOrder.computeIfAbsent(oi.getOrder().getId(), k -> new ArrayList<>()).add(oi);
+            }
+        }
+        for (Order ord : orders) {
+            if (ord != null && ord.getId() != null) {
+                ord.setItems(itemsByOrder.getOrDefault(ord.getId(), Collections.emptyList()));
+            }
+        }
+        return orders;
     }
 
     private boolean isCouponEligible(Coupon coupon, BigDecimal subtotal, LocalDateTime now, Long userId) {

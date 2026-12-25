@@ -402,4 +402,85 @@ class FullstackHardeningAuditTest {
         assertEquals("https://res.cloudinary.com/utecoffe/image/upload/latte.png", url);
         verify(uploader, times(2)).upload(any(byte[].class), argThat(opts -> Integer.valueOf(15000).equals(opts.get("timeout"))));
     }
+
+    @Test
+    void testBaristaKdsDefaultsToAllStoresAndBlocksCrossBranchAction() {
+        var controller = new BaristaController();
+        var orderSvc = mock(OrderService.class);
+        var storeSvc = mock(StoreService.class);
+        ReflectionTestUtils.setField(controller, "orderService", orderSvc);
+        ReflectionTestUtils.setField(controller, "storeService", storeSvc);
+
+        Store s1 = Store.builder().id(1L).name("UTECoffe Thủ Đức").isActive(true).build();
+        Store s2 = Store.builder().id(2L).name("UTECoffe Quận 1").isActive(true).build();
+        Order o1 = Order.builder().id(11L).orderCode("UTE-1").store(s1).status(OrderStatus.PENDING).orderType(OrderType.DINE_IN).build();
+        Order o2 = Order.builder().id(12L).orderCode("UTE-2").store(s2).status(OrderStatus.PREPARING).orderType(OrderType.TAKE_AWAY).build();
+
+        when(storeSvc.getAllActiveStores()).thenReturn(List.of(s1, s2));
+        when(orderSvc.getKdsOrdersForAllStores()).thenReturn(List.of(o1, o2));
+
+        var allModel = new org.springframework.ui.ExtendedModelMap();
+        String viewAll = controller.kdsScreen(null, allModel);
+        assertEquals("barista/kds", viewAll);
+        assertEquals(Boolean.TRUE, allModel.getAttribute("isAllStoresMode"));
+        assertNull(allModel.getAttribute("store"));
+        assertEquals(2, ((List<?>) allModel.getAttribute("activeOrders")).size());
+
+        when(storeSvc.getStoreById(2L)).thenReturn(s2);
+        when(orderSvc.getKdsOrdersForStore(2L)).thenReturn(List.of(o2));
+        var storeModel = new org.springframework.ui.ExtendedModelMap();
+        controller.kdsScreen(2L, storeModel);
+        assertEquals(Boolean.FALSE, storeModel.getAttribute("isAllStoresMode"));
+        assertEquals(s2, storeModel.getAttribute("store"));
+
+        // Attempting to update order from Store 1 while KDS is scoped to Store 2 must fail with 409
+        when(orderSvc.getOrderById(11L)).thenReturn(o1);
+        var mismatchResp = controller.updateStatus(11L, OrderStatus.PREPARING, 2L, null);
+        assertEquals(409, mismatchResp.getStatusCode().value());
+        verify(orderSvc, never()).updateOrderStatus(eq(11L), any(), any());
+    }
+
+    @Test
+    void testAdminCreateStoreInitializesTablesInventoryAndPosOrderSync() {
+        var controller = new AdminDashboardController();
+        var storeRepo = mock(StoreRepository.class);
+        var tableRepo = mock(StoreTableRepository.class);
+        var ingredientRepo = mock(IngredientRepository.class);
+        var invRepo = mock(StoreInventoryRepository.class);
+        var userRepo = mock(UserRepository.class);
+        var orderSvc = mock(OrderService.class);
+
+        ReflectionTestUtils.setField(controller, "storeRepository", storeRepo);
+        ReflectionTestUtils.setField(controller, "storeTableRepository", tableRepo);
+        ReflectionTestUtils.setField(controller, "ingredientRepository", ingredientRepo);
+        ReflectionTestUtils.setField(controller, "storeInventoryRepository", invRepo);
+        ReflectionTestUtils.setField(controller, "userRepository", userRepo);
+        ReflectionTestUtils.setField(controller, "orderService", orderSvc);
+
+        Ingredient arabica = Ingredient.builder().id(1L).name("Cà phê Arabica").minThreshold(BigDecimal.valueOf(5000)).build();
+        when(ingredientRepo.findAll()).thenReturn(List.of(arabica));
+        when(storeRepo.save(any(Store.class))).thenAnswer(inv -> {
+            Store st = inv.getArgument(0);
+            st.setId(4L);
+            return st;
+        });
+
+        String view = controller.createStore("UTECoffe Quận 7", "105 Nguyễn Thị Thập, Q.7", "02837778888", "07:00", "22:30", 10.74, 106.71);
+        assertEquals("redirect:/admin/stores?success=create", view);
+        verify(tableRepo, times(4)).save(any(StoreTable.class));
+        verify(invRepo, times(1)).save(any(StoreInventory.class));
+
+        // Recording an in-store POS order links matched customer and completes through unified OrderService
+        User member = User.builder().id(22L).email("member@utecoffe.vn").fullName("Tran Van B").phoneNumber("0909888777").build();
+        when(userRepo.findByEmailOrPhoneNumber("member@utecoffe.vn", "member@utecoffe.vn")).thenReturn(Optional.of(member));
+        Order created = Order.builder().id(501L).orderCode("UTE-POS-501").user(member).status(OrderStatus.PENDING).build();
+        when(orderSvc.createOrder(any(), eq(22L))).thenReturn(created);
+        when(orderSvc.updateOrderStatus(eq(501L), any(), any())).thenReturn(created);
+
+        String posView = controller.createInStoreOrder(4L, 1L, 2, OrderType.DINE_IN, "member@utecoffe.vn", null, null, null,
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
+        assertEquals("redirect:/admin/orders?success=pos_created", posView);
+        verify(orderSvc).updateOrderStatus(eq(501L), eq(OrderStatus.PREPARING), anyString());
+        verify(orderSvc).updateOrderStatus(eq(501L), eq(OrderStatus.COMPLETED), anyString());
+    }
 }

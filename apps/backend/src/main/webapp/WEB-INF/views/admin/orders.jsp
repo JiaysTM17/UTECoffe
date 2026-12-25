@@ -10,7 +10,10 @@
             <h5 class="fw-semibold text-primary mb-0" style="font-family: var(--font-sans); font-size: 1.05rem;">Quản lý đơn hàng toàn hệ thống</h5>
             <small class="text-secondary" style="font-size: 0.75rem;">Theo dõi, điều phối và đối soát giao dịch thời gian thực OMO</small>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-gold btn-sm rounded-2 px-2.5 py-1 font-sans fw-semibold" style="font-size: 0.78rem;" data-bs-toggle="modal" data-bs-target="#posOrderModal">
+                <i class="fa-solid fa-cash-register me-1"></i> Ghi Nhận Đơn Tại Quầy
+            </button>
             <a href="${pageContext.request.contextPath}/admin/orders/export" class="btn btn-gold btn-sm rounded-2 px-2.5 py-1 font-sans" style="font-size: 0.78rem;">
                 <i class="fa-solid fa-file-excel me-1"></i> Xuất File Excel
             </a>
@@ -19,6 +22,12 @@
             </a>
         </div>
     </div>
+
+    <c:if test="${param.success == 'pos_created'}">
+        <div class="alert alert-success border-0 bg-success-subtle text-success small py-2 px-3 rounded-3 mb-3">
+            <i class="fa-solid fa-circle-check me-1"></i> Đã ghi nhận đơn tại quầy lên hệ thống, đồng bộ tồn kho và cộng điểm tích lũy UTEClub cho khách hàng (nếu có)!
+        </div>
+    </c:if>
 
     <!-- Filter & Search Toolbar (2-Tier Immune to Overflow) -->
     <div class="card-luxury p-2.5 p-md-3 border-gold shadow-sm mb-3">
@@ -32,7 +41,7 @@
             </div>
             <div class="col-md-5">
                 <select id="branchFilterSelect" class="form-select form-select-sm form-select-luxury" onchange="filterOrdersTable()">
-                    <option value="ALL">-- Tất Cả 3 Chi Nhánh --</option>
+                    <option value="ALL">-- Tất Cả (${stores.size()}) Chi Nhánh --</option>
                     <c:forEach var="st" items="${stores}">
                         <option value="${st.name}">${st.name}</option>
                     </c:forEach>
@@ -139,6 +148,73 @@
     </div>
 
     <!-- Filter Script -->
+    <!-- Modal: Ghi Nhận Đơn Tại Quầy (POS) -->
+    <div class="modal fade" id="posOrderModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-espresso border border-gold shadow-lg">
+                <div class="modal-header border-bottom border-gold-subtle">
+                    <h5 class="modal-title font-serif fw-bold text-gold">
+                        <i class="fa-solid fa-cash-register me-2"></i>Ghi Nhận Đơn Mua Tại Quầy (POS)
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="${pageContext.request.contextPath}/admin/orders/in-store/create" method="post">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <div class="small text-secondary">
+                            Mọi giao dịch mua tại quán sẽ được ghi nhận vào Lịch Sử Đơn Hàng trước khi cộng điểm UTEClub.
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small text-gold fw-bold">Chi Nhánh *</label>
+                                <select name="storeId" class="form-select form-control-luxury" required>
+                                    <c:forEach var="st" items="${stores}">
+                                        <option value="${st.id}">${st.name}</option>
+                                    </c:forEach>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small text-gold fw-bold">Hình Thức *</label>
+                                <select name="orderType" class="form-select form-control-luxury">
+                                    <option value="DINE_IN">Phục Vụ Tại Bàn</option>
+                                    <option value="TAKE_AWAY">Mang Đi Tại Quầy</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-8">
+                                <label class="form-label small text-gold fw-bold">Món Thức Uống / Bánh *</label>
+                                <select name="productId" class="form-select form-control-luxury" required>
+                                    <c:forEach var="p" items="${products}">
+                                        <option value="${p.id}">${p.name} (<fmt:formatNumber value="${p.basePrice}" pattern="#,##0"/>đ)</option>
+                                    </c:forEach>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-gold fw-bold">Số Lượng *</label>
+                                <input type="number" name="quantity" class="form-control form-control-luxury" min="1" max="50" value="1" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label small text-gold fw-bold">Email / SĐT Thành Viên UTEClub (để tích điểm)</label>
+                            <input type="text" name="customerIdentifier" class="form-control form-control-luxury" placeholder="Để trống nếu là khách vãng lai">
+                        </div>
+                        <div>
+                            <label class="form-label small text-secondary fw-semibold">Ghi Chú Đơn Quầy</label>
+                            <input type="text" name="note" class="form-control form-control-luxury" value="Đơn mua trực tiếp tại quầy POS">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top border-gold-subtle">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-gold btn-sm px-4 fw-bold">
+                            <i class="fa-solid fa-check me-1"></i> Lưu Đơn &amp; Cộng Điểm
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script>
         let currentStatusFilter = 'ALL';
 

@@ -1,15 +1,20 @@
 package com.utecoffe.config;
 
 import com.utecoffe.entity.LoyaltyCard;
+import com.utecoffe.entity.Store;
 import com.utecoffe.entity.User;
 import com.utecoffe.repository.LoyaltyCardRepository;
+import com.utecoffe.repository.StoreRepository;
 import com.utecoffe.repository.UserRepository;
+import com.utecoffe.service.StoreService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+
+import java.util.List;
 
 @ControllerAdvice(basePackages = "com.utecoffe.controller.mvc")
 public class GlobalModelAttributesAdvice {
@@ -22,6 +27,29 @@ public class GlobalModelAttributesAdvice {
 
     @Autowired
     private LoyaltyCardRepository loyaltyCardRepository;
+
+    @Autowired(required = false)
+    private StoreService storeService;
+
+    @Autowired(required = false)
+    private StoreRepository storeRepository;
+
+    @ModelAttribute("activeStoreCount")
+    public int getActiveStoreCount() {
+        if (storeService != null) {
+            List<Store> active = storeService.getAllActiveStores();
+            return active != null ? active.size() : 0;
+        }
+        return storeRepository != null ? storeRepository.findByIsActiveTrue().size() : 0;
+    }
+
+    @ModelAttribute("totalStoreCount")
+    public long getTotalStoreCount() {
+        if (storeRepository != null) {
+            return storeRepository.count();
+        }
+        return getActiveStoreCount();
+    }
 
     @ModelAttribute("currentUser")
     public User getCurrentUser(HttpServletRequest request) {

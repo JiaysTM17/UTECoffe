@@ -45,10 +45,13 @@ public class BaristaController {
     }
 
     @GetMapping({"/barista/kds", "/barista/orders"})
-    public String kdsScreen(@RequestParam(defaultValue = "1") Long storeId, Model model) {
-        Store store = storeService.getStoreById(storeId);
+    public String kdsScreen(@RequestParam(required = false) Long storeId, Model model) {
         List<Store> allStores = storeService.getAllActiveStores();
-        List<Order> activeOrders = orderService.getKdsOrdersForStore(storeId);
+        boolean isAllStoresMode = (storeId == null || storeId <= 0);
+        Store store = isAllStoresMode ? null : storeService.getStoreById(storeId);
+        List<Order> activeOrders = isAllStoresMode
+                ? orderService.getKdsOrdersForAllStores()
+                : orderService.getKdsOrdersForStore(storeId);
 
         long pendingCount = activeOrders.stream()
                 .filter(o -> o.getStatus() == OrderStatus.PENDING || o.getStatus() == OrderStatus.CONFIRMED)
@@ -58,6 +61,8 @@ public class BaristaController {
         long takeAwayCount = activeOrders.stream().filter(o -> o.getOrderType() == OrderType.TAKE_AWAY).count();
         long deliveryCount = activeOrders.stream().filter(o -> o.getOrderType() == OrderType.DELIVERY).count();
 
+        model.addAttribute("isAllStoresMode", isAllStoresMode);
+        model.addAttribute("selectedStoreId", isAllStoresMode ? null : storeId);
         model.addAttribute("store", store);
         model.addAttribute("allStores", allStores);
         model.addAttribute("activeOrders", activeOrders);
@@ -69,12 +74,29 @@ public class BaristaController {
         return "barista/kds";
     }
 
+    public ResponseEntity<Map<String, Object>> updateStatus(Long orderId, OrderStatus status, String note) {
+        return updateStatus(orderId, status, null, note);
+    }
+
     @PostMapping("/barista/orders/{orderId}/status")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> updateStatus(@PathVariable Long orderId,
                                                             @RequestParam OrderStatus status,
+                                                            @RequestParam(required = false) Long storeId,
                                                             @RequestParam(required = false) String note) {
         try {
+            if (storeId != null && storeId > 0) {
+                Order existing = orderService.getOrderById(orderId);
+                if (existing.getStore() != null && existing.getStore().getId() != null
+                        && !existing.getStore().getId().equals(storeId)) {
+                    return ResponseEntity.status(409).body(Map.of(
+                            "success", false,
+                            "orderId", orderId,
+                            "message", "Đơn hàng #" + existing.getOrderCode() + " thuộc chi nhánh "
+                                    + existing.getStore().getName() + ", vui lòng chọn đúng chi nhánh để thao tác."
+                    ));
+                }
+            }
             Order updated = orderService.updateOrderStatus(orderId, status, note);
             if (notificationService != null) {
                 notificationService.notifyOrderStatusChanged(updated, note);

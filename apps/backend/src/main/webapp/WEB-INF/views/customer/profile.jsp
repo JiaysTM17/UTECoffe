@@ -88,7 +88,7 @@
                             <span class="price-gold fs-4 fw-bold"><fmt:formatNumber value="${pts}" pattern="#,##0"/> pts</span>
                         </div>
                         <div class="progress mb-2" style="height: 6px; background-color: rgba(212,175,55,0.2);">
-                            <div class="progress-bar bg-gold" role="progressbar" style="width: ${progressPct > 100 ? 100 : (progressPct < 5 ? 5 : progressPct)}%;" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100"></div>
+                            <div class="progress-bar bg-gold" role="progressbar" style="width: ${progressPct > 100 ? 100 : (progressPct <= 0 ? 0 : progressPct)}%;" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
                         <small class="text-secondary d-block" style="font-size: 0.75rem;">
                             <strong>${nextTierText}</strong>
@@ -116,7 +116,7 @@
                                 <li><i class="fa-solid fa-circle-check text-gold me-2"></i> <strong>Giảm 15% trọn đời</strong> trên toàn bộ thực đơn</li>
                                 <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Miễn phí 01 phần bánh sừng bò thủ công mỗi tuần</li>
                                 <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Vé mời tham dự Private Cupping Tour &amp; Roastery Workshop</li>
-                                <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Ưu tiên số 1 khi đặt bàn Sofa VIP Lounge tại 3 chi nhánh</li>
+                                <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Ưu tiên số 1 khi đặt bàn Sofa VIP Lounge tại ${activeStoreCount != null ? activeStoreCount : 3} chi nhánh</li>
                                 <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Đường dây hỗ trợ &amp; trợ lý đặt món riêng 24/7</li>
                             </c:when>
                             <c:when test="${tierName == 'GOLD'}">
@@ -135,7 +135,7 @@
                                 <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Tích lũy <strong>10% điểm</strong> cho mọi đơn hàng tại quán &amp; online</li>
                                 <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Voucher <strong>giảm 20%</strong> cho đơn hàng đầu tiên</li>
                                 <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Nhận tin mẻ rang specialty mới sớm nhất</li>
-                                <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Đặt bàn trực tuyến nhanh chóng tại 3 chi nhánh Flagship</li>
+                                <li><i class="fa-solid fa-circle-check text-gold me-2"></i> Đặt bàn trực tuyến nhanh chóng tại ${activeStoreCount != null ? activeStoreCount : 3} chi nhánh Flagship</li>
                             </c:otherwise>
                         </c:choose>
                     </ul>

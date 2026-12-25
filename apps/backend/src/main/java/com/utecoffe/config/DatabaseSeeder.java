@@ -117,7 +117,25 @@ public class DatabaseSeeder implements CommandLineRunner {
             seedCustomerProfilesAndOrders();
         }
         seedEnterpriseModules();
+        reconcileOrphanLoyaltyCards();
         log.info("UTECoffe Database status verified. Products in DB: {}", productRepository.count());
+    }
+
+    private void reconcileOrphanLoyaltyCards() {
+        List<LoyaltyCard> cards = loyaltyCardRepository.findAll();
+        for (LoyaltyCard card : cards) {
+            if (card == null || card.getUser() == null || card.getUser().getId() == null) continue;
+            if ((card.getPointsBalance() > 0 || card.getLifetimePoints() > 0)) {
+                boolean hasOrders = !orderRepository.findByUserIdOrderByCreatedAtDesc(card.getUser().getId()).isEmpty();
+                boolean hasTx = !loyaltyTransactionRepository.findByLoyaltyCardIdOrderByCreatedAtDesc(card.getId()).isEmpty();
+                if (!hasOrders && !hasTx) {
+                    card.setPointsBalance(0);
+                    card.setLifetimePoints(0);
+                    card.setTier(LoyaltyTier.BRONZE);
+                    loyaltyCardRepository.save(card);
+                }
+            }
+        }
     }
 
     private Role ensureRole(RoleName name, String description) {
@@ -548,60 +566,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .tier(LoyaltyTier.DIAMOND)
                 .build());
 
-        // 2. Loyalty Transactions
-        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
-                .loyaltyCard(cardBronze)
-                .pointsChange(120)
-                .transactionType("EARN")
-                .description("Tích 10% từ Đơn hàng #UTE-ORD-1010")
-                .createdAt(LocalDateTime.now().minusDays(2))
-                .build());
-
-        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
-                .loyaltyCard(cardSilver)
-                .pointsChange(320)
-                .transactionType("EARN")
-                .description("Tích 10% từ Đơn hàng #UTE-ORD-1021")
-                .createdAt(LocalDateTime.now().minusDays(10))
-                .build());
-        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
-                .loyaltyCard(cardSilver)
-                .pointsChange(280)
-                .transactionType("EARN")
-                .description("Tích 10% từ Đơn hàng #UTE-ORD-1022")
-                .createdAt(LocalDateTime.now().minusDays(5))
-                .build());
-        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
-                .loyaltyCard(cardSilver)
-                .pointsChange(250)
-                .transactionType("EARN")
-                .description("Tích 10% từ Đơn hàng #UTE-ORD-1023")
-                .createdAt(LocalDateTime.now().minusDays(1))
-                .build());
-
-        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
-                .loyaltyCard(cardDiamond)
-                .pointsChange(1200)
-                .transactionType("EARN")
-                .description("Tích lũy từ Tiệc Hội Nghị VIP Lounge Flagship")
-                .createdAt(LocalDateTime.now().minusDays(15))
-                .build());
-        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
-                .loyaltyCard(cardDiamond)
-                .pointsChange(950)
-                .transactionType("EARN")
-                .description("Tích lũy từ Hộp Quà Hạt Geisha & Trà Shan Tuyết")
-                .createdAt(LocalDateTime.now().minusDays(8))
-                .build());
-        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
-                .loyaltyCard(cardDiamond)
-                .pointsChange(1500)
-                .transactionType("EARN")
-                .description("Tích lũy từ Chuỗi Thưởng Thức Tại Bình Thạnh Garden")
-                .createdAt(LocalDateTime.now().minusDays(2))
-                .build());
-
-        // 3. User Coupons
+        // 2. User Coupons
         couponRepository.findByCode("UTE2026").ifPresent(c -> userCouponRepository.save(UserCoupon.builder().user(uBronze).coupon(c).isUsed(false).build()));
         couponRepository.findByCode("FREESHIP").ifPresent(c -> {
             userCouponRepository.save(UserCoupon.builder().user(uBronze).coupon(c).isUsed(false).build());
@@ -613,7 +578,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         couponRepository.findByCode("BIRTHDAYVIP").ifPresent(c -> userCouponRepository.save(UserCoupon.builder().user(uDiamond).coupon(c).isUsed(false).build()));
         couponRepository.findByCode("CUPPINGVIP").ifPresent(c -> userCouponRepository.save(UserCoupon.builder().user(uDiamond).coupon(c).isUsed(false).build()));
 
-        // 4. Realistic Orders & OrderItems
+        // 3. Realistic Orders & OrderItems (created first so every LoyaltyTransaction links to a recorded Order)
         var products = productRepository.findAll();
         if (products.isEmpty()) return;
 
@@ -739,6 +704,66 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .createdAt(LocalDateTime.now().minusDays(2))
                 .build());
         orderItemRepository.save(OrderItem.builder().order(oDiamond3).product(products.size() > 6 ? products.get(6) : products.get(0)).unitPrice(BigDecimal.valueOf(175000)).quantity(2).subtotal(BigDecimal.valueOf(350000)).note("Set Pour-Over Geisha Cầu Đất").build());
+
+        // 4. Loyalty Transactions (strictly linked to recorded COMPLETED orders)
+        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
+                .loyaltyCard(cardBronze)
+                .order(oBronze)
+                .pointsChange(120)
+                .transactionType("EARN")
+                .description("Tích lũy từ Đơn hàng #UTE-ORD-1010")
+                .createdAt(LocalDateTime.now().minusDays(2))
+                .build());
+
+        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
+                .loyaltyCard(cardSilver)
+                .order(oSilver1)
+                .pointsChange(320)
+                .transactionType("EARN")
+                .description("Tích lũy từ Đơn hàng #UTE-ORD-1021")
+                .createdAt(LocalDateTime.now().minusDays(10))
+                .build());
+        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
+                .loyaltyCard(cardSilver)
+                .order(oSilver2)
+                .pointsChange(280)
+                .transactionType("EARN")
+                .description("Tích lũy từ Đơn hàng #UTE-ORD-1022")
+                .createdAt(LocalDateTime.now().minusDays(5))
+                .build());
+        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
+                .loyaltyCard(cardSilver)
+                .order(oSilver3)
+                .pointsChange(250)
+                .transactionType("EARN")
+                .description("Tích lũy từ Đơn hàng #UTE-ORD-1023")
+                .createdAt(LocalDateTime.now().minusDays(1))
+                .build());
+
+        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
+                .loyaltyCard(cardDiamond)
+                .order(oDiamond1)
+                .pointsChange(1200)
+                .transactionType("EARN")
+                .description("Tích lũy từ Đơn hàng tại quán #UTE-ORD-1031")
+                .createdAt(LocalDateTime.now().minusDays(15))
+                .build());
+        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
+                .loyaltyCard(cardDiamond)
+                .order(oDiamond2)
+                .pointsChange(950)
+                .transactionType("EARN")
+                .description("Tích lũy từ Đơn hàng tại quán #UTE-ORD-1032")
+                .createdAt(LocalDateTime.now().minusDays(8))
+                .build());
+        loyaltyTransactionRepository.save(LoyaltyTransaction.builder()
+                .loyaltyCard(cardDiamond)
+                .order(oDiamond3)
+                .pointsChange(1500)
+                .transactionType("EARN")
+                .description("Tích lũy từ Đơn hàng tại quán #UTE-ORD-1033")
+                .createdAt(LocalDateTime.now().minusDays(2))
+                .build());
     }
 
     private void seedEnterpriseModules() {

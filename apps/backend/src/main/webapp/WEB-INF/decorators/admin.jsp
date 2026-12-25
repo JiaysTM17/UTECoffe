@@ -17,7 +17,7 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261225q3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261225q4">
     
     <!-- Instant Theme Detection Script -->
     <script>
@@ -137,7 +137,11 @@
                     Cơ sở &amp; Cung ứng
                 </div>
                 <a href="${pageContext.request.contextPath}/admin/stores" class="admin-nav-link ${pageContext.request.requestURI.contains('/admin/stores') ? 'active' : ''}">
-                    <i class="fa-solid fa-store text-gold"></i> 3 Chi nhánh &amp; Đặt bàn
+                    <i class="fa-solid fa-store text-gold"></i>
+                    <span class="flex-grow-1">Chi nhánh &amp; Đặt bàn</span>
+                    <c:if test="${totalStoreCount != null}">
+                        <span class="badge bg-dark-roast border border-gold-subtle text-gold" style="font-size: 0.65rem;">${totalStoreCount}</span>
+                    </c:if>
                 </a>
                 <a href="${pageContext.request.contextPath}/admin/inventory" class="admin-nav-link ${pageContext.request.requestURI.contains('/admin/inventory') ? 'active' : ''}">
                     <i class="fa-solid fa-warehouse text-gold"></i> Kho nguyên liệu BOM

@@ -62,7 +62,7 @@
         <div class="d-flex align-items-center gap-2">
             <span class="small text-secondary"><i class="fa-solid fa-filter me-1 text-gold"></i> Lọc theo chi nhánh:</span>
             <select id="invBranchSelect" class="form-select form-select-sm form-select-luxury" onchange="filterInventoryByBranch()">
-                <option value="ALL">-- Tất Cả 3 Chi Nhánh --</option>
+                <option value="ALL">-- Tất Cả (${stores.size()}) Chi Nhánh --</option>
                 <c:forEach var="st" items="${stores}">
                     <option value="${st.name}">${st.name}</option>
                 </c:forEach>

@@ -63,7 +63,7 @@
                         <div class="col-sm-4 col-6">
                             <div class="hero-stat-card">
                                 <h3 class="font-serif text-gold fw-bold mb-1">
-                                    <span class="counter-metric" data-counter="3" data-counter-pad="2" data-counter-suffix="">03</span>
+                                    <span class="counter-metric" data-counter="${activeStoreCount != null ? activeStoreCount : 3}" data-counter-pad="2" data-counter-suffix="">${activeStoreCount != null && activeStoreCount < 10 ? '0' : ''}${activeStoreCount != null ? activeStoreCount : 3}</span>
                                 </h3>
                                 <div class="text-secondary text-uppercase font-accent fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.08em;" data-i18n="hero.stat3_label">
                                     Cửa Hàng Flagship
@@ -202,7 +202,7 @@
                         <span data-i18n="banner.loyalty_tag">Đặc Quyền Hội Viên UTEClub</span>
                     </button>
                     <h3 class="font-serif fw-bold mb-2 text-primary banner-table-title" data-i18n="banner.table_title" style="letter-spacing: -0.02em;">Đặt Bàn Trực Tuyến &amp; Tích Điểm Tự Động Cho Mọi Đơn Hàng</h3>
-                    <p class="text-secondary mb-0 small" data-i18n="banner.table_desc" style="max-width: 740px;">Thưởng thức không gian tinh tế tại 3 chi nhánh Flagship (Thủ Đức, Quận 1, Bình Thạnh). Tích lũy 10% giá trị đơn hàng để nâng hạng thẻ Bạc, Vàng và Kim Cương với hàng loạt đặc quyền vô song.</p>
+                    <p class="text-secondary mb-0 small" data-i18n="banner.table_desc" style="max-width: 740px;">Thưởng thức không gian tinh tế tại hệ thống ${activeStoreCount != null ? activeStoreCount : 3} chi nhánh Flagship UTECoffe. Tích lũy 10% giá trị đơn hàng để nâng hạng thẻ Bạc, Vàng và Kim Cương với hàng loạt đặc quyền vô song.</p>
                 </div>
                 <div class="flex-shrink-0 text-xl-end">
                     <div class="d-flex flex-column flex-sm-row justify-content-xl-end align-items-stretch align-items-sm-center gap-3">

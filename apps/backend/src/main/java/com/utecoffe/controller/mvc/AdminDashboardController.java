@@ -294,6 +294,7 @@ public class AdminDashboardController {
                 .limit(5)
                 .toList();
 
+        long activeStoresCount = stores.stream().filter(s -> Boolean.TRUE.equals(s.getIsActive())).count();
         model.addAttribute("totalOrders", allOrders.size());
         model.addAttribute("totalRevenue", totalRevenue);
         model.addAttribute("pendingOrdersCount", pendingOrdersCount);
@@ -303,6 +304,7 @@ public class AdminDashboardController {
         model.addAttribute("deliveryCount", deliveryCount);
         model.addAttribute("totalProducts", productRepository.count());
         model.addAttribute("totalStores", stores.size());
+        model.addAttribute("activeStoreCount", activeStoresCount);
         model.addAttribute("stores", stores);
         model.addAttribute("storeOrderCounts", storeOrderCounts);
         model.addAttribute("storeRevenues", storeRevenues);
@@ -448,7 +450,62 @@ public class AdminDashboardController {
         }
         model.addAttribute("orders", orders);
         model.addAttribute("stores", storeRepository.findAll());
+        model.addAttribute("products", productRepository.findByIsAvailableTrue());
         return "admin/orders";
+    }
+
+    @PostMapping("/orders/in-store/create")
+    @org.springframework.transaction.annotation.Transactional
+    public String createInStoreOrder(
+            @RequestParam Long storeId,
+            @RequestParam Long productId,
+            @RequestParam(defaultValue = "1") Integer quantity,
+            @RequestParam(defaultValue = "DINE_IN") OrderType orderType,
+            @RequestParam(required = false) String customerIdentifier,
+            @RequestParam(required = false) String recipientName,
+            @RequestParam(required = false) String recipientPhone,
+            @RequestParam(required = false) String note,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        if (quantity == null || quantity <= 0 || quantity > 50) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Số lượng món tại quầy phải từ 1 đến 50.");
+            return "redirect:/admin/orders?error=invalid_qty";
+        }
+        User matchedUser = null;
+        if (customerIdentifier != null && !customerIdentifier.isBlank() && userRepository != null) {
+            String key = customerIdentifier.trim();
+            matchedUser = userRepository.findByEmailOrPhoneNumber(key.toLowerCase(Locale.ROOT), key)
+                    .or(() -> userRepository.findByEmailOrPhoneNumber(key, key))
+                    .orElse(null);
+        }
+
+        OrderType safeType = (orderType == OrderType.TAKE_AWAY) ? OrderType.TAKE_AWAY : OrderType.DINE_IN;
+        String finalName = (recipientName != null && !recipientName.isBlank()) ? recipientName.trim()
+                : (matchedUser != null && matchedUser.getFullName() != null ? matchedUser.getFullName() : "Khách Tại Quầy");
+        String finalPhone = (recipientPhone != null && !recipientPhone.isBlank()) ? recipientPhone.trim()
+                : (matchedUser != null && matchedUser.getPhoneNumber() != null ? matchedUser.getPhoneNumber() : "0900000000");
+
+        com.utecoffe.dto.request.OrderCreateRequest req = new com.utecoffe.dto.request.OrderCreateRequest();
+        req.setStoreId(storeId);
+        req.setOrderType(safeType);
+        req.setPaymentMethod(com.utecoffe.enums.PaymentMethod.COD);
+        req.setRecipientName(finalName);
+        req.setRecipientPhone(finalPhone);
+        req.setDeliveryAddress("Ghi nhận trực tiếp tại quầy chi nhánh");
+        req.setNote(note != null ? note.trim() : "Đơn tại quán (POS)");
+
+        com.utecoffe.dto.request.OrderCreateRequest.OrderItemRequest itemReq = new com.utecoffe.dto.request.OrderCreateRequest.OrderItemRequest();
+        itemReq.setProductId(productId);
+        itemReq.setQuantity(quantity);
+        req.setItems(List.of(itemReq));
+
+        Order created = orderService.createOrder(req, matchedUser != null ? matchedUser.getId() : null);
+        // Record completed in-store payment through unified pipeline so order history & UTEClub points stay 100% synced
+        orderService.updateOrderStatus(created.getId(), OrderStatus.PREPARING, "Ghi nhận đơn tại quầy POS");
+        orderService.updateOrderStatus(created.getId(), OrderStatus.COMPLETED, "Hoàn tất thanh toán tại quầy POS");
+        if (notificationService != null) {
+            notificationService.notifyOrderStatusChanged(created, "Đơn tại quầy hoàn tất");
+        }
+        return "redirect:/admin/orders?success=pos_created";
     }
 
     @PostMapping("/orders/{orderId}/status")
@@ -481,13 +538,108 @@ public class AdminDashboardController {
         }
 
         long occupiedTablesCount = tables.stream().filter(t -> Boolean.TRUE.equals(t.getIsOccupied())).count();
+        long activeStoresCount = stores.stream().filter(s -> Boolean.TRUE.equals(s.getIsActive())).count();
 
         model.addAttribute("stores", stores);
+        model.addAttribute("activeStoreCount", activeStoresCount);
         model.addAttribute("tables", tables);
         model.addAttribute("reservations", reservations);
         model.addAttribute("totalTables", tables.size());
         model.addAttribute("occupiedTablesCount", occupiedTablesCount);
         return "admin/stores";
+    }
+
+    @PostMapping("/stores/create")
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = "active_stores", allEntries = true)
+    public String createStore(
+            @RequestParam("name") String name,
+            @RequestParam("address") String address,
+            @RequestParam(value = "phoneNumber", required = false) String phoneNumber,
+            @RequestParam(value = "openingTime", defaultValue = "07:00") String openingTime,
+            @RequestParam(value = "closingTime", defaultValue = "22:30") String closingTime,
+            @RequestParam(value = "latitude", required = false) Double latitude,
+            @RequestParam(value = "longitude", required = false) Double longitude) {
+        if (name == null || name.isBlank() || address == null || address.isBlank()) {
+            throw new IllegalArgumentException("Tên chi nhánh và địa chỉ không được để trống");
+        }
+        double safeLat = (latitude != null && Double.isFinite(latitude) && latitude >= -90.0 && latitude <= 90.0)
+                ? latitude : 10.7769;
+        double safeLng = (longitude != null && Double.isFinite(longitude) && longitude >= -180.0 && longitude <= 180.0)
+                ? longitude : 106.7009;
+
+        Store savedStore = storeRepository.save(Store.builder()
+                .name(name.trim())
+                .address(address.trim())
+                .phoneNumber(phoneNumber != null && !phoneNumber.isBlank() ? phoneNumber.trim() : "1900 2026")
+                .openingTime(openingTime != null && !openingTime.isBlank() ? openingTime.trim() : "07:00")
+                .closingTime(closingTime != null && !closingTime.isBlank() ? closingTime.trim() : "22:30")
+                .latitude(safeLat)
+                .longitude(safeLng)
+                .isActive(true)
+                .build());
+
+        // Automatically initialize starter tables and ingredient stock for the new branch
+        if (storeTableRepository != null) {
+            String prefix = "CN" + savedStore.getId();
+            storeTableRepository.save(StoreTable.builder().store(savedStore).tableNumber(prefix + "-01").capacity(2).isOccupied(false).isActive(true).build());
+            storeTableRepository.save(StoreTable.builder().store(savedStore).tableNumber(prefix + "-02").capacity(4).isOccupied(false).isActive(true).build());
+            storeTableRepository.save(StoreTable.builder().store(savedStore).tableNumber(prefix + "-03").capacity(4).isOccupied(false).isActive(true).build());
+            storeTableRepository.save(StoreTable.builder().store(savedStore).tableNumber(prefix + "-VIP").capacity(8).isOccupied(false).isActive(true).build());
+        }
+        if (ingredientRepository != null && storeInventoryRepository != null) {
+            for (Ingredient ing : ingredientRepository.findAll()) {
+                storeInventoryRepository.save(StoreInventory.builder()
+                        .store(savedStore)
+                        .ingredient(ing)
+                        .currentStock(BigDecimal.valueOf(80000))
+                        .safetyStock(ing.getMinThreshold() != null ? ing.getMinThreshold() : BigDecimal.valueOf(5000))
+                        .lastRestockedAt(LocalDateTime.now())
+                        .build());
+            }
+        }
+        return "redirect:/admin/stores?success=create";
+    }
+
+    @PostMapping("/stores/{id}/update")
+    @org.springframework.cache.annotation.CacheEvict(value = "active_stores", allEntries = true)
+    public String updateStore(
+            @PathVariable("id") Long id,
+            @RequestParam("name") String name,
+            @RequestParam("address") String address,
+            @RequestParam(value = "phoneNumber", required = false) String phoneNumber,
+            @RequestParam(value = "openingTime", defaultValue = "07:00") String openingTime,
+            @RequestParam(value = "closingTime", defaultValue = "22:30") String closingTime,
+            @RequestParam(value = "latitude", required = false) Double latitude,
+            @RequestParam(value = "longitude", required = false) Double longitude) {
+        if (name == null || name.isBlank() || address == null || address.isBlank()) {
+            throw new IllegalArgumentException("Tên chi nhánh và địa chỉ không được để trống");
+        }
+        Store store = storeRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Chi nhánh không tồn tại: " + id));
+        store.setName(name.trim());
+        store.setAddress(address.trim());
+        if (phoneNumber != null && !phoneNumber.isBlank()) store.setPhoneNumber(phoneNumber.trim());
+        if (openingTime != null && !openingTime.isBlank()) store.setOpeningTime(openingTime.trim());
+        if (closingTime != null && !closingTime.isBlank()) store.setClosingTime(closingTime.trim());
+        if (latitude != null && Double.isFinite(latitude) && latitude >= -90.0 && latitude <= 90.0) store.setLatitude(latitude);
+        if (longitude != null && Double.isFinite(longitude) && longitude >= -180.0 && longitude <= 180.0) store.setLongitude(longitude);
+        storeRepository.save(store);
+        return "redirect:/admin/stores?success=update";
+    }
+
+    @PostMapping("/stores/{id}/toggle")
+    @ResponseBody
+    @org.springframework.cache.annotation.CacheEvict(value = "active_stores", allEntries = true)
+    public ResponseEntity<Map<String, Object>> toggleStore(@PathVariable("id") Long id) {
+        Optional<Store> opt = storeRepository.findById(id);
+        if (opt.isPresent()) {
+            Store st = opt.get();
+            st.setIsActive(!Boolean.TRUE.equals(st.getIsActive()));
+            storeRepository.save(st);
+            return ResponseEntity.ok(Map.of("success", true, "isActive", st.getIsActive()));
+        }
+        return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Không tìm thấy chi nhánh"));
     }
 
     @PostMapping("/reservations/{id}/status")

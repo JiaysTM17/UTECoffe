@@ -185,8 +185,8 @@ public class LoyaltyServiceImpl implements LoyaltyService {
                     LoyaltyCard newCard = LoyaltyCard.builder()
                             .user(user)
                             .cardNumber("#UTE-2026-" + String.format("%04d", userId))
-                            .pointsBalance(100) // Welcome bonus 100 points
-                            .lifetimePoints(100)
+                            .pointsBalance(0) // Strictly 0 until an actual order is recorded and completed
+                            .lifetimePoints(0)
                             .tier(LoyaltyTier.BRONZE)
                             .build();
                     try {

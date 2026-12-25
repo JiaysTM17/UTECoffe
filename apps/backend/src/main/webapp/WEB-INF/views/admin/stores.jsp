@@ -5,19 +5,33 @@
     <title>Quản Lý Chi Nhánh & Đặt Bàn - UTECoffe Admin</title>
 </head>
 <body>
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-            <h5 class="fw-semibold text-primary mb-0" style="font-family: var(--font-sans); font-size: 1.05rem;">Hệ thống 3 chi nhánh &amp; sơ đồ bàn</h5>
-            <small class="text-secondary" style="font-size: 0.75rem;">Quản trị vận hành thực tế cơ sở, quản lý bàn phục vụ và tiếp nhận đặt chỗ trực tuyến</small>
+            <h5 class="fw-semibold text-primary mb-0" style="font-family: var(--font-sans); font-size: 1.05rem;">Hệ thống ${stores.size()} chi nhánh &amp; sơ đồ bàn</h5>
+            <small class="text-secondary" style="font-size: 0.75rem;">Quản trị vận hành thực tế cơ sở, thêm chi nhánh mới, đồng bộ bàn phục vụ và tiếp nhận đặt chỗ trực tuyến</small>
         </div>
-        <div class="d-flex gap-2">
-            <span class="badge bg-dark-roast border border-gold-subtle text-gold px-2.5 py-1.5 font-sans rounded-2" style="font-size: 0.75rem;">
-                <i class="fa-solid fa-store me-1"></i> 3 Cơ sở đang hoạt động
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="badge bg-dark-roast border border-gold-subtle text-gold px-2.5 py-2 font-sans rounded-2" style="font-size: 0.75rem;">
+                <i class="fa-solid fa-store me-1"></i> ${activeStoreCount != null ? activeStoreCount : stores.size()} Cơ sở đang hoạt động
             </span>
+            <button type="button" class="btn btn-gold btn-sm font-sans fw-semibold rounded-2 px-3 py-1.5" data-bs-toggle="modal" data-bs-target="#addStoreModal" style="font-size: 0.8rem;">
+                <i class="fa-solid fa-plus me-1"></i> Thêm Chi Nhánh Mới
+            </button>
         </div>
     </div>
 
-    <!-- 3 Store Cards -->
+    <c:if test="${param.success == 'create'}">
+        <div class="alert alert-success border-0 bg-success-subtle text-success small py-2 px-3 rounded-3 mb-3">
+            <i class="fa-solid fa-circle-check me-1"></i> Đã thêm chi nhánh mới kèm sơ đồ bàn &amp; kho nguyên liệu mặc định, đồng bộ lên toàn bộ hệ thống!
+        </div>
+    </c:if>
+    <c:if test="${param.success == 'update'}">
+        <div class="alert alert-success border-0 bg-success-subtle text-success small py-2 px-3 rounded-3 mb-3">
+            <i class="fa-solid fa-circle-check me-1"></i> Đã cập nhật thông tin chi nhánh và đồng bộ toàn hệ thống!
+        </div>
+    </c:if>
+
+    <!-- Dynamic Store Cards -->
     <div class="row g-3 mb-4">
         <c:forEach var="store" items="${stores}">
             <div class="col-lg-4 col-md-6">
@@ -41,10 +55,29 @@
                             <i class="fa-regular fa-clock me-1.5 text-gold"></i>${store.openingTime} - ${store.closingTime}
                         </p>
                     </div>
-                    <div class="pt-2.5 border-top border-gold-subtle mt-auto d-flex gap-2">
-                        <a href="${pageContext.request.contextPath}/barista/kds?storeId=${store.id}" target="_blank" class="btn btn-sm btn-outline-warning w-100 font-sans rounded-2 py-1" style="font-size: 0.78rem;">
-                            <i class="fa-solid fa-mug-saucer me-1"></i> Mở KDS Quầy
+                    <div class="pt-2.5 border-top border-gold-subtle mt-auto d-flex flex-wrap gap-2">
+                        <a href="${pageContext.request.contextPath}/barista/kds?storeId=${store.id}" target="_blank" class="btn btn-sm btn-outline-warning flex-grow-1 font-sans rounded-2 py-1" style="font-size: 0.76rem;">
+                            <i class="fa-solid fa-mug-saucer me-1"></i> Mở KDS
                         </a>
+                        <button type="button" class="btn btn-sm btn-outline-gold font-sans rounded-2 py-1 px-2"
+                                style="font-size: 0.76rem;"
+                                data-id="${store.id}"
+                                data-name="${store.name}"
+                                data-address="${store.address}"
+                                data-phone="${store.phoneNumber}"
+                                data-open="${store.openingTime}"
+                                data-close="${store.closingTime}"
+                                data-lat="${store.latitude}"
+                                data-lng="${store.longitude}"
+                                onclick="openEditStoreModal(this)">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm ${store.isActive ? 'btn-outline-danger' : 'btn-outline-success'} font-sans rounded-2 py-1 px-2"
+                                style="font-size: 0.76rem;"
+                                title="${store.isActive ? 'Tạm đóng chi nhánh' : 'Mở lại chi nhánh'}"
+                                onclick="toggleStoreStatus(${store.id})">
+                            <i class="fa-solid ${store.isActive ? 'fa-power-off' : 'fa-play'}"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -143,8 +176,144 @@
         </c:choose>
     </div>
 
-    <!-- Script for Updating Reservation Status -->
+    <!-- Add Store Modal -->
+    <div class="modal fade" id="addStoreModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-espresso border border-gold shadow-lg">
+                <div class="modal-header border-bottom border-gold-subtle">
+                    <h5 class="modal-title font-serif fw-bold text-gold">
+                        <i class="fa-solid fa-store me-2"></i>Thêm Chi Nhánh Mới
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="${pageContext.request.contextPath}/admin/stores/create" method="post">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label small text-gold fw-bold">Tên Chi Nhánh *</label>
+                            <input type="text" name="name" class="form-control form-control-luxury" placeholder="VD: UTECoffe Phú Nhuận Flagship" required>
+                        </div>
+                        <div>
+                            <label class="form-label small text-gold fw-bold">Địa Chỉ Chi Nhánh *</label>
+                            <input type="text" name="address" class="form-control form-control-luxury" placeholder="VD: 120 Phan Xích Long, Q. Phú Nhuận, TP.HCM" required>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label small text-gold fw-bold">Hotline / SĐT</label>
+                                <input type="text" name="phoneNumber" class="form-control form-control-luxury" value="1900 2026">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-gold fw-bold">Giờ Mở Cửa</label>
+                                <input type="time" name="openingTime" class="form-control form-control-luxury" value="07:00" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-gold fw-bold">Giờ Đóng Cửa</label>
+                                <input type="time" name="closingTime" class="form-control form-control-luxury" value="22:30" required>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small text-secondary fw-semibold">Vĩ độ (Latitude)</label>
+                                <input type="number" step="0.0001" name="latitude" class="form-control form-control-luxury" value="10.7995">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small text-secondary fw-semibold">Kinh độ (Longitude)</label>
+                                <input type="number" step="0.0001" name="longitude" class="form-control form-control-luxury" value="106.6805">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top border-gold-subtle">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-gold btn-sm px-4 fw-bold">
+                            <i class="fa-solid fa-check me-1"></i> Tạo Chi Nhánh &amp; Đồng Bộ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Store Modal -->
+    <div class="modal fade" id="editStoreModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-espresso border border-gold shadow-lg">
+                <div class="modal-header border-bottom border-gold-subtle">
+                    <h5 class="modal-title font-serif fw-bold text-gold">
+                        <i class="fa-solid fa-pen-to-square me-2"></i>Cập Nhật Chi Nhánh
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editStoreForm" method="post">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label small text-gold fw-bold">Tên Chi Nhánh *</label>
+                            <input type="text" id="editStoreName" name="name" class="form-control form-control-luxury" required>
+                        </div>
+                        <div>
+                            <label class="form-label small text-gold fw-bold">Địa Chỉ Chi Nhánh *</label>
+                            <input type="text" id="editStoreAddress" name="address" class="form-control form-control-luxury" required>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label small text-gold fw-bold">Hotline / SĐT</label>
+                                <input type="text" id="editStorePhone" name="phoneNumber" class="form-control form-control-luxury">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-gold fw-bold">Giờ Mở Cửa</label>
+                                <input type="time" id="editStoreOpen" name="openingTime" class="form-control form-control-luxury" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-gold fw-bold">Giờ Đóng Cửa</label>
+                                <input type="time" id="editStoreClose" name="closingTime" class="form-control form-control-luxury" required>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small text-secondary fw-semibold">Vĩ độ (Latitude)</label>
+                                <input type="number" step="0.0001" id="editStoreLat" name="latitude" class="form-control form-control-luxury">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small text-secondary fw-semibold">Kinh độ (Longitude)</label>
+                                <input type="number" step="0.0001" id="editStoreLng" name="longitude" class="form-control form-control-luxury">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top border-gold-subtle">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-gold btn-sm px-4 fw-bold">Lưu Thay Đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script for Store CRUD & Reservation Status -->
     <script>
+        function openEditStoreModal(btn) {
+            const id = btn.getAttribute('data-id');
+            document.getElementById('editStoreForm').action = '${pageContext.request.contextPath}/admin/stores/' + id + '/update';
+            document.getElementById('editStoreName').value = btn.getAttribute('data-name') || '';
+            document.getElementById('editStoreAddress').value = btn.getAttribute('data-address') || '';
+            document.getElementById('editStorePhone').value = btn.getAttribute('data-phone') || '';
+            document.getElementById('editStoreOpen').value = btn.getAttribute('data-open') || '07:00';
+            document.getElementById('editStoreClose').value = btn.getAttribute('data-close') || '22:30';
+            document.getElementById('editStoreLat').value = btn.getAttribute('data-lat') || '10.7769';
+            document.getElementById('editStoreLng').value = btn.getAttribute('data-lng') || '106.7009';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('editStoreModal')).show();
+        }
+
+        function toggleStoreStatus(id) {
+            fetch('${pageContext.request.contextPath}/admin/stores/' + id + '/toggle', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
+            }).then(res => res.json()).then(body => {
+                if (!body || !body.success) throw new Error((body && body.message) ? body.message : 'Lỗi đổi trạng thái');
+                location.reload();
+            }).catch(err => alert(err.message || 'Không thể đổi trạng thái chi nhánh'));
+        }
+
         function updateResStatus(id, status) {
             fetch('${pageContext.request.contextPath}/admin/reservations/' + id + '/status?status=' + encodeURIComponent(status), {
                 method: 'POST',

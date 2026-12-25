@@ -12,6 +12,9 @@ public interface OrderService {
     Order getOrderById(Long id);
     List<Order> getUserOrders(Long userId);
     List<Order> getKdsOrdersForStore(Long storeId);
+    default List<Order> getKdsOrdersForAllStores() {
+        return List.of();
+    }
     Order updateOrderStatus(Long orderId, OrderStatus newStatus, String note);
     Order cancelOrder(Long orderId, Long userId, String reason);
 

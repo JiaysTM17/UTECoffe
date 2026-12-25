@@ -167,4 +167,19 @@ class LoyaltyServiceTest {
         assertEquals(100, card.getPointsBalance());
         verify(transactionRepository, never()).save(any(LoyaltyTransaction.class));
     }
+
+    @Test
+    void testGetOrCreateCardStartsAtZeroWithoutUnbackedPoints() {
+        when(loyaltyCardRepository.findWithLockByUserId(99L)).thenReturn(Optional.empty());
+        when(loyaltyCardRepository.findByUserId(99L)).thenReturn(Optional.empty());
+        when(userRepository.findById(99L)).thenReturn(Optional.of(User.builder().id(99L).fullName("New User").build()));
+        when(loyaltyCardRepository.save(any(LoyaltyCard.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        LoyaltyCard created = loyaltyService.getOrCreateCardForUser(99L);
+
+        assertNotNull(created);
+        assertEquals(0, created.getPointsBalance());
+        assertEquals(0, created.getLifetimePoints());
+        assertEquals(LoyaltyTier.BRONZE, created.getTier());
+    }
 }

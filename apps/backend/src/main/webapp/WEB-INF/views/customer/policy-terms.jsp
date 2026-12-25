@@ -28,7 +28,7 @@
                 <div>
                     <h2 class="h5 text-gold font-accent fw-bold mb-2" data-i18n="policy.terms_s1_t">1. Điều Khoản Đặt Hàng &amp; Giữ Chỗ</h2>
                     <p class="mb-0" data-i18n="policy.terms_s1_p">
-                        Hệ thống đặt bàn trực tuyến và đặt món mang về của UTECoffe phục vụ tất cả khách hàng yêu thích cà phê đặc sản tại 3 chi nhánh Flagship (Thủ Đức, Quận 1, Bình Thạnh). Thời gian giữ chỗ đặt trước tối đa 15 phút so với giờ hẹn để đảm bảo phục vụ các khách hàng tiếp theo.
+                        Hệ thống đặt bàn trực tuyến và đặt món mang về của UTECoffe phục vụ tất cả khách hàng yêu thích cà phê đặc sản tại hệ thống ${activeStoreCount != null ? activeStoreCount : 3} chi nhánh Flagship UTECoffe. Thời gian giữ chỗ đặt trước tối đa 15 phút so với giờ hẹn để đảm bảo phục vụ các khách hàng tiếp theo.
                     </p>
                 </div>
 

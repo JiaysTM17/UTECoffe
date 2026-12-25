@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <head>
-    <title>Màn Hình Pha Chế KDS - ${store.name} - UTECoffe</title>
+    <title>Màn Hình Pha Chế KDS - ${isAllStoresMode ? 'Tất Cả Chi Nhánh' : store.name} - UTECoffe</title>
     <style>
         .kds-card {
             transition: all 0.3s ease;
@@ -55,19 +55,41 @@
                 <div class="d-flex align-items-center gap-2 mb-1">
                     <span class="pulse-green"></span>
                     <h5 class="font-serif fw-bold text-primary mb-0">
-                        <i class="fa-solid fa-mug-saucer me-1"></i> KDS Barista: ${store.name}
+                        <i class="fa-solid fa-mug-saucer me-1"></i>
+                        <c:choose>
+                            <c:when test="${isAllStoresMode}">
+                                KDS Barista: Toàn Hệ Thống (${allStores.size()} Chi Nhánh)
+                            </c:when>
+                            <c:otherwise>
+                                KDS Barista: ${store.name}
+                            </c:otherwise>
+                        </c:choose>
                     </h5>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
                     <small class="text-secondary">Chi nhánh:</small>
                     <div class="dropdown d-inline-block">
                         <button class="btn btn-dark-roast btn-sm border border-gold text-gold dropdown-toggle py-0 px-2 font-accent" type="button" data-bs-toggle="dropdown">
-                            ${store.name}
+                            <c:choose>
+                                <c:when test="${isAllStoresMode}">
+                                    -- Tất Cả Chi Nhánh (Xem Toàn Chuỗi) --
+                                </c:when>
+                                <c:otherwise>
+                                    ${store.name}
+                                </c:otherwise>
+                            </c:choose>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-dark border-gold bg-espresso">
+                            <li>
+                                <a class="dropdown-item ${isAllStoresMode ? 'active text-gold' : 'text-primary'}"
+                                   href="${pageContext.request.contextPath}/barista/kds">
+                                    <i class="fa-solid fa-layer-group me-1 text-gold"></i> Tất Cả Chi Nhánh (Xem Toàn Chuỗi)
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider border-gold-subtle"></li>
                             <c:forEach var="st" items="${allStores}">
                                 <li>
-                                    <a class="dropdown-item ${st.id == store.id ? 'active text-gold' : 'text-primary'}" 
+                                    <a class="dropdown-item ${!isAllStoresMode && store != null && st.id == store.id ? 'active text-gold' : 'text-primary'}" 
                                        href="${pageContext.request.contextPath}/barista/kds?storeId=${st.id}">
                                         <i class="fa-solid fa-location-dot me-1 text-gold"></i> ${st.name}
                                     </a>
@@ -112,6 +134,16 @@
             </div>
         </div>
 
+        <c:if test="${isAllStoresMode}">
+            <div class="alert alert-warning border border-warning mt-3 mb-0 py-2 px-3 small bg-dark-roast text-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                    <strong>Đang xem tất cả chi nhánh:</strong> Toàn bộ đơn đang order từ mọi cơ sở đều hiển thị bên dưới. Hãy <strong>chọn đúng chi nhánh của quầy</strong> trước khi nhận pha để tránh làm nhầm món!
+                </span>
+                <span class="badge bg-warning text-dark font-accent fw-bold">CHỌN CHI NHÁNH ĐỂ THAO TÁC</span>
+            </div>
+        </c:if>
+
         <!-- WFQ Active Banner Alert -->
         <div id="wfqBanner" class="alert alert-dark border border-gold mt-3 mb-0 py-2 px-3 small d-none" style="background: rgba(222, 183, 106, 0.1);">
             <div class="d-flex justify-content-between align-items-center">
@@ -146,12 +178,17 @@
                     <div class="col-xxl-3 col-xl-4 col-md-6 ticket-col" id="ticket-${ord.id}" data-type="${ord.orderType}" data-status="${ord.status}">
                         <div class="card card-luxury h-100 border-gold shadow-lg kds-card type-${ord.orderType} ${ord.status == 'PREPARING' ? 'status-PREPARING' : ''}">
                             <!-- Ticket Header -->
-                            <div class="card-header bg-dark-roast border-bottom border-gold d-flex justify-content-between align-items-center py-2 px-3">
-                                <div>
+                            <div class="card-header bg-dark-roast border-bottom border-gold d-flex flex-wrap justify-content-between align-items-center gap-1 py-2 px-3">
+                                <div class="d-flex align-items-center flex-wrap gap-1">
                                     <span class="font-accent fw-bold text-gold fs-5">#${ord.orderCode}</span>
-                                    <span class="badge ${ord.status == 'PREPARING' ? 'bg-warning text-dark' : 'bg-secondary text-primary'} ms-1 small status-badge-${ord.id}">
-                                        ${ord.status == 'PREPARING' ? 'Đang Pha' : 'Chờ Pha'}
+                                    <span class="badge ${ord.status == 'PREPARING' ? 'bg-warning text-dark' : (ord.status == 'PENDING' ? 'bg-info-subtle text-info border border-info-subtle' : 'bg-secondary text-primary')} small status-badge-${ord.id}">
+                                        ${ord.status == 'PREPARING' ? 'Đang Pha' : (ord.status == 'PENDING' ? 'Đơn Mới' : 'Chờ Pha')}
                                     </span>
+                                    <c:if test="${ord.store != null}">
+                                        <span class="badge bg-espresso border border-gold-subtle text-gold small">
+                                            <i class="fa-solid fa-store me-1"></i>${ord.store.name}
+                                        </span>
+                                    </c:if>
                                 </div>
                                 <div class="d-flex align-items-center gap-1">
                                     <c:choose>
@@ -195,11 +232,11 @@
                                             <li class="py-2 border-bottom border-secondary border-opacity-25">
                                                 <div class="d-flex justify-content-between align-items-start">
                                                     <span class="fw-bold text-primary">${item.quantity}x ${item.product.name}</span>
-                                                    <span class="badge bg-espresso border border-gold-subtle text-gold small">${item.productSize.name}</span>
+                                                    <span class="badge bg-espresso border border-gold-subtle text-gold small">${item.productSize != null ? item.productSize.name : 'Tiêu chuẩn'}</span>
                                                 </div>
                                                 <div class="text-secondary small mt-1 d-flex flex-wrap gap-1">
-                                                    <span class="badge bg-dark text-gold-subtle border border-dark-subtle font-monospace">${item.sugarLevel}% Đường</span>
-                                                    <span class="badge bg-dark text-info-subtle border border-dark-subtle font-monospace">${item.iceLevel}% Đá</span>
+                                                    <span class="badge bg-dark text-gold-subtle border border-dark-subtle font-monospace">${item.sugarLevel != null ? item.sugarLevel : 100}% Đường</span>
+                                                    <span class="badge bg-dark text-info-subtle border border-dark-subtle font-monospace">${item.iceLevel != null ? item.iceLevel : 100}% Đá</span>
                                                 </div>
                                             </li>
                                         </c:forEach>
@@ -208,14 +245,24 @@
 
                                 <!-- Action Buttons -->
                                 <div class="mt-3 pt-2 border-top border-gold-subtle d-flex gap-2">
-                                    <button type="button" class="btn btn-outline-warning btn-sm flex-grow-1 font-accent fw-bold btn-prepare-${ord.id}" 
-                                            onclick="markPreparing(${ord.id})" ${ord.status == 'PREPARING' ? 'disabled' : ''}>
-                                        <i class="fa-solid fa-fire me-1"></i> Nhận Pha
-                                    </button>
-                                    <button type="button" class="btn btn-gold btn-sm flex-grow-1 font-accent fw-bold" 
-                                            onclick="markCompleted(${ord.id})">
-                                        <i class="fa-solid fa-check-double me-1"></i> Pha Xong
-                                    </button>
+                                    <c:choose>
+                                        <c:when test="${isAllStoresMode}">
+                                            <a href="${pageContext.request.contextPath}/barista/kds?storeId=${ord.store.id}"
+                                               class="btn btn-outline-gold btn-sm w-100 font-accent fw-bold">
+                                                <i class="fa-solid fa-store me-1"></i> Chọn ${ord.store != null ? ord.store.name : 'chi nhánh'} để pha
+                                            </a>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <button type="button" class="btn btn-outline-warning btn-sm flex-grow-1 font-accent fw-bold btn-prepare-${ord.id}" 
+                                                    onclick="markPreparing(${ord.id})" ${ord.status == 'PREPARING' ? 'disabled' : ''}>
+                                                <i class="fa-solid fa-fire me-1"></i> Nhận Pha
+                                            </button>
+                                            <button type="button" class="btn btn-gold btn-sm flex-grow-1 font-accent fw-bold btn-complete-${ord.id}" 
+                                                    onclick="markCompleted(${ord.id})" ${ord.status != 'PREPARING' ? 'disabled' : ''}>
+                                                <i class="fa-solid fa-check-double me-1"></i> Pha Xong
+                                            </button>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
                             </div>
                         </div>
@@ -224,10 +271,19 @@
             </c:when>
             <c:otherwise>
                 <div class="col-12 text-center py-5" id="emptyQueueMsg">
-                    <div class="p-5 card-luxury border-gold rounded-4 d-inline-block shadow-lg" style="max-width: 500px;">
+                    <div class="p-5 card-luxury border-gold rounded-4 d-inline-block shadow-lg" style="max-width: 520px;">
                         <i class="fa-solid fa-mug-hot text-gold fs-1 mb-3 d-block opacity-75"></i>
                         <h4 class="font-serif text-primary fw-bold mb-2">Hàng Đợi Pha Chế Đang Trống</h4>
-                        <p class="text-secondary small mb-0">Tất cả đơn hàng tại chi nhánh <strong>${store.name}</strong> đã được phục vụ trọn vẹn.</p>
+                        <p class="text-secondary small mb-0">
+                            <c:choose>
+                                <c:when test="${isAllStoresMode}">
+                                    Hiện chưa có đơn hàng nào đang chờ pha chế trên toàn hệ thống.
+                                </c:when>
+                                <c:otherwise>
+                                    Tất cả đơn hàng tại chi nhánh <strong>${store.name}</strong> đã được phục vụ trọn vẹn.
+                                </c:otherwise>
+                            </c:choose>
+                        </p>
                     </div>
                 </div>
             </c:otherwise>
@@ -309,9 +365,15 @@
             });
         }
 
+        const currentKdsStoreId = '${store != null ? store.id : ""}';
+
         // Mark as preparing
         function markPreparing(orderId) {
-            fetch('${pageContext.request.contextPath}/barista/orders/' + orderId + '/status?status=PREPARING', {
+            if (!currentKdsStoreId) {
+                alert('Vui lòng chọn đúng chi nhánh của quầy trước khi nhận pha chế!');
+                return;
+            }
+            fetch('${pageContext.request.contextPath}/barista/orders/' + orderId + '/status?status=PREPARING&storeId=' + encodeURIComponent(currentKdsStoreId), {
                 method: 'POST',
                 credentials: 'include',
                 headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
@@ -325,11 +387,13 @@
                     card.classList.add('status-PREPARING');
                     const badge = ticket.querySelector('.status-badge-' + orderId);
                     if (badge) {
-                        badge.className = 'badge bg-warning text-dark ms-1 small';
+                        badge.className = 'badge bg-warning text-dark small status-badge-' + orderId;
                         badge.textContent = 'Đang Pha';
                     }
                     const btn = ticket.querySelector('.btn-prepare-' + orderId);
                     if (btn) btn.disabled = true;
+                    const doneBtn = ticket.querySelector('.btn-complete-' + orderId);
+                    if (doneBtn) doneBtn.disabled = false;
                 }
                 playChime(false);
             }).catch(err => {
@@ -340,7 +404,11 @@
 
         // Mark as completed
         function markCompleted(orderId) {
-            fetch('${pageContext.request.contextPath}/barista/orders/' + orderId + '/status?status=COMPLETED', {
+            if (!currentKdsStoreId) {
+                alert('Vui lòng chọn đúng chi nhánh của quầy trước khi hoàn tất đơn!');
+                return;
+            }
+            fetch('${pageContext.request.contextPath}/barista/orders/' + orderId + '/status?status=COMPLETED&storeId=' + encodeURIComponent(currentKdsStoreId), {
                 method: 'POST',
                 credentials: 'include',
                 headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
@@ -371,9 +439,13 @@
         // WFQ Priority Dispatching Algorithm Hook
         let isWfqActive = false;
         function toggleWfqPriorityQueue() {
+            if (!currentKdsStoreId) {
+                alert('Vui lòng chọn một chi nhánh cụ thể ở trên trước khi bật sắp xếp ưu tiên WFQ.');
+                return;
+            }
             const btn = document.getElementById('wfqToggleBtn');
             const banner = document.getElementById('wfqBanner');
-            const container = document.getElementById('kdsGridContainer');
+            const container = document.getElementById('kdsTicketGrid');
             if (!container) return;
 
             if (isWfqActive) {
@@ -385,7 +457,7 @@
             }
 
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Đang tối ưu...';
-            fetch('${pageContext.request.contextPath}/barista/kds/queue-optimization/${store.id}', { credentials: 'include' })
+            fetch('${pageContext.request.contextPath}/barista/kds/queue-optimization/' + encodeURIComponent(currentKdsStoreId), { credentials: 'include' })
                 .then(res => {
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     return res.json();
@@ -447,8 +519,9 @@
         // Live KDS STOMP WebSocket subscription for incoming tickets & status sync
         (function initKdsWebSocket() {
             const statusEl = document.getElementById('stompStatus');
-            const storeId = '${store.id}';
-            if (!window.StompJs || !window.SockJS || !storeId) return;
+            const allStoreIds = [<c:forEach var="st" items="${allStores}" varStatus="stLoop">${st.id}${!stLoop.last ? ',' : ''}</c:forEach>];
+            const subscribedStoreIds = currentKdsStoreId ? [currentKdsStoreId] : allStoreIds;
+            if (!window.StompJs || !window.SockJS || subscribedStoreIds.length === 0) return;
 
             const client = new window.StompJs.Client({
                 webSocketFactory: function () {
@@ -460,18 +533,20 @@
                         statusEl.className = 'badge bg-success-subtle border border-success text-success px-3 py-2';
                         statusEl.innerHTML = '<i class="fa-solid fa-satellite-dish me-1"></i> STOMP Realtime: Đã Kết Nối';
                     }
-                    client.subscribe('/topic/kds/' + storeId, function (message) {
-                        try {
-                            const payload = JSON.parse(message.body || '{}');
-                            if (payload && payload.type === 'NEW_ORDER') {
-                                playChime(true);
-                                setTimeout(() => location.reload(), 650);
-                            } else if (payload && payload.orderCode) {
-                                setTimeout(() => location.reload(), 500);
+                    subscribedStoreIds.forEach(function (sid) {
+                        client.subscribe('/topic/kds/' + sid, function (message) {
+                            try {
+                                const payload = JSON.parse(message.body || '{}');
+                                if (payload && payload.type === 'NEW_ORDER') {
+                                    playChime(true);
+                                    setTimeout(() => location.reload(), 650);
+                                } else if (payload && payload.orderCode) {
+                                    setTimeout(() => location.reload(), 500);
+                                }
+                            } catch (e) {
+                                console.warn('KDS STOMP parse note:', e);
                             }
-                        } catch (e) {
-                            console.warn('KDS STOMP parse note:', e);
-                        }
+                        });
                     });
                 },
                 onStompError: function () {

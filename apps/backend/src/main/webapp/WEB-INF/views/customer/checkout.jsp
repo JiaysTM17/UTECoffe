@@ -63,9 +63,9 @@
                                 </button>
                             </div>
                             <select class="form-select form-control-luxury" name="storeId" id="storeSelect" style="font-size: 0.84rem;" required>
-                                <option value="1">UTECoffe Thủ Đức — 01 Võ Văn Ngân</option>
-                                <option value="2">UTECoffe Quận 1 — 68 Lê Lợi</option>
-                                <option value="3">UTECoffe Bình Thạnh — 180 Ung Văn Khiêm</option>
+                                <c:forEach var="st" items="${stores}">
+                                    <option value="${st.id}">${st.name} — ${st.address}</option>
+                                </c:forEach>
                             </select>
                             <div id="nearestStoreNotice" class="small text-gold mt-1 d-none" style="font-size: 0.75rem;">
                                 <i class="fa-solid fa-circle-check me-1 text-success"></i> <span id="nearestStoreText"></span>
@@ -354,7 +354,7 @@
                         }
                     })
                     .catch(() => {
-                        if (textEl) textEl.textContent = 'Mặc định chọn Flagship Thủ Đức.';
+                        if (textEl) textEl.textContent = 'Mặc định chọn chi nhánh đầu tiên trong danh sách.';
                     });
             }, function (error) {
                 if (textEl) {

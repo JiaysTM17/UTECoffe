@@ -123,17 +123,17 @@
         </div>
     </div>
 
-    <!-- Store Performance Row: 3 Branches -->
+    <!-- Store Performance Row: Dynamic Branches -->
     <div class="row g-3 mb-3">
         <div class="col-12">
             <div class="card-luxury p-3 p-md-3.5 shadow-sm">
                 <div class="d-flex justify-content-between align-items-center mb-2.5 pb-2 border-bottom border-gold-subtle">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fa-solid fa-store text-gold" style="font-size: 0.92rem;"></i>
-                        <span class="fw-semibold text-primary" style="font-size: 0.92rem;">Hiệu suất vận hành 3 chi nhánh</span>
+                        <span class="fw-semibold text-primary" style="font-size: 0.92rem;">Hiệu suất vận hành ${totalStores} chi nhánh</span>
                     </div>
                     <span class="badge bg-dark-roast border border-gold-subtle text-gold py-1 px-2.5 font-sans" style="font-size: 0.72rem; border-radius: 9999px;">
-                        3 chi nhánh đang hoạt động
+                        ${activeStoreCount != null ? activeStoreCount : totalStores} chi nhánh đang hoạt động
                     </span>
                 </div>
 

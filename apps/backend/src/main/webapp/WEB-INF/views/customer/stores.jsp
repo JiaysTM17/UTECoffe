@@ -18,20 +18,16 @@
                 Mỗi không gian UTECoffe là sự giao thoa hài hòa giữa kiến trúc tối giản hiện đại và hơi thở mộc mạc của xưởng rang cà phê, mang đến trải nghiệm thưởng thức trọn vẹn mọi giác quan.
             </p>
 
-            <!-- Quick District Filter Pills & Haversine Distance Calculator -->
+            <!-- Dynamic Store Filter Pills & Haversine Distance Calculator -->
             <div class="d-flex justify-content-center flex-wrap gap-2 mb-2">
-                <button type="button" class="btn btn-gold btn-sm px-4 py-2 rounded-2 font-accent store-filter-btn active" data-filter="all" data-i18n="stores.filter_all">
-                    Tất Cả Chi Nhánh
+                <button type="button" class="btn btn-gold btn-sm px-4 py-2 rounded-2 font-accent store-filter-btn active" data-filter="all">
+                    <span data-i18n="stores.filter_all">Tất Cả Chi Nhánh</span> (${stores.size()})
                 </button>
-                <button type="button" class="btn btn-outline-gold btn-sm px-4 py-2 rounded-2 font-accent store-filter-btn" data-filter="thuduc" data-i18n="stores.filter_thuduc">
-                    TP. Thủ Đức (Flagship)
-                </button>
-                <button type="button" class="btn btn-outline-gold btn-sm px-4 py-2 rounded-2 font-accent store-filter-btn" data-filter="quan1" data-i18n="stores.filter_quan1">
-                    Quận 1 (Trung Tâm)
-                </button>
-                <button type="button" class="btn btn-outline-gold btn-sm px-4 py-2 rounded-2 font-accent store-filter-btn" data-filter="binhthanh" data-i18n="stores.filter_binhthanh">
-                    Bình Thạnh (Garden)
-                </button>
+                <c:forEach var="stFilter" items="${stores}">
+                    <button type="button" class="btn btn-outline-gold btn-sm px-4 py-2 rounded-2 font-accent store-filter-btn" data-filter="store-${stFilter.id}">
+                        ${stFilter.name}
+                    </button>
+                </c:forEach>
                 <button type="button" class="btn btn-outline-warning btn-sm px-4 py-2 rounded-2 font-accent" id="btnGpsNearest" onclick="calculateGpsNearest()">
                     <i class="fa-solid fa-location-crosshairs me-1"></i> <span data-i18n="stores.btn_gps">Tìm Chi Nhánh Gần Nhất</span>
                 </button>
@@ -43,15 +39,13 @@
     <!-- Stores Grid -->
     <div class="container py-5">
         <div class="row g-4" id="storesGrid">
-            <c:forEach var="st" items="${stores}">
-                <c:set var="districtKey" value="thuduc"/>
+            <c:forEach var="st" items="${stores}" varStatus="stLoop">
+                <c:set var="districtKey" value="store-${st.id}"/>
                 <c:set var="storeImg" value="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=700&q=80"/>
-                <c:if test="${st.name.toLowerCase().contains('quận 1') || st.address.toLowerCase().contains('quận 1')}">
-                    <c:set var="districtKey" value="quan1"/>
+                <c:if test="${stLoop.index % 3 == 1}">
                     <c:set var="storeImg" value="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=700&q=80"/>
                 </c:if>
-                <c:if test="${st.name.toLowerCase().contains('bình thạnh') || st.address.toLowerCase().contains('bình thạnh')}">
-                    <c:set var="districtKey" value="binhthanh"/>
+                <c:if test="${stLoop.index % 3 == 2}">
                     <c:set var="storeImg" value="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80"/>
                 </c:if>
 
@@ -156,11 +150,11 @@
                         }
                     })
                     .catch(() => {
-                        if (noticeEl) noticeEl.textContent = 'Đã kết nối dữ liệu 3 chi nhánh thành công.';
+                        if (noticeEl) noticeEl.textContent = 'Đã kết nối dữ liệu ${stores.size()} chi nhánh thành công.';
                     });
             }, function (error) {
                 if (noticeEl) {
-                    noticeEl.textContent = 'Chưa thể truy cập GPS định vị. Quý khách có thể xem 3 chi nhánh theo danh sách bên dưới.';
+                    noticeEl.textContent = 'Chưa thể truy cập GPS định vị. Quý khách có thể xem ${stores.size()} chi nhánh theo danh sách bên dưới.';
                 }
             }, { timeout: 10000 });
         }
