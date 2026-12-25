@@ -1,7 +1,6 @@
 package com.utecoffe.dto.response;
 
 import lombok.*;
-import java.time.LocalDateTime;
 
 @Getter
 @Setter

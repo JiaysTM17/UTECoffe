@@ -4,7 +4,6 @@ import com.utecoffe.dto.response.TableBidPriceControlDto;
 import com.utecoffe.entity.Order;
 import com.utecoffe.entity.Store;
 import com.utecoffe.entity.StoreTable;
-import com.utecoffe.entity.TableReservation;
 import com.utecoffe.enums.OrderStatus;
 import com.utecoffe.enums.ReservationStatus;
 import com.utecoffe.repository.OrderRepository;
@@ -15,7 +14,6 @@ import com.utecoffe.service.SeatingBidPriceRevenueService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.*;
 
 /**

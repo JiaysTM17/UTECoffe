@@ -223,7 +223,7 @@
                                     </div>
                                 </div>
 
-                                <button type="submit" class="btn btn-gold w-100 py-3 fw-semibold fs-6">
+                                <button type="submit" id="reservationSubmitBtn" class="btn btn-gold w-100 py-3 fw-semibold fs-6">
                                     <i class="fa-solid fa-calendar-check me-2"></i> <span data-i18n="res.submit_btn">Xác Nhận Giữ Chỗ Trực Tuyến</span>
                                 </button>
                             </form>
@@ -234,14 +234,34 @@
         </c:choose>
     </div>
 
-    <!-- Default Date Script -->
+    <!-- Default Date & Double-Submit Shield Script -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const dateInput = document.getElementById('reservationDateInput');
             if (dateInput && !dateInput.value) {
-                const today = new Date().toISOString().split('T')[0];
-                dateInput.value = today;
-                dateInput.min = today;
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const localToday = yyyy + '-' + mm + '-' + dd;
+                dateInput.value = localToday;
+                dateInput.min = localToday;
+            }
+            const form = document.querySelector('form[action*="/reservation/book"]');
+            const submitBtn = document.getElementById('reservationSubmitBtn');
+            let submitting = false;
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    if (submitting) {
+                        e.preventDefault();
+                        return false;
+                    }
+                    submitting = true;
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Đang Giữ Chỗ...';
+                    }
+                });
             }
         });
     </script>

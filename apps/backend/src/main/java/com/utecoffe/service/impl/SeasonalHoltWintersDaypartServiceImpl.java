@@ -1,7 +1,6 @@
 package com.utecoffe.service.impl;
 
 import com.utecoffe.dto.response.HoltWintersIntradayDto;
-import com.utecoffe.entity.Order;
 import com.utecoffe.enums.OrderStatus;
 import com.utecoffe.repository.OrderRepository;
 import com.utecoffe.service.SeasonalHoltWintersDaypartService;
