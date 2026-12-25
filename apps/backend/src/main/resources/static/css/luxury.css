@@ -1800,7 +1800,8 @@ body {
     border-radius: 999px;
     background-color: rgba(212, 175, 55, 0.14);
     border: 1px solid rgba(212, 175, 55, 0.32);
-    color: var(--gold-primary);
+    --bs-badge-color: var(--text-gold);
+    color: var(--text-gold);
 }
 
 .quick-trial-btn {
@@ -1842,19 +1843,20 @@ body {
     text-align: center;
     font-size: 0.7rem;
     letter-spacing: 0.03em;
-    color: #181512;
+    --bs-badge-color: #181512;
+    color: #181512 !important;
 }
 
 .quick-tier-bronze {
-    background-color: #d48943;
+    background-color: #d48943 !important;
 }
 
 .quick-tier-silver {
-    background-color: #cbd5e1;
+    background-color: #cbd5e1 !important;
 }
 
 .quick-tier-diamond {
-    background-color: #bae6fd;
+    background-color: #bae6fd !important;
 }
 
 .quick-staff-btn {
