@@ -9,7 +9,7 @@
     <!-- Header Section: Compact & Refined -->
     <div class="py-3 bg-espresso border-bottom border-gold text-center">
         <div class="container py-1">
-            <span class="badge bg-gold-subtle text-gold px-2.5 py-0.5 rounded-pill small font-accent mb-1 text-uppercase" style="letter-spacing: 0.1em; font-size: 0.72rem;" data-i18n="track.badge">
+            <span class="badge bg-gold-subtle text-gold px-3 py-1 rounded-pill small font-accent mb-1 text-uppercase" style="letter-spacing: 0.1em; font-size: 0.72rem;" data-i18n="track.badge">
                 <i class="fa-solid fa-satellite-dish me-1 fa-fade text-gold"></i> CẬP NHẬT TRẠNG THÁI TRỰC TIẾP TỪ BARISTA
             </span>
             <h1 class="font-serif fs-4 fw-bold text-gold-gradient mb-1" data-i18n="track.title">
@@ -27,18 +27,18 @@
     <div class="container py-4" style="max-width: 1140px; margin: 0 auto;">
         
         <!-- 4-Stage Luxury Status Stepper Card: Compact & Sleek -->
-        <div class="card-luxury p-3 p-md-3.5 mb-3 shadow-lg">
+        <div class="card-luxury p-3 p-md-4 mb-3 shadow-lg">
             <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-gold flex-wrap gap-2">
                 <div>
                     <span class="small text-secondary text-uppercase font-accent" style="letter-spacing: 0.08em; font-size: 0.72rem;" data-i18n="track.status_label">Trạng Thái Hiện Tại</span>
-                    <h5 class="font-serif fw-bold text-gold mb-0 mt-0.5 d-flex align-items-center gap-2" style="font-size: 1.05rem;">
+                    <h5 class="font-serif fw-bold text-gold mb-0 mt-1 d-flex align-items-center gap-2" style="font-size: 1.05rem;">
                         <span class="spinner-grow spinner-grow-sm text-gold" role="status"></span>
                         <span id="currentStatusText">${order.status}</span>
                     </h5>
                 </div>
                 <div class="text-md-end">
                     <span class="text-secondary d-block" style="font-size: 0.75rem;" data-i18n="track.eta_label">Dự kiến hoàn tất trong:</span>
-                    <span class="badge bg-espresso border border-gold text-gold px-2.5 py-1 rounded-pill font-monospace" style="font-size: 0.82rem;" id="estimatedTimeBadge">
+                    <span class="badge bg-espresso border border-gold text-gold px-3 py-1 rounded-pill font-monospace" style="font-size: 0.82rem;" id="estimatedTimeBadge">
                         <i class="fa-regular fa-clock me-1"></i> <span data-i18n="track.eta_val">~15 - 25 Phút</span>
                     </span>
                 </div>
@@ -52,7 +52,7 @@
                 <div class="row text-center position-relative g-0" style="z-index: 2;">
                     <!-- Step 1: Order Placed -->
                     <div class="col-3 stepper-step" id="step-PENDING">
-                        <div class="step-circle active mx-auto mb-1.5">
+                        <div class="step-circle active mx-auto mb-2">
                             <i class="fa-solid fa-clipboard-check"></i>
                         </div>
                         <div class="step-label fw-bold font-accent text-gold" style="font-size: 0.82rem;" data-i18n="track.step1">Tiếp Nhận</div>
@@ -61,7 +61,7 @@
 
                     <!-- Step 2: Barista Crafting -->
                     <div class="col-3 stepper-step" id="step-PREPARING">
-                        <div class="step-circle mx-auto mb-1.5">
+                        <div class="step-circle mx-auto mb-2">
                             <i class="fa-solid fa-mug-hot"></i>
                         </div>
                         <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="track.step2">Pha Chế</div>
@@ -70,7 +70,7 @@
 
                     <!-- Step 3: Shipping / Ready -->
                     <div class="col-3 stepper-step" id="step-SHIPPING">
-                        <div class="step-circle mx-auto mb-1.5">
+                        <div class="step-circle mx-auto mb-2">
                             <i class="fa-solid fa-motorcycle"></i>
                         </div>
                         <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="track.step3">Giao Hàng</div>
@@ -79,7 +79,7 @@
 
                     <!-- Step 4: Delivered -->
                     <div class="col-3 stepper-step" id="step-COMPLETED">
-                        <div class="step-circle mx-auto mb-1.5">
+                        <div class="step-circle mx-auto mb-2">
                             <i class="fa-solid fa-champagne-glasses"></i>
                         </div>
                         <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="track.step4">Thưởng Thức</div>
@@ -89,7 +89,7 @@
             </div>
 
             <!-- Real-Time Activity Log Card -->
-            <div class="p-2.5 bg-espresso rounded-3 border border-gold-subtle d-flex align-items-center gap-2.5 mt-2">
+            <div class="p-3 bg-espresso rounded-3 border border-gold-subtle d-flex align-items-center gap-3 mt-2">
                 <div class="text-gold fs-4 ps-1">
                     <i class="fa-solid fa-circle-info"></i>
                 </div>
@@ -108,8 +108,8 @@
             <div class="col-lg-5">
                 <!-- Card 1: Items Ordered -->
                 <div class="card-luxury p-3 mb-3">
-                    <h6 class="font-serif fw-bold text-gold-gradient mb-2 pb-2 border-bottom border-gold" style="font-size: 0.95rem;">
-                        <i class="fa-solid fa-receipt me-1.5"></i><span data-i18n="track.items_title">Chi Tiết Thức Uống Đã Đặt</span>
+                    <h6 class="font-serif fw-bold text-primary mb-2 pb-2 border-bottom border-gold d-flex align-items-center gap-2" style="font-size: 0.95rem;">
+                        <i class="fa-solid fa-receipt text-gold"></i><span data-i18n="track.items_title">Chi Tiết Thức Uống Đã Đặt</span>
                     </h6>
 
                     <div class="table-responsive mb-2" style="max-height: 240px; overflow-y: auto;">
@@ -150,8 +150,8 @@
 
                 <!-- Card 2: Delivery & Store Info -->
                 <div class="card-luxury p-3">
-                    <h6 class="font-serif fw-bold text-gold-gradient mb-2.5 pb-2 border-bottom border-gold" style="font-size: 0.95rem;">
-                        <i class="fa-solid fa-location-crosshairs me-1.5"></i><span data-i18n="track.shipping_title">Thông Tin Giao Nhận</span>
+                    <h6 class="font-serif fw-bold text-primary mb-3 pb-2 border-bottom border-gold d-flex align-items-center gap-2" style="font-size: 0.95rem;">
+                        <i class="fa-solid fa-location-crosshairs text-gold"></i><span data-i18n="track.shipping_title">Thông Tin Giao Nhận</span>
                     </h6>
 
                     <div class="mb-2">
@@ -176,7 +176,7 @@
 
                     <div>
                         <span class="text-secondary d-block mb-1" style="font-size: 0.75rem;" data-i18n="track.payment_method">Phương thức thanh toán:</span>
-                        <span class="badge bg-gold-subtle text-gold border border-gold-subtle px-2 py-0.5 rounded-pill" style="font-size: 0.75rem;">
+                        <span class="badge bg-gold-subtle text-gold border border-gold-subtle px-2 py-1 rounded-pill" style="font-size: 0.75rem;">
                             <i class="fa-solid fa-credit-card me-1"></i> ${order.paymentMethod}
                         </span>
                     </div>
@@ -187,10 +187,10 @@
             <div class="col-lg-7">
                 <c:choose>
                     <c:when test="${order.paymentMethod != 'COD' and (order.status == 'PENDING' or param.showQr == 'true' or showQr == true)}">
-                        <div class="card-luxury p-3.5 p-md-4 text-center border-gold bg-espresso shadow-lg h-100 d-flex flex-column justify-content-between" id="vietQrPaymentBox">
+                        <div class="card-luxury p-3 p-md-4 text-center border-gold bg-espresso shadow-lg h-100 d-flex flex-column justify-content-between" id="vietQrPaymentBox">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-gold flex-wrap gap-2">
-                                    <span class="badge bg-gold text-obsidian small font-accent fw-bold px-2.5 py-1 rounded-pill" style="font-size: 0.75rem;">
+                                    <span class="badge bg-gold text-obsidian small font-accent fw-bold px-3 py-1 rounded-pill" style="font-size: 0.75rem;">
                                         <i class="fa-solid fa-qrcode me-1"></i> THANH TOÁN QR TRỰC TIẾP
                                     </span>
                                     <span class="text-secondary font-monospace" style="font-size: 0.78rem;">
@@ -221,7 +221,7 @@
                                          style="max-width: 195px; height: auto;"
                                          alt="Mã QR Thanh Toán UTECoffe">
                                     <div class="mt-2 text-center">
-                                        <span class="badge bg-espresso text-gold border border-gold-subtle px-2.5 py-1 rounded-pill" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                                        <span class="badge bg-espresso text-gold border border-gold-subtle px-3 py-1 rounded-pill" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                                             <i class="fa-solid fa-qrcode me-1 text-gold"></i> Quét Bằng Mọi App Ngân Hàng
                                         </span>
                                     </div>
@@ -229,7 +229,7 @@
 
                                 <!-- Transfer Details: Luxury Invoice Slate -->
                                 <div class="transfer-slate p-3 mb-3 text-start">
-                                    <div class="d-flex justify-content-between align-items-center py-1.5 transfer-line">
+                                    <div class="d-flex justify-content-between align-items-center py-2 transfer-line">
                                         <span class="text-secondary small">Ngân Hàng Thụ Hưởng:</span>
                                         <strong class="text-primary" id="qrBankName" style="font-size: 0.88rem;">VietinBank (Chi nhánh Thủ Đức)</strong>
                                     </div>
@@ -237,12 +237,12 @@
                                         <span class="text-secondary small">Số Tài Khoản:</span>
                                         <div class="d-flex align-items-center gap-2">
                                             <strong class="text-gold font-monospace fs-5" id="qrAccNo">108820269999</strong>
-                                            <button type="button" class="btn btn-outline-gold btn-sm py-0.5 px-2 rounded-pill font-accent d-flex align-items-center gap-1" style="font-size: 0.72rem;" onclick="copyToClipboard('108820269999', this)">
+                                            <button type="button" class="btn btn-outline-gold btn-sm py-1 px-2 rounded-pill font-accent d-flex align-items-center gap-1" style="font-size: 0.72rem;" onclick="copyToClipboard('108820269999', this)">
                                                 <i class="fa-regular fa-copy"></i> <span>Sao Chép</span>
                                             </button>
                                         </div>
                                     </div>
-                                    <div class="d-flex justify-content-between align-items-center py-1.5 transfer-line">
+                                    <div class="d-flex justify-content-between align-items-center py-2 transfer-line">
                                         <span class="text-secondary small">Chủ Tài Khoản:</span>
                                         <strong class="text-primary text-uppercase font-serif" style="font-size: 0.85rem; letter-spacing: 0.03em;">CONG TY CP CA PHE UTE COFFE</strong>
                                     </div>
@@ -255,8 +255,8 @@
                                     <div class="d-flex justify-content-between align-items-center py-2">
                                         <span class="text-secondary small">Nội Dung Chuyển Khoản:</span>
                                         <div class="d-flex align-items-center gap-2">
-                                            <span class="badge bg-espresso border border-gold text-gold font-monospace px-2.5 py-1.5" style="font-size: 0.86rem; letter-spacing: 0.05em;" id="qrMemoText">THANH TOAN DON ${order.orderCode}</span>
-                                            <button type="button" class="btn btn-outline-gold btn-sm py-0.5 px-2 rounded-pill font-accent d-flex align-items-center gap-1" style="font-size: 0.72rem;" onclick="copyToClipboard('THANH TOAN DON ${order.orderCode}', this)">
+                                            <span class="badge bg-espresso border border-gold text-gold font-monospace px-3 py-1" style="font-size: 0.86rem; letter-spacing: 0.05em;" id="qrMemoText">THANH TOAN DON ${order.orderCode}</span>
+                                            <button type="button" class="btn btn-outline-gold btn-sm py-1 px-2 rounded-pill font-accent d-flex align-items-center gap-1" style="font-size: 0.72rem;" onclick="copyToClipboard('THANH TOAN DON ${order.orderCode}', this)">
                                                 <i class="fa-regular fa-copy"></i> <span>Sao Chép</span>
                                             </button>
                                         </div>
@@ -327,7 +327,7 @@
                                 const btnDemo = document.getElementById('btnSimulateScan');
                                 if (btn) {
                                     btn.disabled = true;
-                                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1.5"></i> Đang xác thực với cổng Napas 247...';
+                                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Đang xác thực với cổng Napas 247...';
                                 }
                                 if (btnDemo) btnDemo.disabled = true;
 
@@ -344,7 +344,7 @@
                                 .catch(() => {
                                     if (btn) {
                                         btn.disabled = false;
-                                        btn.innerHTML = '<i class="fa-solid fa-circle-check me-1.5"></i> Tôi Đã Chuyển Khoản Thành Công';
+                                        btn.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i> Tôi Đã Chuyển Khoản Thành Công';
                                     }
                                     if (btnDemo) btnDemo.disabled = false;
                                 });
@@ -354,7 +354,7 @@
                                 const btnDemo = document.getElementById('btnSimulateScan');
                                 if (btnDemo) {
                                     btnDemo.disabled = true;
-                                    btnDemo.innerHTML = '<i class="fa-solid fa-bolt fa-fade text-warning me-1.5"></i> Đang giả lập quét mã QR...';
+                                    btnDemo.innerHTML = '<i class="fa-solid fa-bolt fa-fade text-warning me-2"></i> Đang giả lập quét mã QR...';
                                 }
                                 setTimeout(() => {
                                     executePaymentVerification();
@@ -371,8 +371,8 @@
                                             </div>
                                             <h5 class="font-serif fw-bold text-gold mb-2">Thanh Toán Thành Công!</h5>
                                             <p class="small text-primary mb-3">Khoản thanh toán đã được ghi nhận. Lệnh pha chế đã được chuyển tới quầy Barista.</p>
-                                            <span class="badge bg-espresso border border-gold text-gold font-monospace px-3 py-1.5 rounded-pill">
-                                                <i class="fa-solid fa-mug-hot me-1.5 text-warning fa-bounce"></i> Barista đang bắt đầu pha chế
+                                            <span class="badge bg-espresso border border-gold text-gold font-monospace px-3 py-1 rounded-pill">
+                                                <i class="fa-solid fa-mug-hot me-2 text-warning fa-bounce"></i> Barista đang bắt đầu pha chế
                                             </span>
                                         </div>
                                     `;

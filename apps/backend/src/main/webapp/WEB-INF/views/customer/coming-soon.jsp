@@ -8,16 +8,16 @@
     <div class="container py-5 text-center my-5">
         <div class="card-luxury p-5 mx-auto border-gold shadow-lg" style="max-width: 650px; border-radius: 24px;">
             <div class="mb-4">
-                <div class="d-inline-flex align-items-center justify-content-center rounded-circle border border-gold p-4" style="background: radial-gradient(circle, rgba(222,183,106,0.18) 0%, rgba(14,13,11,0) 70%); width: 110px; height: 110px;">
-                    <i class="fa-solid fa-sparkles text-gold fs-1"></i>
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle border border-gold p-4 bg-gold-subtle" style="width: 96px; height: 96px;">
+                    <i class="fa-solid fa-wand-magic-sparkles text-gold fs-1"></i>
                 </div>
             </div>
             
-            <span class="badge bg-gold-gradient text-obsidian px-3 py-1 rounded-pill font-accent fw-bold small text-uppercase mb-3" style="letter-spacing: 0.12em;">
-                ✨ Trải Nghiệm Đang Hoàn Thiện
+            <span class="badge bg-gold text-obsidian px-3 py-1 rounded-pill font-accent fw-bold small text-uppercase mb-3" style="letter-spacing: 0.12em;">
+                <i class="fa-solid fa-gem me-1"></i> Trải Nghiệm Đang Hoàn Thiện
             </span>
             
-            <h2 class="font-serif fw-bold text-gold-gradient mb-3">${title}</h2>
+            <h1 class="h2 font-serif fw-bold text-primary mb-3">${title}</h1>
             
             <p class="text-secondary fs-6 mb-4 px-lg-3" style="line-height: 1.8;">
                 ${not empty message ? message : 'Kênh truyền thông & tính năng này của <strong>UTECOFFE Artisanal Roasters</strong> đang trong quá trình hoàn thiện nội dung độc quyền nhằm đem lại tiêu chuẩn phục vụ tinh tế và trọn vẹn nhất cho bạn. Xin vui lòng đón chờ trong thời gian sớm nhất!'}

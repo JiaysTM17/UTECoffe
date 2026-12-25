@@ -19,8 +19,8 @@
 <body class="bg-obsidian">
 
     <!-- Header Luxury Hero Banner -->
-    <div class="py-5 bg-espresso border-bottom border-gold text-center position-relative overflow-hidden">
-        <div class="container py-4 position-relative" style="z-index: 2;">
+    <div class="py-5 bg-espresso border-bottom border-gold text-center position-relative">
+        <div class="container py-4 position-relative" style="z-index: 5;">
             <span class="badge bg-gold-subtle text-gold px-3 py-1 rounded-2 small mb-3 fw-medium" data-i18n="feat.subtitle">
                 <i class="fa-solid fa-gem me-1"></i> Bộ Sưu Tập Hương Vị 2026
             </span>
@@ -32,7 +32,7 @@
             </p>
 
             <!-- Search Bar in Hero with Smart Fuzzy Suggestions -->
-            <div class="mx-auto position-relative" style="max-width: 540px;">
+            <div class="mx-auto position-relative" style="max-width: 540px; z-index: 1055;">
                 <div class="input-group search-input-group shadow-sm">
                     <span class="input-group-text bg-card-dark border-gold text-gold ps-3">
                         <i class="fa-solid fa-magnifying-glass"></i>
@@ -40,17 +40,17 @@
                     <input type="text" id="menuSearchInput" class="form-control form-control-luxury border-start-0 ps-2" 
                            placeholder="Tìm kiếm cà phê, trà hoa, cold brew, bánh mộc..." 
                            data-i18n-placeholder="menu.search_placeholder"
-                           aria-label="Tìm kiếm thức uống" autocomplete="off">
-                    <button class="btn btn-outline-gold px-3" type="button" id="clearSearchBtn" style="display: none;">
+                           aria-label="Search menu" autocomplete="off">
+                    <button class="btn btn-outline-gold px-3" type="button" id="clearSearchBtn" style="display: none;" aria-label="Clear search">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
 
                 <!-- Fuzzy Search Suggestions Dropdown -->
-                <div id="fuzzySuggestionsBox" class="position-absolute w-100 bg-card-dark border border-gold rounded-3 shadow-lg mt-1 p-2 text-start d-none" style="z-index: 1050;">
+                <div id="fuzzySuggestionsBox" class="position-absolute w-100 bg-card-dark border border-gold rounded-3 shadow-lg mt-1 p-2 text-start d-none" style="z-index: 1060; max-height: 320px; overflow-y: auto;">
                     <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom border-gold-subtle mb-1">
-                        <small class="text-gold font-accent"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Gợi ý tìm kiếm phù hợp</small>
-                        <span class="badge bg-gold-subtle text-gold small">Gợi ý</span>
+                        <small class="text-gold font-accent"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> <span data-i18n="menu.fuzzy_header">Gợi ý tìm kiếm phù hợp</span></small>
+                        <span class="badge bg-gold-subtle text-gold small" data-i18n="menu.fuzzy_badge">Gợi ý</span>
                     </div>
                     <div id="fuzzySuggestionsList" class="d-flex flex-column gap-1"></div>
                 </div>
@@ -65,50 +65,50 @@
 
             <!-- Taste Matcher Collapsible Card -->
             <div class="collapse mt-4 text-start" id="tasteMatcherCollapse">
-                <div class="card-luxury p-4 mx-auto border-gold shadow-lg" style="max-width: 820px; background: rgba(26, 21, 18, 0.96); backdrop-filter: blur(12px);">
-                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-gold pb-2">
+                <div class="card-luxury p-4 mx-auto border-gold shadow-lg" style="max-width: 820px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-gold pb-2 gap-2 flex-wrap">
                         <div>
                             <h5 class="font-serif fw-bold text-primary mb-0" data-i18n="menu.taste_title">
                                 <i class="fa-solid fa-compass-drafting me-2 text-gold"></i>Định Hình Khẩu Vị Cảm Quan (Artisanal Cupping Profile)
                             </h5>
                             <small class="text-secondary" data-i18n="menu.taste_subtitle">Phân tích gu thưởng thức của bạn để gợi ý các mẻ rang đặc sản chuẩn vị SCA Cupping</small>
                         </div>
-                        <span class="badge bg-gold text-dark font-accent fw-bold px-3 py-1">SCA MATCH</span>
+                        <span class="badge bg-gold text-obsidian font-accent fw-bold px-3 py-1">SCA MATCH</span>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small text-gold font-accent d-flex justify-content-between">
-                                <span data-i18n="menu.taste_acidity"><i class="fa-solid fa-lemon me-1"></i> Độ Chua Thanh (Acidity)</span>
-                                <span class="fw-bold" id="valAcidity">3.5 / 5.0</span>
+                            <label class="form-label small text-gold font-accent d-flex justify-content-between gap-2">
+                                <span><i class="fa-solid fa-lemon me-1"></i> <span data-i18n="menu.taste_acidity">Độ Chua Thanh (Acidity)</span></span>
+                                <span class="fw-bold text-nowrap" id="valAcidity">3.5 / 5.0</span>
                             </label>
                             <input type="range" class="form-range custom-gold-range" id="sliderAcidity" min="1.0" max="5.0" step="0.5" value="3.5">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small text-gold font-accent d-flex justify-content-between">
-                                <span data-i18n="menu.taste_body"><i class="fa-solid fa-shield-halved me-1"></i> Thể Chất / Đậm Đà (Body)</span>
-                                <span class="fw-bold" id="valBody">3.5 / 5.0</span>
+                            <label class="form-label small text-gold font-accent d-flex justify-content-between gap-2">
+                                <span><i class="fa-solid fa-shield-halved me-1"></i> <span data-i18n="menu.taste_body">Thể Chất / Đậm Đà (Body)</span></span>
+                                <span class="fw-bold text-nowrap" id="valBody">3.5 / 5.0</span>
                             </label>
                             <input type="range" class="form-range custom-gold-range" id="sliderBody" min="1.0" max="5.0" step="0.5" value="3.5">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small text-gold font-accent d-flex justify-content-between">
-                                <span data-i18n="menu.taste_sweetness"><i class="fa-solid fa-candy-cane me-1"></i> Ngọt Hậu (Sweetness)</span>
-                                <span class="fw-bold" id="valSweetness">4.0 / 5.0</span>
+                            <label class="form-label small text-gold font-accent d-flex justify-content-between gap-2">
+                                <span><i class="fa-solid fa-candy-cane me-1"></i> <span data-i18n="menu.taste_sweetness">Ngọt Hậu (Sweetness)</span></span>
+                                <span class="fw-bold text-nowrap" id="valSweetness">4.0 / 5.0</span>
                             </label>
                             <input type="range" class="form-range custom-gold-range" id="sliderSweetness" min="1.0" max="5.0" step="0.5" value="4.0">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small text-gold font-accent d-flex justify-content-between">
-                                <span data-i18n="menu.taste_bitterness"><i class="fa-solid fa-mug-hot me-1"></i> Đắng Dịu (Bitterness)</span>
-                                <span class="fw-bold" id="valBitterness">2.5 / 5.0</span>
+                            <label class="form-label small text-gold font-accent d-flex justify-content-between gap-2">
+                                <span><i class="fa-solid fa-mug-hot me-1"></i> <span data-i18n="menu.taste_bitterness">Đắng Dịu (Bitterness)</span></span>
+                                <span class="fw-bold text-nowrap" id="valBitterness">2.5 / 5.0</span>
                             </label>
                             <input type="range" class="form-range custom-gold-range" id="sliderBitterness" min="1.0" max="5.0" step="0.5" value="2.5">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small text-gold font-accent d-flex justify-content-between">
-                                <span data-i18n="menu.taste_aroma"><i class="fa-solid fa-spa me-1"></i> Hương Hoa / Trái Cây (Aroma)</span>
-                                <span class="fw-bold" id="valAroma">4.5 / 5.0</span>
+                            <label class="form-label small text-gold font-accent d-flex justify-content-between gap-2">
+                                <span><i class="fa-solid fa-spa me-1"></i> <span data-i18n="menu.taste_aroma">Hương Hoa / Trái Cây (Aroma)</span></span>
+                                <span class="fw-bold text-nowrap" id="valAroma">4.5 / 5.0</span>
                             </label>
                             <input type="range" class="form-range custom-gold-range" id="sliderAroma" min="1.0" max="5.0" step="0.5" value="4.5">
                         </div>
@@ -348,22 +348,25 @@
                         .then(res => {
                             if (res.success && res.data && res.data.length > 0) {
                                 fuzzyList.innerHTML = '';
+                                const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
                                 res.data.forEach(item => {
-                                    const matchPercent = Math.round(item.matchScore * 100);
+                                    const matchPercent = Math.round((item.matchScore || 0) * 100);
+                                    const pName = item.productName || '';
+                                    const pHighlight = item.matchHighlight || '';
+                                    const pSlug = item.productSlug || '';
                                     const div = document.createElement('div');
-                                    div.className = 'fuzzy-suggestion-item p-2 rounded d-flex justify-content-between align-items-center';
-                                    div.innerHTML = `
-                                        <div>
-                                            <span class="text-primary fw-bold">${item.productName}</span>
-                                            <small class="text-secondary d-block" style="font-size:0.75rem;">${item.matchHighlight}</small>
-                                        </div>
-                                        <div class="text-end">
-                                            <span class="badge bg-gold-subtle text-gold small">${matchPercent}% khớp</span>
-                                            <a href="${pageContext.request.contextPath}/menu/${item.productSlug}" class="btn btn-sm btn-outline-gold py-0 px-2 ms-2 font-accent" style="font-size:0.75rem;">Xem</a>
-                                        </div>
-                                    `;
+                                    div.className = 'fuzzy-suggestion-item p-2 rounded d-flex justify-content-between align-items-center gap-2';
+                                    div.innerHTML =
+                                        '<div class="min-w-0">' +
+                                            '<span class="text-primary fw-bold d-block text-truncate">' + pName + '</span>' +
+                                            '<small class="text-secondary d-block text-truncate" style="font-size:0.75rem;">' + pHighlight + '</small>' +
+                                        '</div>' +
+                                        '<div class="text-end flex-shrink-0 text-nowrap">' +
+                                            '<span class="badge bg-gold-subtle text-gold small">' + matchPercent + '% ' + (isEn ? 'match' : 'khớp') + '</span>' +
+                                            '<a href="${pageContext.request.contextPath}/menu/' + pSlug + '" class="btn btn-sm btn-outline-gold py-0 px-2 ms-2 font-accent" style="font-size:0.75rem;">' + (isEn ? 'View' : 'Xem') + '</a>' +
+                                        '</div>';
                                     div.addEventListener('click', () => {
-                                        window.location.href = '${pageContext.request.contextPath}/menu/' + item.productSlug;
+                                        window.location.href = '${pageContext.request.contextPath}/menu/' + pSlug;
                                     });
                                     fuzzyList.appendChild(div);
                                 });
@@ -428,7 +431,8 @@
 
             if (btnMatch) {
                 btnMatch.addEventListener('click', function () {
-                    btnMatch.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Đang tìm hương vị phù hợp nhất...';
+                    const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
+                    btnMatch.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> ' + (isEn ? 'Analyzing your palate match...' : 'Đang tìm hương vị phù hợp nhất...');
                     btnMatch.disabled = true;
 
                     const url = '${pageContext.request.contextPath}/api/products/taste-match?'
@@ -442,7 +446,7 @@
                     fetch(url)
                         .then(res => res.json())
                         .then(res => {
-                            btnMatch.innerHTML = '<i class="fa-solid fa-microchip me-2"></i> PHÂN TÍCH GU CẢM QUAN HOÀN HẢO';
+                            btnMatch.innerHTML = '<i class="fa-solid fa-microchip me-2"></i> <span data-i18n="menu.taste_run">' + (isEn ? 'ANALYZE SENSORY PALATE MATCH' : 'PHÂN TÍCH GU CẢM QUAN HOÀN HẢO') + '</span>';
                             btnMatch.disabled = false;
 
                             if (res.success && res.data && res.data.length > 0) {
@@ -450,39 +454,50 @@
                                 res.data.forEach(item => {
                                     const col = document.createElement('div');
                                     col.className = 'col-md-4';
-                                    const notesHtml = (item.tastingNotes || []).map(n => `<span class="badge bg-dark-roast border border-gold-subtle text-gold me-1 mb-1 font-accent" style="font-size:0.7rem;">${n}</span>`).join('');
-                                    const formattedPrice = new Intl.NumberFormat('vi-VN').format(item.price);
+                                    const notesHtml = (item.tastingNotes || []).map(function(n) {
+                                        return '<span class="badge bg-dark-roast border border-gold-subtle text-gold me-1 mb-1 font-accent" style="font-size:0.7rem;">' + n + '</span>';
+                                    }).join('');
+                                    const rawPrice = Number(item.price || 0);
+                                    const priceLabel = isEn
+                                        ? ('$' + (rawPrice / 24500).toFixed(2))
+                                        : (new Intl.NumberFormat('vi-VN').format(rawPrice) + '₫');
+                                    const imgUrl = item.productImageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800';
+                                    const scorePct = item.matchScorePercent || 95;
+                                    const scaScore = item.scaCuppingScore || 'SCA 86+';
+                                    const pName = item.productName || '';
+                                    const pTerroir = item.terroir || (isEn ? 'Cau Dat, Lam Dong' : 'Cầu Đất, Lâm Đồng');
+                                    const pVerdict = item.sensoryVerdict || '';
+                                    const pSlug = item.productSlug || '';
 
-                                    col.innerHTML = `
-                                        <div class="card-luxury p-3 border-gold h-100 d-flex flex-column" style="background:#140f0c;">
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <span class="badge bg-gold text-dark font-accent fw-bold" style="font-size:0.75rem;">
-                                                    <i class="fa-solid fa-trophy me-1"></i> ${item.matchScorePercent}% HỢP GU
-                                                </span>
-                                                <span class="badge bg-gold-subtle text-gold font-accent" style="font-size:0.7rem;">${item.scaCuppingScore}</span>
-                                            </div>
-                                            <img src="${item.productImageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800'}" class="w-100 rounded mb-2 object-fit-cover" style="height:120px;" alt="${item.productName}">
-                                            <h6 class="font-serif fw-bold text-primary mb-1">${item.productName}</h6>
-                                            <small class="text-gold font-accent d-block mb-1" style="font-size:0.75rem;"><i class="fa-solid fa-mountain me-1"></i>${item.terroir || 'Cầu Đất, Lâm Đồng'}</small>
-                                            <p class="text-secondary small mb-2 flex-grow-1" style="font-size:0.78rem; line-height:1.4;">${item.sensoryVerdict}</p>
-                                            <div class="mb-2">${notesHtml}</div>
-                                            <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top border-gold-subtle">
-                                                <span class="fw-bold text-gold fs-6">${formattedPrice} VNĐ</span>
-                                                <a href="${pageContext.request.contextPath}/menu/${item.productSlug}" class="btn btn-sm btn-gold rounded-pill px-3 font-accent">
-                                                    Thưởng Thức <i class="fa-solid fa-arrow-right ms-1"></i>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    `;
+                                    col.innerHTML =
+                                        '<div class="card-luxury bg-card-dark p-3 border-gold h-100 d-flex flex-column">' +
+                                            '<div class="d-flex justify-content-between align-items-center mb-2 gap-1">' +
+                                                '<span class="badge bg-gold text-obsidian font-accent fw-bold" style="font-size:0.74rem;">' +
+                                                    '<i class="fa-solid fa-trophy me-1"></i> ' + scorePct + '% ' + (isEn ? 'MATCH' : 'HỢP GU') +
+                                                '</span>' +
+                                                '<span class="badge bg-gold-subtle text-gold font-accent" style="font-size:0.7rem;">' + scaScore + '</span>' +
+                                            '</div>' +
+                                            '<img src="' + imgUrl + '" class="w-100 rounded mb-2 object-fit-cover" style="height:120px;" alt="' + pName + '">' +
+                                            '<h6 class="font-serif fw-bold text-primary mb-1">' + pName + '</h6>' +
+                                            '<small class="text-gold font-accent d-block mb-1" style="font-size:0.75rem;"><i class="fa-solid fa-mountain me-1"></i>' + pTerroir + '</small>' +
+                                            '<p class="text-secondary small mb-2 flex-grow-1" style="font-size:0.78rem; line-height:1.4;">' + pVerdict + '</p>' +
+                                            '<div class="mb-2">' + notesHtml + '</div>' +
+                                            '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-auto pt-2 border-top border-gold-subtle">' +
+                                                '<span class="fw-bold text-gold fs-6 text-nowrap">' + priceLabel + '</span>' +
+                                                '<a href="${pageContext.request.contextPath}/menu/' + pSlug + '" class="btn btn-sm btn-gold rounded-pill px-3 font-accent text-nowrap">' +
+                                                    (isEn ? 'Order Now' : 'Thưởng Thức') + ' <i class="fa-solid fa-arrow-right ms-1"></i>' +
+                                                '</a>' +
+                                            '</div>' +
+                                        '</div>';
                                     cardsRow.appendChild(col);
                                 });
                                 resultsArea.classList.remove('d-none');
                             }
                         })
                         .catch(err => {
-                            btnMatch.innerHTML = '<i class="fa-solid fa-microchip me-2"></i> PHÂN TÍCH GU CẢM QUAN HOÀN HẢO';
+                            btnMatch.innerHTML = '<i class="fa-solid fa-microchip me-2"></i> <span data-i18n="menu.taste_run">' + (isEn ? 'ANALYZE SENSORY PALATE MATCH' : 'PHÂN TÍCH GU CẢM QUAN HOÀN HẢO') + '</span>';
                             btnMatch.disabled = false;
-                            alert('Không thể kết nối đến máy chủ tính toán ma trận cảm quan.');
+                            alert(isEn ? 'Unable to reach sensory match server.' : 'Không thể kết nối đến máy chủ tính toán ma trận cảm quan.');
                         });
                 });
             }

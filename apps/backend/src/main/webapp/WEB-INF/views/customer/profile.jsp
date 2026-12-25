@@ -9,13 +9,13 @@
     <!-- Header Section -->
     <div class="py-5 bg-espresso border-bottom border-gold text-center position-relative overflow-hidden">
         <div class="container py-2 position-relative" style="z-index: 2;">
-            <span class="badge bg-gold-subtle text-gold px-3 py-1 rounded-pill small font-accent mb-2 text-uppercase" style="letter-spacing: 0.15em;">
+            <span class="badge bg-gold-subtle text-gold px-3 py-1 rounded-pill small font-accent mb-2 text-uppercase" style="letter-spacing: 0.15em;" data-i18n="profile.badge">
                 <i class="fa-solid fa-crown me-1"></i> ĐẶC QUYỀN HỘI VIÊN CAO CẤP
             </span>
-            <h1 class="font-serif display-5 fw-bold text-gold-gradient mb-2">
+            <h1 class="font-serif display-5 fw-bold text-primary mb-2" data-i18n="profile.title">
                 Hồ Sơ UTEClub &amp; Tích Điểm
             </h1>
-            <p class="text-secondary mx-auto small mb-0" style="max-width: 600px;">
+            <p class="text-secondary mx-auto small mb-0" style="max-width: 600px;" data-i18n="profile.desc">
                 Tận hưởng những ưu đãi độc quyền, nâng hạng thẻ và đổi quà thưởng thức từ điểm tích lũy của bạn.
             </p>
         </div>
@@ -64,11 +64,10 @@
             <!-- Left: Member Digital Card & Perks -->
             <div class="col-lg-4">
                 <!-- Virtual VIP Card -->
-                <div class="card-luxury p-4 text-center mb-4 position-relative overflow-hidden" 
-                     style="background: linear-gradient(135deg, rgba(26,20,18,0.98), rgba(44,30,22,0.95)); border: 1.5px solid var(--border-gold);">
+                <div class="card-luxury tier-card-gold p-4 text-center mb-4 position-relative overflow-hidden border border-gold">
                     
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <span class="badge px-3 py-1.5 rounded-pill small font-accent fw-bold" style="${badgeStyle}">
+                        <span class="badge px-3 py-1 rounded-pill small font-accent fw-bold" style="${badgeStyle}">
                             <i class="fa-solid ${badgeIcon} me-1"></i> ${badgeLabel}
                         </span>
                         <span class="text-gold font-monospace small">${loyaltyCard != null ? loyaltyCard.cardNumber : '#UTE-2026'}</span>
@@ -78,18 +77,18 @@
                         <div class="d-inline-flex p-1 rounded-circle border border-gold mb-2 shadow-sm">
                             <i class="fa-solid fa-circle-user text-gold display-3"></i>
                         </div>
-                        <h4 class="font-serif fw-bold text-gold-gradient mb-1">${user.fullName != null ? user.fullName : 'Thành Viên Danh Dự'}</h4>
+                        <h4 class="font-serif fw-bold text-primary mb-1">${user.fullName != null ? user.fullName : 'Thành Viên Danh Dự'}</h4>
                         <p class="text-secondary small mb-0 font-monospace">${user.email}</p>
                     </div>
 
                     <!-- Points Meter -->
                     <div class="p-3 rounded-3 bg-espresso border border-gold-subtle mb-3 text-start">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small text-secondary font-accent text-uppercase">Điểm Tích Lũy:</span>
-                            <span class="price-gold fs-4 fw-bold"><fmt:formatNumber value="${pts}" pattern="#,##0"/> Điểm</span>
+                            <span class="small text-secondary font-accent text-uppercase" data-i18n="profile.points_label">Điểm Tích Lũy:</span>
+                            <span class="price-gold fs-4 fw-bold"><fmt:formatNumber value="${pts}" pattern="#,##0"/> pts</span>
                         </div>
                         <div class="progress mb-2" style="height: 6px; background-color: rgba(212,175,55,0.2);">
-                            <div class="progress-bar bg-gold-gradient" role="progressbar" style="width: ${progressPct > 100 ? 100 : (progressPct < 5 ? 5 : progressPct)}%;" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100"></div>
+                            <div class="progress-bar bg-gold" role="progressbar" style="width: ${progressPct > 100 ? 100 : (progressPct < 5 ? 5 : progressPct)}%;" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
                         <small class="text-secondary d-block" style="font-size: 0.75rem;">
                             <strong>${nextTierText}</strong>
@@ -187,13 +186,13 @@
                 <div class="card-luxury p-4">
                     <ul class="nav nav-pills mb-3 border-bottom border-gold-subtle pb-3 gap-2" id="profileTab" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="btn btn-gold btn-sm rounded-pill active px-4 fw-semibold" id="orders-tab" data-bs-toggle="pill" data-bs-target="#orders-pane" type="button" role="tab">
-                                <i class="fa-solid fa-clock-rotate-left me-1"></i> Lịch Sử Đơn Hàng (${orders != null ? orders.size() : 0})
+                            <button class="btn btn-gold btn-sm rounded-pill active px-4 fw-semibold" id="orders-tab" data-bs-toggle="pill" data-bs-target="#orders-pane" type="button" role="tab" onclick="this.className='btn btn-gold btn-sm rounded-pill active px-4 fw-semibold';document.getElementById('points-tab').className='btn btn-outline-gold btn-sm rounded-pill px-4 fw-semibold';">
+                                <i class="fa-solid fa-clock-rotate-left me-1"></i> <span data-i18n="profile.tab_orders">Lịch Sử Đơn Hàng</span> (${orders != null ? orders.size() : 0})
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="btn btn-outline-gold btn-sm rounded-pill px-4 fw-semibold" id="points-tab" data-bs-toggle="pill" data-bs-target="#points-pane" type="button" role="tab">
-                                <i class="fa-solid fa-coins me-1"></i> Lịch Sử Tích Điểm UTEClub (${pointsHistory != null ? pointsHistory.size() : 0})
+                            <button class="btn btn-outline-gold btn-sm rounded-pill px-4 fw-semibold" id="points-tab" data-bs-toggle="pill" data-bs-target="#points-pane" type="button" role="tab" onclick="this.className='btn btn-gold btn-sm rounded-pill active px-4 fw-semibold';document.getElementById('orders-tab').className='btn btn-outline-gold btn-sm rounded-pill px-4 fw-semibold';">
+                                <i class="fa-solid fa-coins me-1"></i> <span data-i18n="profile.tab_points">Lịch Sử Tích Điểm UTEClub</span> (${pointsHistory != null ? pointsHistory.size() : 0})
                             </button>
                         </li>
                     </ul>

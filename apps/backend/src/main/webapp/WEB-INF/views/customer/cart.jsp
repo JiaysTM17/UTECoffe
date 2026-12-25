@@ -10,13 +10,13 @@
     <!-- Header Banner: Compact & Elegant -->
     <div class="py-3 bg-espresso border-bottom border-gold text-center">
         <div class="container py-1">
-            <span class="badge bg-gold-subtle text-gold px-2.5 py-0.5 rounded-2 small mb-1 fw-medium" style="font-size: 0.72rem;" data-i18n="cart.badge">
+            <span class="badge bg-gold-subtle text-gold px-3 py-1 rounded-2 small mb-2 fw-medium" style="font-size: 0.72rem;" data-i18n="cart.badge">
                 <i class="fa-solid fa-bag-shopping me-1"></i> Túi Thưởng Thức Nghệ Nhân
             </span>
-            <h1 class="font-serif fs-4 fw-bold text-primary mb-1" data-i18n="cart.title">
+            <h1 class="font-serif h3 fw-bold text-primary mb-1" data-i18n="cart.title">
                 Giỏ Hàng Thức Uống
             </h1>
-            <p class="text-secondary mx-auto small mb-0" style="max-width: 540px; font-size: 0.82rem;" data-i18n="cart.desc">
+            <p class="text-secondary mx-auto small mb-0" style="max-width: 540px; font-size: 0.84rem;" data-i18n="cart.desc">
                 Mỗi thức uống được pha chế thủ công ngay khi nhận đơn để đảm bảo hương vị trọn vẹn nhất.
             </p>
         </div>
@@ -28,16 +28,16 @@
             <c:when test="${not empty cart and not empty cart.items}">
                 <!-- Free Shipping Progress Tracker: Compact & Neat -->
                 <div class="card-luxury p-3 mb-3 bg-espresso border-gold-subtle">
-                    <div class="d-flex justify-content-between align-items-center mb-1.5 flex-wrap gap-2">
-                        <span class="small fw-bold text-primary" id="freeShippingNotice" style="font-size: 0.82rem;">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                        <span class="small fw-bold text-primary" id="freeShippingNotice" style="font-size: 0.84rem;">
                             <i class="fa-solid fa-truck-fast text-gold me-2"></i>
-                            <span data-i18n="cart.freeship_notice">Đơn hàng từ <strong>150.000₫</strong> được <strong>MIỄN PHÍ VẬN CHUYỂN TOÀN QUỐC</strong></span>
+                            <span data-i18n="cart.freeship_notice">Đơn hàng từ 150.000₫ được MIỄN PHÍ VẬN CHUYỂN TOÀN QUỐC</span>
                         </span>
-                        <span class="badge bg-gold text-dark fw-semibold px-2.5 py-0.5 rounded-2" id="shippingStatusBadge" style="font-size: 0.72rem;" data-i18n="cart.freeship_badge">
+                        <span class="badge bg-gold text-obsidian fw-semibold px-3 py-1 rounded-2" id="shippingStatusBadge" style="font-size: 0.72rem;" data-i18n="cart.freeship_badge">
                             FREESHIP
                         </span>
                     </div>
-                    <div class="progress" style="height: 5px; background-color: rgba(212, 175, 55, 0.15);">
+                    <div class="progress" style="height: 6px; background-color: rgba(212, 175, 55, 0.18);">
                         <div class="progress-bar bg-gold" role="progressbar" id="freeShippingBar" style="width: 80%;" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"></div>
                     </div>
                 </div>
@@ -45,12 +45,12 @@
                 <div class="row g-3">
                     <!-- Left: Cart Items & Smart Pairing Suggestions -->
                     <div class="col-lg-8">
-                        <div class="card-luxury p-3 p-md-3.5 mb-3">
-                            <div class="d-flex justify-content-between align-items-center mb-2.5 pb-2 border-bottom border-gold">
-                                <h6 class="font-serif fw-bold text-gold mb-0" style="font-size: 0.95rem;">
+                        <div class="card-luxury p-3 p-md-4 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-gold gap-2 flex-wrap">
+                                <h6 class="font-serif fw-bold text-gold mb-0" style="font-size: 0.98rem;">
                                     <span data-i18n="cart.item_list">Danh Sách Thức Uống</span> (${cart.items.size()})
                                 </h6>
-                                <a href="${pageContext.request.contextPath}/menu" class="btn btn-outline-gold btn-sm px-2.5 py-1 rounded-2" style="font-size: 0.78rem;">
+                                <a href="${pageContext.request.contextPath}/menu" class="btn btn-outline-gold btn-sm px-3 py-1 rounded-2" style="font-size: 0.78rem;">
                                     <i class="fa-solid fa-plus me-1"></i> <span data-i18n="cart.add_more">Chọn Thêm Món</span>
                                 </a>
                             </div>
@@ -60,7 +60,7 @@
                                     <thead>
                                         <tr class="small text-secondary">
                                             <th data-i18n="cart.th_beverage">Thức Uống</th>
-                                            <th data-i18n="cart.th_unit_price">Đơn Giá</th>
+                                            <th class="d-none d-sm-table-cell" data-i18n="cart.th_unit_price">Đơn Giá</th>
                                             <th class="text-center" data-i18n="cart.th_quantity">Số Lượng</th>
                                             <th class="text-end" data-i18n="cart.th_total">Tạm Tính</th>
                                             <th style="width: 36px;"></th>
@@ -71,15 +71,15 @@
                                             <tr class="cart-item-row" data-item-id="${item.id}" data-unit-price="${item.unitPrice}">
                                                 <td>
                                                     <div class="d-flex align-items-center">
-                                                        <div class="flex-shrink-0 me-3 position-relative" style="width: 56px; height: 56px;">
+                                                        <div class="flex-shrink-0 me-2 me-sm-3 position-relative" style="width: 48px; height: 48px;">
                                                             <img src="${not empty item.product.imageUrl ? item.product.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
                                                                  class="rounded-3 border border-gold-subtle object-fit-cover shadow-sm w-100 h-100" 
                                                                  alt="${item.product.name}">
                                                         </div>
                                                         <div class="flex-grow-1 min-w-0">
-                                                            <div class="cart-product-title font-serif fw-bold text-primary mb-1" style="font-size: 1.05rem; letter-spacing: -0.01em; word-break: break-word;">${item.product.name}</div>
+                                                            <div class="cart-product-title font-serif fw-bold text-primary mb-1 product-title-text" data-slug="${item.product.slug}" style="word-break: break-word;">${item.product.name}</div>
                                                             <div class="cart-product-meta d-flex align-items-center flex-wrap gap-1">
-                                                                <span class="badge bg-espresso border border-gold-subtle px-2 py-0.5 text-gold" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                                                                <span class="badge bg-espresso border border-gold-subtle px-2 py-1 text-gold" style="font-size: 0.72rem; letter-spacing: 0.04em;">
                                                                     <c:choose>
                                                                         <c:when test="${not empty item.productSize and not empty item.productSize.name and item.productSize.name.toLowerCase().startsWith('size')}">
                                                                             ${item.productSize.name}
@@ -92,25 +92,25 @@
                                                                         </c:otherwise>
                                                                     </c:choose>
                                                                 </span>
-                                                                <span class="text-secondary small font-monospace">${item.sugarLevel}% Đường</span>
+                                                                <span class="text-secondary small font-monospace">${item.sugarLevel}% <span data-i18n="cart.sugar_unit">Đường</span></span>
                                                                 <span class="text-gold opacity-50">•</span>
-                                                                <span class="text-secondary small font-monospace">${item.iceLevel}% Đá</span>
+                                                                <span class="text-secondary small font-monospace">${item.iceLevel}% <span data-i18n="cart.ice_unit">Đá</span></span>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td class="font-monospace text-secondary text-nowrap" style="font-size: 0.88rem; white-space: nowrap !important;">
-                                                    <fmt:formatNumber value="${item.unitPrice}" pattern="#,##0"/> VNĐ
+                                                <td class="d-none d-sm-table-cell font-monospace text-secondary text-nowrap product-price-val" data-raw-price="${item.unitPrice}" data-vnd="${item.unitPrice}" style="font-size: 0.88rem; white-space: nowrap !important;">
+                                                    <fmt:formatNumber value="${item.unitPrice}" pattern="#,##0"/>₫
                                                 </td>
                                                 <td class="text-center">
-                                                    <div class="input-group input-group-sm mx-auto" style="width: 96px;">
-                                                        <button class="btn btn-outline-gold px-1.5 btn-qty-minus" type="button"><i class="fa-solid fa-minus fa-2xs"></i></button>
-                                                        <input type="text" class="form-control form-control-luxury text-center font-monospace fw-bold item-qty-input px-1" style="font-size: 0.85rem;" value="${item.quantity}" readonly>
-                                                        <button class="btn btn-outline-gold px-1.5 btn-qty-plus" type="button"><i class="fa-solid fa-plus fa-2xs"></i></button>
+                                                    <div class="input-group input-group-sm mx-auto" style="width: 92px;">
+                                                        <button class="btn btn-outline-gold px-2 btn-qty-minus" type="button" aria-label="Decrease quantity"><i class="fa-solid fa-minus fa-2xs"></i></button>
+                                                        <input type="text" class="form-control form-control-luxury text-center font-monospace fw-bold item-qty-input px-1" style="font-size: 0.84rem; min-height: 32px; height: 32px;" value="${item.quantity}" readonly>
+                                                        <button class="btn btn-outline-gold px-2 btn-qty-plus" type="button" aria-label="Increase quantity"><i class="fa-solid fa-plus fa-2xs"></i></button>
                                                     </div>
                                                 </td>
-                                                <td class="text-end fw-bold text-gold font-monospace item-subtotal-cell text-nowrap" style="font-size: 0.95rem; white-space: nowrap !important;">
-                                                    <fmt:formatNumber value="${item.subtotal}" pattern="#,##0"/> VNĐ
+                                                <td class="text-end fw-bold text-gold font-monospace item-subtotal-cell text-nowrap product-price-val" data-raw-price="${item.subtotal}" data-vnd="${item.subtotal}" style="font-size: 0.92rem; white-space: nowrap !important;">
+                                                    <fmt:formatNumber value="${item.subtotal}" pattern="#,##0"/>₫
                                                 </td>
                                                 <td class="text-end">
                                                     <form action="${pageContext.request.contextPath}/cart/remove/${item.id}" method="post" class="d-inline">
@@ -131,33 +131,33 @@
                         <c:if test="${not empty cart.pairingRecommendations}">
                             <div class="cart-rec-shelf p-3 mb-3">
                                 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                                    <h6 class="font-serif fw-bold text-gold mb-0" style="font-size: 0.88rem;">
-                                        <i class="fa-solid fa-wand-magic-sparkles me-1 text-gold"></i> Gợi Ý Món Dùng Kèm Hoàn Hảo
+                                    <h6 class="font-serif fw-bold text-gold mb-0 d-flex align-items-center gap-2" style="font-size: 0.9rem;">
+                                        <i class="fa-solid fa-wand-magic-sparkles text-gold"></i> <span data-i18n="cart.pairing_title">Gợi Ý Món Dùng Kèm Hoàn Hảo</span>
                                     </h6>
-                                    <span class="badge bg-gold-subtle text-gold font-accent" style="font-size: 0.68rem;">
+                                    <span class="badge bg-gold-subtle text-gold font-accent" style="font-size: 0.7rem;" data-i18n="cart.pairing_sub">
                                         Phổ biến cùng đơn hàng
                                     </span>
                                 </div>
-                                <div class="row g-2.5">
+                                <div class="row g-2">
                                     <c:forEach var="rec" items="${cart.pairingRecommendations}">
                                         <div class="col-sm-4">
-                                            <div class="cart-rec-item p-2.5 h-100 d-flex flex-column justify-content-between">
+                                            <div class="cart-rec-item p-2 h-100 d-flex flex-column justify-content-between">
                                                 <div class="d-flex align-items-center gap-2 mb-2">
                                                     <img src="${not empty rec.targetImageUrl ? rec.targetImageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
                                                          class="rounded-2 border border-gold-subtle object-fit-cover flex-shrink-0" 
                                                          style="width: 44px; height: 44px;" 
                                                          alt="${rec.targetProductName}">
                                                     <div class="min-w-0 flex-grow-1">
-                                                        <div class="text-primary fw-bold lh-sm" title="${rec.targetProductName}" style="font-size: 0.84rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.1em;">
+                                                        <div class="text-primary fw-bold lh-sm product-title-text" data-slug="${rec.targetProductSlug}" title="${rec.targetProductName}" style="font-size: 0.84rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.1em;">
                                                             ${rec.targetProductName}
                                                         </div>
-                                                        <div class="price-gold font-monospace fw-bold mt-1" style="font-size: 0.8rem;">
-                                                            <fmt:formatNumber value="${rec.targetPrice}" pattern="#,##0"/> VNĐ
+                                                        <div class="price-gold font-monospace fw-bold mt-1 product-price-val" data-raw-price="${rec.targetPrice}" data-vnd="${rec.targetPrice}" style="font-size: 0.82rem;">
+                                                            <fmt:formatNumber value="${rec.targetPrice}" pattern="#,##0"/>₫
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <button type="button" class="btn btn-outline-gold btn-sm w-100 py-1 rounded-pill font-accent d-flex align-items-center justify-content-center gap-1" style="font-size: 0.75rem;" onclick="quickAddPairing(${rec.targetProductId})">
-                                                    <i class="fa-solid fa-plus fa-xs"></i> <span>Thêm Nhanh</span>
+                                                    <i class="fa-solid fa-plus fa-xs"></i> <span data-i18n="cart.pairing_add">Thêm Nhanh</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -169,21 +169,21 @@
 
                     <!-- Right: Order Summary & Voucher Promo Box (Compact & Balanced) -->
                     <div class="col-lg-4">
-                        <div class="card-luxury p-3 p-md-3.5 sticky-top" style="top: 85px;">
-                            <h6 class="font-serif fw-bold text-primary mb-2.5 border-bottom border-gold pb-2" style="font-size: 0.98rem;">
-                                <i class="fa-solid fa-receipt me-1.5"></i><span data-i18n="cart.order_summary">Tóm Tắt Đơn Hàng</span>
+                        <div class="card-luxury p-3 p-md-4 sticky-top" style="top: 85px;">
+                            <h6 class="font-serif fw-bold text-primary mb-3 border-bottom border-gold pb-2 d-flex align-items-center gap-2" style="font-size: 0.98rem;">
+                                <i class="fa-solid fa-receipt text-gold"></i><span data-i18n="cart.order_summary">Tóm Tắt Đơn Hàng</span>
                             </h6>
                             
                             <!-- Voucher Promo Input -->
                             <div class="mb-3">
                                 <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="cart.voucher_label">Mã Ưu Đãi / Voucher:</label>
                                 <div class="input-group input-group-sm">
-                                    <input type="text" id="voucherCodeInput" class="form-control form-control-luxury font-monospace text-uppercase" placeholder="VD: DIAMOND15, FREESHIP" value="${cart.couponCode}" style="font-size: 0.82rem;">
-                                    <button class="btn btn-outline-gold px-2.5 font-accent fw-bold" type="button" id="applyVoucherBtn" style="font-size: 0.8rem;">
+                                    <input type="text" id="voucherCodeInput" class="form-control form-control-luxury font-monospace text-uppercase" placeholder="VD: DIAMOND15, FREESHIP" value="${cart.couponCode}" style="font-size: 0.82rem; min-height: 38px;">
+                                    <button class="btn btn-outline-gold px-3 font-accent fw-bold" type="button" id="applyVoucherBtn" style="font-size: 0.8rem;">
                                         <span data-i18n="cart.voucher_apply">Áp Dụng</span>
                                     </button>
                                 </div>
-                                <div class="d-flex flex-wrap gap-1 mt-1.5">
+                                <div class="d-flex flex-wrap gap-1 mt-2">
                                     <c:if test="${isNewUser}">
                                         <button type="button" class="badge bg-espresso border border-gold-subtle text-gold py-1 px-2 cursor-pointer voucher-quick-pill" style="font-size: 0.7rem;" onclick="quickApplyVoucher('UTE2026')">
                                             <i class="fa-solid fa-gift me-1"></i> UTE2026 (-20%)
@@ -200,51 +200,51 @@
                                 </div>
 
                                 <!-- Open Voucher Wallet Modal Button -->
-                                <button type="button" class="btn btn-outline-gold btn-sm w-100 mt-2 d-flex align-items-center justify-content-between py-1 px-2.5" data-bs-toggle="modal" data-bs-target="#userVoucherModal" style="font-size: 0.78rem;">
+                                <button type="button" class="btn btn-outline-gold btn-sm w-100 mt-2 d-flex align-items-center justify-content-between py-1 px-3" data-bs-toggle="modal" data-bs-target="#userVoucherModal" style="font-size: 0.78rem;">
                                     <span class="fw-semibold">
-                                        <i class="fa-solid fa-ticket text-gold me-1.5"></i> Ví Voucher Của Bạn
+                                        <i class="fa-solid fa-ticket text-gold me-1"></i> <span data-i18n="cart.voucher_wallet">Ví Voucher Của Bạn</span>
                                         <c:if test="${not empty userCoupons}">
-                                            <span class="badge bg-gold text-dark ms-1 font-monospace">${fn:length(userCoupons)}</span>
+                                            <span class="badge bg-gold text-obsidian ms-1 font-monospace">${fn:length(userCoupons)}</span>
                                         </c:if>
                                     </span>
-                                    <span class="text-gold" style="font-size: 0.74rem;">Chọn mã <i class="fa-solid fa-chevron-right ms-1"></i></span>
+                                    <span class="text-gold" style="font-size: 0.74rem;"><span data-i18n="cart.voucher_pick">Chọn mã</span> <i class="fa-solid fa-chevron-right ms-1"></i></span>
                                 </button>
 
-                                <div id="voucherFeedback" class="small mt-1 text-success ${not empty cart.couponCode ? '' : 'd-none'}" style="font-size: 0.78rem;">
+                                <div id="voucherFeedback" class="small mt-2 text-success ${not empty cart.couponCode ? '' : 'd-none'}" style="font-size: 0.78rem;">
                                     <i class="fa-solid fa-circle-check me-1"></i> <span id="voucherFeedbackText">${not empty cart.couponCode ? 'Đã áp dụng mã: '.concat(cart.couponCode) : ''}</span>
                                 </div>
                             </div>
 
                             <!-- Cost Breakdown -->
-                            <div class="d-flex justify-content-between mb-1.5 small text-secondary" style="font-size: 0.82rem;">
+                            <div class="d-flex justify-content-between mb-2 small text-secondary" style="font-size: 0.84rem;">
                                 <span data-i18n="cart.subtotal_label">Tổng tiền món:</span>
                                 <span class="text-primary fw-bold font-monospace product-price-val" id="cartSubtotalText" data-raw-price="${cart.totalAmount}" data-vnd="${cart.totalAmount}">
-                                    <fmt:formatNumber value="${cart.totalAmount}" pattern="#,##0"/> VNĐ
+                                    <fmt:formatNumber value="${cart.totalAmount}" pattern="#,##0"/>₫
                                 </span>
                             </div>
-                            <div class="d-flex justify-content-between mb-1.5 small text-secondary" style="font-size: 0.82rem;">
+                            <div class="d-flex justify-content-between mb-2 small text-secondary" style="font-size: 0.84rem;">
                                 <span data-i18n="cart.shipping_label">Phí vận chuyển:</span>
                                 <span class="text-success fw-bold" id="cartShippingText" data-i18n="cart.free_text">Miễn Phí</span>
                             </div>
-                            <div class="d-flex justify-content-between mb-2 small text-secondary" style="font-size: 0.82rem;">
+                            <div class="d-flex justify-content-between mb-2 small text-secondary" style="font-size: 0.84rem;">
                                 <span data-i18n="cart.discount_label">Giảm giá voucher:</span>
-                                <span class="text-gold fw-bold font-monospace" id="cartDiscountText">-0 VNĐ</span>
+                                <span class="text-gold fw-bold font-monospace" id="cartDiscountText" data-raw-discount="0">-0₫</span>
                             </div>
 
-                            <hr class="border-secondary opacity-25 my-2">
+                            <hr class="border-gold-subtle my-2">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="fw-bold" style="font-size: 0.92rem;" data-i18n="cart.final_total_label">Thành Tiền:</span>
+                                <span class="fw-bold" style="font-size: 0.94rem;" data-i18n="cart.final_total_label">Thành Tiền:</span>
                                 <span class="price-gold fs-4 fw-bold product-price-val" id="cartFinalTotalText" data-raw-price="${cart.totalAmount}" data-vnd="${cart.totalAmount}">
-                                    <fmt:formatNumber value="${cart.totalAmount}" pattern="#,##0"/> VNĐ
+                                    <fmt:formatNumber value="${cart.totalAmount}" pattern="#,##0"/>₫
                                 </span>
                             </div>
 
-                            <a href="${pageContext.request.contextPath}/cart/checkout" class="btn btn-gold w-100 py-2.5 fw-semibold fs-6">
-                                <i class="fa-solid fa-credit-card me-1.5"></i> <span data-i18n="cart.btn_checkout">Tiến Hành Thanh Toán</span>
+                            <a href="${pageContext.request.contextPath}/cart/checkout" class="btn btn-gold w-100 py-3 fw-semibold fs-6">
+                                <i class="fa-solid fa-credit-card me-2"></i> <span data-i18n="cart.btn_checkout">Tiến Hành Thanh Toán</span>
                             </a>
 
-                            <div class="text-center mt-2.5">
-                                <span class="text-secondary" style="font-size: 0.72rem;">
+                            <div class="text-center mt-3">
+                                <span class="text-secondary" style="font-size: 0.74rem;">
                                     <i class="fa-solid fa-shield-halved text-gold me-1"></i> <span data-i18n="cart.ssl_notice">Thanh toán bảo mật SSL 256-bit</span>
                                 </span>
                             </div>
@@ -286,39 +286,59 @@
             const freeShippingNotice = document.getElementById('freeShippingNotice');
             const shippingStatusBadge = document.getElementById('shippingStatusBadge');
 
+            function isEnLang() {
+                return localStorage.getItem('utecoffe_lang') === 'en';
+            }
+
             function formatCurrency(val) {
-                return Math.round(val).toLocaleString('vi-VN') + ' VNĐ';
+                const v = Number(val) || 0;
+                if (isEnLang()) {
+                    return '$' + (v / 24500).toFixed(2);
+                }
+                return Math.round(v).toLocaleString('vi-VN') + '₫';
             }
 
             function updateFreeShippingProgress(subtotal) {
                 const threshold = 150000;
                 const percent = Math.min(100, Math.round((subtotal / threshold) * 100));
+                const isEn = isEnLang();
                 if (freeShippingBar) {
                     freeShippingBar.style.width = percent + '%';
                     freeShippingBar.setAttribute('aria-valuenow', percent);
                 }
                 if (freeShippingNotice) {
                     if (subtotal >= threshold) {
-                        freeShippingNotice.innerHTML = '<i class="fa-solid fa-circle-check text-success me-2"></i>Đơn hàng đã đủ điều kiện <strong>MIỄN PHÍ VẬN CHUYỂN TOÀN QUỐC!</strong>';
+                        freeShippingNotice.innerHTML = isEn
+                            ? '<i class="fa-solid fa-circle-check text-success me-2"></i>Your order qualifies for <strong>FREE NATIONWIDE SHIPPING!</strong>'
+                            : '<i class="fa-solid fa-circle-check text-success me-2"></i>Đơn hàng đã đủ điều kiện <strong>MIỄN PHÍ VẬN CHUYỂN TOÀN QUỐC!</strong>';
                         if (shippingStatusBadge) {
-                            shippingStatusBadge.className = 'badge bg-success text-primary fw-bold font-monospace px-2.5 py-0.5 rounded-pill';
-                            shippingStatusBadge.textContent = 'FREESHIP ĐẠT';
+                            shippingStatusBadge.className = 'badge bg-success text-white fw-bold font-monospace px-3 py-1 rounded-2';
+                            shippingStatusBadge.textContent = isEn ? 'FREESHIP UNLOCKED' : 'FREESHIP ĐẠT';
                         }
-                        if (shippingText) shippingText.textContent = 'Miễn Phí';
+                        if (shippingText) shippingText.textContent = isEn ? 'Free' : 'Miễn Phí';
                     } else {
                         const remaining = threshold - subtotal;
-                        freeShippingNotice.innerHTML = '<i class="fa-solid fa-truck-fast text-gold me-2"></i>Mua thêm <strong>' + formatCurrency(remaining) + '</strong> để được <strong>MIỄN PHÍ VẬN CHUYỂN!</strong>';
+                        freeShippingNotice.innerHTML = isEn
+                            ? '<i class="fa-solid fa-truck-fast text-gold me-2"></i>Add <strong>' + formatCurrency(remaining) + '</strong> more for <strong>FREE SHIPPING!</strong>'
+                            : '<i class="fa-solid fa-truck-fast text-gold me-2"></i>Mua thêm <strong>' + formatCurrency(remaining) + '</strong> để được <strong>MIỄN PHÍ VẬN CHUYỂN!</strong>';
                         if (shippingStatusBadge) {
-                            shippingStatusBadge.className = 'badge bg-gold text-obsidian fw-bold font-monospace px-2.5 py-0.5 rounded-pill';
-                            shippingStatusBadge.textContent = 'CẦN THÊM ' + percent + '%';
+                            shippingStatusBadge.className = 'badge bg-gold text-obsidian fw-bold font-monospace px-3 py-1 rounded-2';
+                            shippingStatusBadge.textContent = percent + '%';
                         }
                     }
                 }
             }
 
             // Initial calculation
-            const rawSubtotal = parseFloat(subtotalText ? subtotalText.getAttribute('data-raw-price') : 0) || 0;
-            updateFreeShippingProgress(rawSubtotal);
+            let latestSubtotal = parseFloat(subtotalText ? subtotalText.getAttribute('data-vnd') : 0) || 0;
+            updateFreeShippingProgress(latestSubtotal);
+
+            window.addEventListener('utecoffe:langchange', function () {
+                const sub = parseFloat(subtotalText ? subtotalText.getAttribute('data-vnd') : 0) || latestSubtotal;
+                updateFreeShippingProgress(sub);
+                const disc = parseFloat(discountText ? discountText.getAttribute('data-raw-discount') : 0) || 0;
+                if (discountText) discountText.textContent = '-' + formatCurrency(disc);
+            });
 
             // Quantity increment & decrement handlers
             document.querySelectorAll('.cart-item-row').forEach(row => {
@@ -352,13 +372,24 @@
                                 }
                             } else {
                                 if (qtyInput) qtyInput.value = newQty;
-                                if (subtotalCell) subtotalCell.textContent = formatCurrency(unitPrice * newQty);
+                                if (subtotalCell) {
+                                    const sub = unitPrice * newQty;
+                                    subtotalCell.setAttribute('data-vnd', sub);
+                                    subtotalCell.setAttribute('data-raw-price', sub);
+                                    subtotalCell.textContent = formatCurrency(sub);
+                                }
                             }
+                            latestSubtotal = data.totalAmount;
                             if (subtotalText) {
-                                subtotalText.textContent = formatCurrency(data.totalAmount);
+                                subtotalText.setAttribute('data-vnd', data.totalAmount);
                                 subtotalText.setAttribute('data-raw-price', data.totalAmount);
+                                subtotalText.textContent = formatCurrency(data.totalAmount);
                             }
-                            if (finalTotalText) finalTotalText.textContent = formatCurrency(data.finalAmount);
+                            if (finalTotalText) {
+                                finalTotalText.setAttribute('data-vnd', data.finalAmount);
+                                finalTotalText.setAttribute('data-raw-price', data.finalAmount);
+                                finalTotalText.textContent = formatCurrency(data.finalAmount);
+                            }
                             updateFreeShippingProgress(data.totalAmount);
                         }
                     })
@@ -404,22 +435,34 @@
                     .then(res => res.json())
                     .then(data => {
                         if (data.success) {
-                            voucherFeedback.className = 'small mt-1 text-success';
+                            voucherFeedback.className = 'small mt-2 text-success';
+                            const isEn = isEnLang();
                             if (code === 'UTE2026') {
-                                voucherFeedbackText.textContent = 'Mã UTE2026: Giảm 20% (Tiết kiệm ' + formatCurrency(data.discountAmount) + ')!';
+                                voucherFeedbackText.textContent = isEn
+                                    ? ('Code UTE2026: 20% off (Saved ' + formatCurrency(data.discountAmount) + ')!')
+                                    : ('Mã UTE2026: Giảm 20% (Tiết kiệm ' + formatCurrency(data.discountAmount) + ')!');
                             } else if (code === 'FREESHIP') {
-                                voucherFeedbackText.textContent = 'Mã FREESHIP: Miễn phí vận chuyển toàn quốc!';
+                                voucherFeedbackText.textContent = isEn
+                                    ? 'Code FREESHIP: Free nationwide shipping applied!'
+                                    : 'Mã FREESHIP: Miễn phí vận chuyển toàn quốc!';
                             } else {
-                                voucherFeedbackText.textContent = data.message || 'Đã áp dụng mã ' + code;
+                                voucherFeedbackText.textContent = data.message || (isEn ? 'Applied code ' + code : 'Đã áp dụng mã ' + code);
                             }
                             voucherFeedback.classList.remove('d-none');
 
-                            if (discountText) discountText.textContent = '-' + formatCurrency(data.discountAmount);
-                            if (finalTotalText) finalTotalText.textContent = formatCurrency(data.finalAmount);
-                            if (data.shippingFee === 0 && shippingText) shippingText.textContent = 'Miễn Phí';
+                            if (discountText) {
+                                discountText.setAttribute('data-raw-discount', data.discountAmount || 0);
+                                discountText.textContent = '-' + formatCurrency(data.discountAmount);
+                            }
+                            if (finalTotalText) {
+                                finalTotalText.setAttribute('data-vnd', data.finalAmount);
+                                finalTotalText.setAttribute('data-raw-price', data.finalAmount);
+                                finalTotalText.textContent = formatCurrency(data.finalAmount);
+                            }
+                            if (data.shippingFee === 0 && shippingText) shippingText.textContent = isEn ? 'Free' : 'Miễn Phí';
                         } else {
-                            voucherFeedback.className = 'small mt-1 text-danger';
-                            voucherFeedbackText.textContent = data.message || 'Mã ưu đãi không hợp lệ.';
+                            voucherFeedback.className = 'small mt-2 text-danger';
+                            voucherFeedbackText.textContent = data.message || (isEnLang() ? 'Invalid or ineligible voucher code.' : 'Mã ưu đãi không hợp lệ.');
                             voucherFeedback.classList.remove('d-none');
                         }
                     })
@@ -470,11 +513,11 @@
     </script>
     <!-- Voucher Wallet Modal -->
     <div class="modal fade" id="userVoucherModal" tabindex="-1" aria-labelledby="userVoucherModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content card-luxury border-gold shadow-lg" style="background: rgba(18, 14, 11, 0.98);">
-                <div class="modal-header border-bottom border-gold pb-2.5">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content bg-espresso border-gold shadow-lg">
+                <div class="modal-header border-bottom border-gold pb-2">
                     <h5 class="modal-title font-serif fw-bold text-gold fs-5" id="userVoucherModalLabel">
-                        <i class="fa-solid fa-wallet me-2"></i>Ví Voucher Ưu Đãi Của Bạn
+                        <i class="fa-solid fa-wallet me-2"></i><span data-i18n="cart.voucher_wallet">Ví Voucher Ưu Đãi Của Bạn</span>
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -482,18 +525,18 @@
                     <!-- Search input inside modal -->
                     <div class="input-group input-group-sm mb-3">
                         <span class="input-group-text bg-espresso border-gold text-gold"><i class="fa-solid fa-magnifying-glass"></i></span>
-                        <input type="text" id="voucherModalSearch" class="form-control form-control-luxury" placeholder="Tìm voucher theo tên, mã hoặc ưu đãi..." onkeyup="filterVoucherModal()">
+                        <input type="text" id="voucherModalSearch" class="form-control form-control-luxury" placeholder="Tìm voucher theo tên, mã hoặc ưu đãi..." style="min-height: 38px;" onkeyup="filterVoucherModal()">
                     </div>
 
-                    <div class="row g-2.5" id="voucherModalList">
+                    <div class="row g-3" id="voucherModalList">
                         <c:choose>
                             <c:when test="${not empty userCoupons}">
                                 <c:forEach var="uc" items="${userCoupons}">
                                     <div class="col-md-6 voucher-modal-item" data-code="${uc.coupon.code}" data-title="${uc.coupon.title}" data-desc="${uc.coupon.description}">
                                         <div class="p-3 bg-espresso rounded-3 border border-gold-subtle d-flex flex-column justify-content-between h-100">
                                             <div>
-                                                <div class="d-flex justify-content-between align-items-center mb-1.5">
-                                                    <span class="badge bg-gold text-dark fw-bold font-monospace px-2.5 py-1" style="font-size: 0.82rem;">${uc.coupon.code}</span>
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="badge bg-gold text-obsidian fw-bold font-monospace px-3 py-1" style="font-size: 0.82rem;">${uc.coupon.code}</span>
                                                     <span class="badge bg-espresso border border-gold-subtle text-gold small" style="font-size: 0.72rem;">HSD: 31/12/2026</span>
                                                 </div>
                                                 <div class="fw-bold text-primary small mb-1" style="font-size: 0.88rem;">${uc.coupon.title}</div>

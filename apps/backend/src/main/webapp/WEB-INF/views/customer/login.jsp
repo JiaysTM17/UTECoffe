@@ -5,11 +5,11 @@
 </head>
 <body class="bg-obsidian">
     <div class="container py-5 min-vh-75 d-flex align-items-center justify-content-center">
-        <div class="card card-luxury border-gold p-4 shadow-lg w-100" style="max-width: 480px;">
+        <div class="card card-luxury border-gold p-4 p-md-5 shadow-lg w-100" style="max-width: 480px;">
             <div class="text-center mb-4">
-                <img src="${pageContext.request.contextPath}/assets/images/logo_icon.svg" alt="UTECOFFE" height="48" class="mb-3">
-                <h3 class="font-serif fw-bold text-gold-gradient mb-1" data-i18n="login.title">Chào Mừng Trở Lại</h3>
-                <p class="text-secondary small" data-i18n="login.subtitle">Đăng nhập để nhận ưu đãi tích điểm UTEClub</p>
+                <img src="${pageContext.request.contextPath}/assets/images/logo_dark.svg" alt="UTECOFFE" height="44" class="brand-logo-img mb-3">
+                <h1 class="h3 font-serif fw-bold text-primary mb-1" data-i18n="login.title">Chào Mừng Trở Lại</h1>
+                <p class="text-secondary small mb-0" data-i18n="login.subtitle">Đăng nhập để nhận ưu đãi tích điểm UTEClub</p>
             </div>
 
             <c:if test="${param.error != null}">
@@ -43,7 +43,12 @@
                         <label for="passwordInput" class="form-label text-gold small fw-bold" data-i18n="login.password_label">Mật Khẩu:</label>
                         <a href="javascript:void(0)" onclick="showUnderDevelopment('Khôi Phục Mật Khẩu', 'Tính năng đặt lại mật khẩu trực tuyến qua Email OTP đang được nâng cấp. Để được hỗ trợ cấp lại mật khẩu ngay lập tức, quý khách vui lòng liên hệ hotline tổng đài 1900 2026 hoặc quản trị viên chi nhánh.')" class="small text-muted text-decoration-none hover-gold" data-i18n="login.forgot_password">Quên mật khẩu?</a>
                     </div>
-                    <input type="password" id="passwordInput" autocomplete="current-password" name="password" class="form-control form-control-luxury" placeholder="••••••••" required>
+                    <div class="input-group">
+                        <input type="password" id="passwordInput" autocomplete="current-password" name="password" class="form-control form-control-luxury" placeholder="••••••••" required>
+                        <button type="button" class="btn btn-outline-gold px-3" onclick="const i=document.getElementById('passwordInput');const ic=this.querySelector('i');if(i.type==='password'){i.type='text';ic.className='fa-regular fa-eye-slash';}else{i.type='password';ic.className='fa-regular fa-eye';}" aria-label="Hiện/Ẩn mật khẩu">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-gold w-100 py-3 fw-bold mb-3 shadow-gold-sm">

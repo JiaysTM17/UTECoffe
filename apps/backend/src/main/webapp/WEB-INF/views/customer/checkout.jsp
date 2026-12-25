@@ -9,13 +9,13 @@
     <!-- Header Banner: Compact & Balanced -->
     <div class="py-3 bg-espresso border-bottom border-gold text-center">
         <div class="container py-1">
-            <span class="badge bg-gold-subtle text-gold px-2.5 py-0.5 rounded-2 small mb-1 fw-medium" style="font-size: 0.72rem;" data-i18n="checkout.badge">
+            <span class="badge bg-gold-subtle text-gold px-3 py-1 rounded-2 small mb-2 fw-medium" style="font-size: 0.72rem;" data-i18n="checkout.badge">
                 <i class="fa-solid fa-lock me-1"></i> Bảo Mật &amp; Chính Xác
             </span>
-            <h1 class="font-serif fs-4 fw-bold text-primary mb-1" data-i18n="checkout.title">
+            <h1 class="font-serif h3 fw-bold text-primary mb-1" data-i18n="checkout.title">
                 Xác Nhận Đơn Hàng
             </h1>
-            <p class="text-secondary mx-auto small mb-0" style="max-width: 540px; font-size: 0.82rem;" data-i18n="checkout.desc">
+            <p class="text-secondary mx-auto small mb-0" style="max-width: 540px; font-size: 0.84rem;" data-i18n="checkout.desc">
                 Quý khách vui lòng kiểm tra kỹ thông tin nhận hàng và phương thức thanh toán trước khi hoàn tất.
             </p>
         </div>
@@ -30,39 +30,39 @@
                 <!-- Left Column: Shipping Info & Payment Gateways -->
                 <div class="col-lg-7">
                     <!-- Method Selector -->
-                    <div class="card-luxury p-3 p-md-3.5 mb-3">
-                        <h6 class="font-serif fw-bold text-primary mb-2.5 border-bottom border-gold pb-2" style="font-size: 0.98rem;">
-                            <i class="fa-solid fa-truck-fast me-1.5"></i><span data-i18n="checkout.step1">1. Phương Thức Nhận Thức Uống</span>
+                    <div class="card-luxury p-3 p-md-4 mb-3">
+                        <h6 class="font-serif fw-bold text-primary mb-3 border-bottom border-gold pb-2 d-flex align-items-center gap-2" style="font-size: 0.98rem;">
+                            <i class="fa-solid fa-truck-fast text-gold"></i><span data-i18n="checkout.step1">1. Phương Thức Nhận Thức Uống</span>
                         </h6>
 
                         <div class="row g-2 mb-3">
                             <div class="col-sm-6">
                                 <input type="radio" class="btn-check" name="orderType" id="typeDelivery" value="DELIVERY" checked>
-                                <label class="delivery-option-btn py-2.5 px-2" for="typeDelivery">
+                                <label class="delivery-option-btn py-2 px-2" for="typeDelivery">
                                     <i class="fa-solid fa-motorcycle fs-4 mb-1 text-gold"></i>
                                     <span class="fw-bold font-accent d-block text-gold" style="font-size: 0.88rem;" data-i18n="checkout.delivery">GIAO TẬN NƠI</span>
-                                    <small class="text-secondary d-block mt-0.5" style="font-size: 0.72rem;" data-i18n="checkout.delivery_hint">Siêu tốc 20 - 35 phút</small>
+                                    <small class="text-secondary d-block mt-1" style="font-size: 0.72rem;" data-i18n="checkout.delivery_hint">Siêu tốc 20 - 35 phút</small>
                                 </label>
                             </div>
                             <div class="col-sm-6">
                                 <input type="radio" class="btn-check" name="orderType" id="typeTakeaway" value="TAKE_AWAY">
-                                <label class="delivery-option-btn py-2.5 px-2" for="typeTakeaway">
+                                <label class="delivery-option-btn py-2 px-2" for="typeTakeaway">
                                     <i class="fa-solid fa-store fs-4 mb-1 text-gold"></i>
                                     <span class="fw-bold font-accent d-block text-gold" style="font-size: 0.88rem;" data-i18n="checkout.takeaway">LẤY TẠI QUÁN</span>
-                                    <small class="text-secondary d-block mt-0.5" style="font-size: 0.72rem;" data-i18n="checkout.takeaway_hint">Chuẩn bị sẵn không chờ</small>
+                                    <small class="text-secondary d-block mt-1" style="font-size: 0.72rem;" data-i18n="checkout.takeaway_hint">Chuẩn bị sẵn không chờ</small>
                                 </label>
                             </div>
                         </div>
 
                         <!-- Store Branch Selection with Geolocation Detection -->
-                        <div class="mb-2.5">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1 gap-2 flex-wrap">
                                 <label class="form-label small text-gold fw-bold mb-0" style="font-size: 0.78rem;" data-i18n="checkout.store_label">Chi Nhánh Chế Biến Thức Uống:</label>
                                 <button type="button" class="btn btn-outline-gold btn-sm py-0 px-2 rounded-pill font-accent" style="font-size: 0.7rem;" onclick="detectNearestStore()">
                                     <i class="fa-solid fa-location-crosshairs text-gold me-1"></i> <span data-i18n="checkout.gps_btn">Định Vị Gần Nhất</span>
                                 </button>
                             </div>
-                            <select class="form-select form-control-luxury text-truncate" name="storeId" id="storeSelect" style="font-size: 0.82rem;" required>
+                            <select class="form-select form-control-luxury" name="storeId" id="storeSelect" style="font-size: 0.84rem; padding-right: 2.75rem;" required>
                                 <option value="1">UTECoffe Flagship Thủ Đức - 01 Võ Văn Ngân, P. Linh Chiểu, TP. Thủ Đức</option>
                                 <option value="2">UTECoffe Roastery Quận 1 - 68 Lê Lợi, P. Bến Nghé, Quận 1</option>
                                 <option value="3">UTECoffe Garden Bình Thạnh - 180 Ung Văn Khiêm, Phường 25, Q. Bình Thạnh, TP.HCM</option>
@@ -74,21 +74,21 @@
                         </div>
 
                         <!-- Recipient Name & Phone -->
-                        <div class="row g-2 mb-2.5">
+                        <div class="row g-2 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.name_label">Họ và Tên Quý Khách:</label>
-                                <input type="text" class="form-control form-control-luxury" style="font-size: 0.82rem;" name="recipientName" placeholder="Ví dụ: Nguyễn Văn An" required>
+                                <input type="text" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientName" placeholder="Ví dụ: Nguyễn Văn An" data-i18n-placeholder="checkout.placeholder_name" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.phone_label">Số Điện Thoại Nhận Hàng:</label>
-                                <input type="tel" class="form-control form-control-luxury" style="font-size: 0.82rem;" name="recipientPhone" placeholder="Ví dụ: 0901234567" required>
+                                <input type="tel" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientPhone" placeholder="Ví dụ: 0901234567" data-i18n-placeholder="checkout.placeholder_phone" required>
                             </div>
                         </div>
 
                         <!-- Delivery Address Group -->
-                        <div class="mb-2.5" id="deliveryAddressGroup">
+                        <div class="mb-3" id="deliveryAddressGroup">
                             <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.addr_label">Địa Chỉ Giao Tận Tay:</label>
-                            <input type="text" class="form-control form-control-luxury" style="font-size: 0.82rem;" name="deliveryAddress" placeholder="Số nhà, tên đường, phường/xã, quận/huyện...">
+                            <input type="text" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="deliveryAddress" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." data-i18n-placeholder="checkout.placeholder_addr">
                             <small class="text-secondary" style="font-size: 0.72rem;">
                                 <i class="fa-solid fa-circle-info text-gold me-1"></i> <span data-i18n="checkout.shipper_hint">Shipper sẽ gọi điện trước khi giao 5 - 10 phút.</span>
                             </small>
@@ -97,17 +97,17 @@
                         <!-- Notes for Barista -->
                         <div>
                             <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.note_label">Ghi Chú Cho Barista / Shipper:</label>
-                            <textarea class="form-control form-control-luxury" style="font-size: 0.82rem;" name="note" rows="2" placeholder="Ví dụ: Giao lên lầu 3, để đá riêng, ít ngọt..."></textarea>
+                            <textarea class="form-control form-control-luxury" style="font-size: 0.84rem;" name="note" rows="2" placeholder="Ví dụ: Giao lên lầu 3, để đá riêng, ít ngọt..." data-i18n-placeholder="checkout.placeholder_note"></textarea>
                         </div>
                     </div>
 
                     <!-- Payment Gateways Selection: Spacious & High-End -->
-                    <div class="card-luxury p-3.5 p-md-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-gold">
-                            <h6 class="font-serif fw-bold text-primary mb-0" style="font-size: 1.05rem;">
-                                <i class="fa-solid fa-shield-halved me-2 text-gold"></i><span data-i18n="checkout.step2">2. Cổng Thanh Toán Bảo Mật</span>
+                    <div class="card-luxury p-3 p-md-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-gold gap-2 flex-wrap">
+                            <h6 class="font-serif fw-bold text-primary mb-0 d-flex align-items-center gap-2" style="font-size: 1.05rem;">
+                                <i class="fa-solid fa-shield-halved text-gold"></i><span data-i18n="checkout.step2">2. Cổng Thanh Toán Bảo Mật</span>
                             </h6>
-                            <span class="badge bg-gold-subtle text-gold small px-2.5 py-1 rounded-2" style="font-size: 0.72rem;">
+                            <span class="badge bg-gold-subtle text-gold small px-3 py-1 rounded-2" style="font-size: 0.72rem;" data-i18n="checkout.ssl_badge">
                                 Mã hóa SSL 256-bit
                             </span>
                         </div>
@@ -124,10 +124,10 @@
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                                        <span class="font-serif fw-bold text-primary fs-6">Chuyển Khoản Ngân Hàng (VietQR Động)</span>
-                                        <span class="badge bg-gold text-dark small px-2 py-0.5 rounded-2 fw-semibold" style="font-size: 0.68rem;">Khuyên dùng</span>
+                                        <span class="font-serif fw-bold text-primary fs-6" data-i18n="checkout.pay_vietqr_title">Chuyển Khoản Ngân Hàng (VietQR Động)</span>
+                                        <span class="badge bg-gold text-obsidian small px-2 py-1 rounded-2 fw-semibold" style="font-size: 0.68rem;" data-i18n="checkout.recommended">Khuyên dùng</span>
                                     </div>
-                                    <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.4;">
+                                    <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.4;" data-i18n="checkout.pay_vietqr_desc">
                                         Hệ thống tự động sinh mã QR đúng số tiền và nội dung đơn. Xác thực giao dịch tự động trong 3 giây.
                                     </div>
                                 </div>
@@ -144,10 +144,10 @@
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                                        <span class="font-serif fw-bold text-primary fs-6">Cổng VNPay-QR Trực Tiếp</span>
-                                        <span class="badge bg-espresso border border-gold-subtle text-gold small px-2 py-0.5 rounded-pill font-accent" style="font-size: 0.68rem;">Không chuyển hướng</span>
+                                        <span class="font-serif fw-bold text-primary fs-6" data-i18n="checkout.pay_vnpay_title">Cổng VNPay-QR Trực Tiếp</span>
+                                        <span class="badge bg-espresso border border-gold-subtle text-gold small px-2 py-1 rounded-pill font-accent" style="font-size: 0.68rem;" data-i18n="checkout.no_redirect">Không chuyển hướng</span>
                                     </div>
-                                    <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.4;">
+                                    <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.4;" data-i18n="checkout.pay_vnpay_desc">
                                         Mở ứng dụng ngân hàng quét mã thanh toán an toàn trực tiếp trên giao diện UTECoffe.
                                     </div>
                                 </div>
@@ -164,9 +164,9 @@
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                                        <span class="font-serif fw-bold text-primary fs-6">Ví Điện Tử MoMo QR</span>
+                                        <span class="font-serif fw-bold text-primary fs-6" data-i18n="checkout.pay_momo_title">Ví Điện Tử MoMo QR</span>
                                     </div>
-                                    <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.4;">
+                                    <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.4;" data-i18n="checkout.pay_momo_desc">
                                         Quét mã QR động qua ứng dụng MoMo, thanh toán tức thì và tích lũy điểm thưởng.
                                     </div>
                                 </div>
@@ -183,9 +183,9 @@
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                                        <span class="font-serif fw-bold text-primary fs-6">Tiền Mặt Khi Nhận Hàng (COD)</span>
+                                        <span class="font-serif fw-bold text-primary fs-6" data-i18n="checkout.pay_cod_title">Tiền Mặt Khi Nhận Hàng (COD)</span>
                                     </div>
-                                    <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.4;">
+                                    <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.4;" data-i18n="checkout.pay_cod_desc">
                                         Thanh toán tiền mặt trực tiếp cho nhân viên giao hàng khi nhận thức uống tận tay.
                                     </div>
                                 </div>
@@ -196,30 +196,30 @@
 
                 <!-- Right Column: Order Review & Submit (Balanced Height & Content) -->
                 <div class="col-lg-5">
-                    <div class="card-luxury p-3 p-md-3.5 sticky-top" style="top: 85px;">
-                        <h6 class="font-serif fw-bold text-primary mb-2.5 border-bottom border-gold pb-2" style="font-size: 0.98rem;">
-                            <i class="fa-solid fa-bag-shopping me-1.5"></i>Đơn Hàng Thưởng Thức <c:if test="${not empty cart and not empty cart.items}">(${cart.items.size()} món)</c:if>
+                    <div class="card-luxury p-3 p-md-4 sticky-top" style="top: 85px;">
+                        <h6 class="font-serif fw-bold text-primary mb-3 border-bottom border-gold pb-2 d-flex align-items-center gap-2" style="font-size: 0.98rem;">
+                            <i class="fa-solid fa-bag-shopping text-gold"></i><span><span data-i18n="checkout.order_title">Đơn Hàng Thưởng Thức</span> <c:if test="${not empty cart and not empty cart.items}">(${cart.items.size()})</c:if></span>
                         </h6>
 
                         <!-- Item Review List in Summary -->
                         <c:if test="${not empty cart and not empty cart.items}">
-                            <div class="mb-3 pe-1 border-bottom border-secondary border-opacity-25" style="max-height: 240px; overflow-y: auto;">
+                            <div class="mb-3 pe-1 border-bottom border-gold-subtle" style="max-height: 240px; overflow-y: auto;">
                                 <c:forEach var="item" items="${cart.items}">
-                                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-dark">
+                                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-gold-subtle">
                                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                                             <img src="${not empty item.product.imageUrl ? item.product.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
                                                  class="rounded-2 border border-gold-subtle object-fit-cover flex-shrink-0" 
                                                  style="width: 44px; height: 44px;" 
                                                  alt="${item.product.name}">
                                             <div class="text-truncate">
-                                                <div class="text-primary fw-bold text-truncate" style="font-size: 0.86rem;">${item.product.name}</div>
+                                                <div class="text-primary fw-bold text-truncate product-title-text" data-slug="${item.product.slug}" style="font-size: 0.86rem;">${item.product.name}</div>
                                                 <small class="text-gold d-block" style="font-size: 0.72rem;">
-                                                    Size: ${item.productSize.name} • SL: ${item.quantity}
+                                                    Size: ${item.productSize.name} • Qty: ${item.quantity}
                                                 </small>
                                             </div>
                                         </div>
-                                        <div class="price-gold font-monospace fw-bold text-end flex-shrink-0 ps-2" style="font-size: 0.84rem;">
-                                            <fmt:formatNumber value="${item.subtotal}" pattern="#,##0"/> VNĐ
+                                        <div class="price-gold font-monospace fw-bold text-end flex-shrink-0 ps-2 product-price-val" data-raw-price="${item.subtotal}" data-vnd="${item.subtotal}" style="font-size: 0.84rem;">
+                                            <fmt:formatNumber value="${item.subtotal}" pattern="#,##0"/>₫
                                         </div>
                                     </div>
                                 </c:forEach>
@@ -227,73 +227,73 @@
                         </c:if>
 
                         <!-- Cost Breakdown -->
-                        <div class="mb-2.5">
-                            <div class="d-flex justify-content-between small text-secondary mb-1.5" style="font-size: 0.82rem;">
-                                <span>Tạm tính thức uống:</span>
-                                <span class="text-primary fw-bold font-monospace">
-                                    <fmt:formatNumber value="${not empty cart ? cart.totalAmount : 125000}" pattern="#,##0"/> VNĐ
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small text-secondary mb-2" style="font-size: 0.84rem;">
+                                <span data-i18n="cart.subtotal_label">Tổng tiền món:</span>
+                                <span class="text-primary fw-bold font-monospace product-price-val" data-raw-price="${not empty cart ? cart.totalAmount : 125000}" data-vnd="${not empty cart ? cart.totalAmount : 125000}">
+                                    <fmt:formatNumber value="${not empty cart ? cart.totalAmount : 125000}" pattern="#,##0"/>₫
                                 </span>
                             </div>
-                            <div class="d-flex justify-content-between small text-secondary mb-1.5" style="font-size: 0.82rem;">
-                                <span>Phí vận chuyển:</span>
+                            <div class="d-flex justify-content-between small text-secondary mb-2" style="font-size: 0.84rem;">
+                                <span data-i18n="cart.shipping_label">Phí vận chuyển:</span>
                                 <c:choose>
                                     <c:when test="${not empty cart and cart.shippingFee == 0}">
-                                        <span class="text-success fw-bold">Miễn Phí</span>
+                                        <span class="text-success fw-bold" data-i18n="cart.free_text">Miễn Phí</span>
                                     </c:when>
                                     <c:otherwise>
-                                        <span class="text-primary fw-bold font-monospace">
-                                            <fmt:formatNumber value="${not empty cart ? cart.shippingFee : 15000}" pattern="#,##0"/> VNĐ
+                                        <span class="text-primary fw-bold font-monospace product-price-val" data-raw-price="${not empty cart ? cart.shippingFee : 15000}" data-vnd="${not empty cart ? cart.shippingFee : 15000}">
+                                            <fmt:formatNumber value="${not empty cart ? cart.shippingFee : 15000}" pattern="#,##0"/>₫
                                         </span>
                                     </c:otherwise>
                                 </c:choose>
                             </div>
-                            <div class="d-flex justify-content-between small text-secondary mb-1.5" style="font-size: 0.82rem;">
-                                <span>Ưu đãi áp dụng:</span>
-                                <span class="text-gold font-monospace fw-bold">
-                                    -<fmt:formatNumber value="${not empty cart ? cart.discountAmount : 0}" pattern="#,##0"/> VNĐ
+                            <div class="d-flex justify-content-between small text-secondary mb-2" style="font-size: 0.84rem;">
+                                <span data-i18n="cart.discount_label">Giảm giá voucher:</span>
+                                <span class="text-gold font-monospace fw-bold product-price-val" data-raw-price="${not empty cart ? cart.discountAmount : 0}" data-vnd="${not empty cart ? cart.discountAmount : 0}">
+                                    -<fmt:formatNumber value="${not empty cart ? cart.discountAmount : 0}" pattern="#,##0"/>₫
                                 </span>
                             </div>
                         </div>
 
-                        <hr class="border-secondary opacity-25 my-2">
+                        <hr class="border-gold-subtle my-2">
 
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="fw-bold" style="font-size: 0.92rem;">Tổng Thanh Toán:</span>
-                            <span class="price-gold fs-4 fw-bold">
-                                <fmt:formatNumber value="${not empty cart ? cart.finalAmount : 125000}" pattern="#,##0"/> VNĐ
+                            <span class="fw-bold" style="font-size: 0.94rem;" data-i18n="cart.final_total_label">Thành Tiền:</span>
+                            <span class="price-gold fs-4 fw-bold product-price-val" data-raw-price="${not empty cart ? cart.finalAmount : 125000}" data-vnd="${not empty cart ? cart.finalAmount : 125000}">
+                                <fmt:formatNumber value="${not empty cart ? cart.finalAmount : 125000}" pattern="#,##0"/>₫
                             </span>
                         </div>
 
                         <!-- Submit Button -->
-                        <button type="submit" class="btn btn-gold w-100 py-2.5 fw-semibold fs-6" id="submitOrderBtn">
-                            <i class="fa-solid fa-lock me-1.5"></i> Xác Nhận &amp; Đặt Hàng
+                        <button type="submit" class="btn btn-gold w-100 py-3 fw-semibold fs-6" id="submitOrderBtn">
+                            <i class="fa-solid fa-lock me-2"></i> <span data-i18n="checkout.submit_btn">Xác Nhận &amp; Đặt Hàng</span>
                         </button>
 
-                        <div class="text-center mt-2.5">
-                            <small class="text-secondary" style="font-size: 0.72rem;">
-                                Bằng việc bấm đặt hàng, quý khách đồng ý với <a href="${pageContext.request.contextPath}/policy/terms" target="_blank" class="text-gold text-decoration-none hover-gold">Điều khoản dịch vụ</a> của UTECoffe.
+                        <div class="text-center mt-3">
+                            <small class="text-secondary" style="font-size: 0.74rem;">
+                                <span data-i18n="checkout.terms_prefix">Bằng việc bấm đặt hàng, quý khách đồng ý với</span> <a href="${pageContext.request.contextPath}/policy/terms" target="_blank" class="text-gold text-decoration-none hover-gold" data-i18n="checkout.terms_link">Điều khoản dịch vụ</a>.
                             </small>
                         </div>
                     </div>
 
                     <!-- Roastery Quality & Care Guarantee Card -->
                     <div class="card-luxury p-3 mt-3 bg-espresso border-gold-subtle">
-                        <div class="d-flex align-items-center gap-2 mb-2 pb-1.5 border-bottom border-gold border-opacity-25">
+                        <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom border-gold-subtle">
                             <i class="fa-solid fa-medal text-gold"></i>
-                            <span class="font-serif fw-bold text-primary" style="font-size: 0.88rem;">Cam Kết Hương Vị Nghệ Nhân</span>
+                            <span class="font-serif fw-bold text-primary" style="font-size: 0.88rem;" data-i18n="checkout.guarantee_title">Cam Kết Hương Vị Nghệ Nhân</span>
                         </div>
-                        <ul class="list-unstyled mb-0 small text-secondary d-flex flex-column gap-1.5" style="font-size: 0.78rem;">
+                        <ul class="list-unstyled mb-0 small text-secondary d-flex flex-column gap-2" style="font-size: 0.78rem;">
                             <li class="d-flex align-items-start gap-2">
                                 <i class="fa-solid fa-seedling text-gold mt-1 flex-shrink-0" style="font-size: 0.7rem;"></i>
-                                <span>100% Cà phê Arabica Cầu Đất rang mộc thủ công, chiết xuất tươi mới ngay khi có đơn.</span>
+                                <span data-i18n="checkout.g1">100% Cà phê Arabica Cầu Đất rang mộc thủ công, chiết xuất tươi mới ngay khi có đơn.</span>
                             </li>
                             <li class="d-flex align-items-start gap-2">
                                 <i class="fa-solid fa-box text-gold mt-1 flex-shrink-0" style="font-size: 0.7rem;"></i>
-                                <span>Đóng gói túi cách nhiệt chuyên dụng, đá viên để riêng bảo toàn độ đậm vị.</span>
+                                <span data-i18n="checkout.g2">Đóng gói túi cách nhiệt chuyên dụng, đá viên để riêng bảo toàn độ đậm vị.</span>
                             </li>
                             <li class="d-flex align-items-start gap-2">
                                 <i class="fa-solid fa-headset text-gold mt-1 flex-shrink-0" style="font-size: 0.7rem;"></i>
-                                <span>Hotline Barista hỗ trợ nhanh: <strong class="text-gold font-monospace">1900 2026</strong> (07:00 - 22:30).</span>
+                                <span><span data-i18n="checkout.g3_prefix">Hotline Barista hỗ trợ nhanh:</span> <strong class="text-gold font-monospace">1900 2026</strong> (06:30 - 23:00).</span>
                             </li>
                         </ul>
                     </div>

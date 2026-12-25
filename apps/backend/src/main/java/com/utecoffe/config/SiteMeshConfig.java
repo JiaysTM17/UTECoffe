@@ -1,5 +1,6 @@
 package com.utecoffe.config;
 
+import jakarta.servlet.DispatcherType;
 import org.sitemesh.builder.SiteMeshFilterBuilder;
 import org.sitemesh.config.ConfigurableSiteMeshFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -41,6 +42,7 @@ public class SiteMeshConfig {
             }
         });
         filter.addUrlPatterns("/*");
+        filter.setDispatcherTypes(DispatcherType.REQUEST, DispatcherType.ERROR);
         filter.setOrder(1);
         return filter;
     }

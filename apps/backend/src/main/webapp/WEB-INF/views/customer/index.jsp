@@ -20,7 +20,7 @@
             <div class="row align-items-center g-5">
                 <div class="col-lg-7">
                     <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-2 mb-3 border border-gold" style="background: var(--gold-subtle);">
-                        <i class="fa-solid fa-sparkles text-gold small"></i>
+                        <i class="fa-solid fa-gem text-gold small"></i>
                         <span class="text-gold font-body small fw-medium" data-i18n="hero.tag">Di sản Cà phê &amp; Trà Đặc sản Nguyên bản</span>
                     </div>
                     <h1 class="display-3 fw-bold font-serif mb-3 text-primary" style="line-height: 1.15;" data-i18n="hero.title">
@@ -79,7 +79,7 @@
                             <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85" 
                                  alt="UTECOFFE Signature Pour Over" class="img-fluid rounded-3" style="max-height: 480px; width: 100%; object-fit: cover;">
                         </div>
-                        <div class="badge-luxury-tag px-3 py-1.5 small shadow-sm" style="top: 14px; right: 14px; left: auto;">
+                        <div class="badge-luxury-tag px-3 py-2 small shadow-sm" style="top: 14px; right: 14px; left: auto;">
                             <i class="fa-solid fa-award text-gold me-1"></i> <span data-i18n="hero.badge_artisan">Artisanal Roasters</span>
                         </div>
                     </div>

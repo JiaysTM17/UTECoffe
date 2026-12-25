@@ -24,13 +24,13 @@
         <c:choose>
             <c:when test="${param.success == 'true' or not empty confirmedReservation}">
                 <!-- VIP Digital Reservation Boarding Pass -->
-                <div class="card-luxury p-4 p-md-5 shadow-lg border-gold text-center animate-fade-in mb-4" style="background: radial-gradient(circle at 50% 15%, rgba(212, 175, 55, 0.15), rgba(11, 9, 8, 0.98)); border-radius: 20px;">
+                <div class="card-luxury tier-card-gold p-4 p-md-5 shadow-lg border-gold text-center animate-fade-in mb-4" style="border-radius: 20px;">
                     <!-- Centered Status Header -->
                     <div class="d-flex flex-column align-items-center mb-3">
-                        <div class="d-inline-flex p-3 rounded-circle bg-gold bg-opacity-20 border border-gold mb-3 shadow-gold-sm">
+                        <div class="d-inline-flex p-3 rounded-circle bg-gold-subtle border border-gold mb-3 shadow-gold-sm">
                             <i class="fa-solid fa-champagne-glasses text-gold fs-2"></i>
                         </div>
-                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-2" style="background: rgba(212, 175, 55, 0.18); border: 1px solid #D4AF37; color: #D4AF37; font-size: 0.84rem; font-weight: 600; letter-spacing: 0.04em;">
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-2 bg-gold-subtle border border-gold text-gold" style="font-size: 0.84rem; font-weight: 600; letter-spacing: 0.04em;">
                             <i class="fa-solid fa-circle-check text-gold"></i>
                             <span>Xác Nhận Giữ Chỗ Thành Công</span>
                         </div>
@@ -44,14 +44,14 @@
                     </p>
 
                     <!-- Pass Metadata Slate -->
-                    <div class="transfer-slate p-3.5 mx-auto mb-4 text-start" style="max-width: 580px; border-radius: 16px;">
-                        <div class="d-flex justify-content-between align-items-center py-2.5 transfer-line">
+                    <div class="bg-espresso border border-gold-subtle p-3 p-md-4 mx-auto mb-4 text-start" style="max-width: 580px; border-radius: 16px;">
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-gold-subtle">
                             <span class="text-secondary small">Mã Giữ Chỗ (Booking Pass):</span>
                             <span class="badge bg-espresso border border-gold text-gold font-monospace px-3 py-1" style="font-size: 0.9rem; letter-spacing: 0.05em;">
                                 #${not empty reservationCode ? reservationCode : (not empty confirmedReservation.reservationCode ? confirmedReservation.reservationCode : 'UTE-RES-2026')}
                             </span>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center py-2.5 transfer-line">
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-gold-subtle">
                             <span class="text-secondary small">Vị Trí Phân Bổ:</span>
                             <strong class="text-primary" style="font-size: 0.94rem;">
                                 <c:choose>
@@ -67,21 +67,21 @@
                                 </c:choose>
                             </strong>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center py-2.5 transfer-line">
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-gold-subtle">
                             <span class="text-secondary small">Thời Gian Hẹn:</span>
                             <strong class="text-gold font-monospace" style="font-size: 0.98rem;">
                                 ${not empty formattedTime ? formattedTime : (not empty confirmedReservation.formattedReservationTime ? confirmedReservation.formattedReservationTime : '14:30')}
                             </strong>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center py-2.5 transfer-line">
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-gold-subtle">
                             <span class="text-secondary small">Chi Nhánh:</span>
                             <strong class="text-primary text-end" style="font-size: 0.9rem;">
                                 ${not empty storeName ? storeName : (not empty confirmedReservation.store ? confirmedReservation.store.name : 'UTECoffe Flagship Thủ Đức')}
                             </strong>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center py-2.5">
+                        <div class="d-flex justify-content-between align-items-center py-2">
                             <span class="text-secondary small">Đặc Quyền Tặng Kèm:</span>
-                            <span class="badge bg-gold-subtle text-gold small px-2.5 py-1 rounded-pill font-accent">
+                            <span class="badge bg-gold-subtle text-gold small px-3 py-1 rounded-pill font-accent">
                                 <i class="fa-solid fa-gift me-1"></i> 01 Shot Cold Brew Cam Vàng Signature
                             </span>
                         </div>
@@ -105,11 +105,11 @@
 
                     <!-- Actions -->
                     <div class="d-flex justify-content-center gap-3 flex-wrap mt-3 pt-2">
-                        <a href="${pageContext.request.contextPath}/menu" class="btn btn-gold px-4 py-2.5 fw-semibold shadow-gold">
-                            <i class="fa-solid fa-mug-saucer me-1.5"></i> Khám Phá Menu &amp; Đặt Món Trước
+                        <a href="${pageContext.request.contextPath}/menu" class="btn btn-gold px-4 py-2 fw-semibold shadow-gold">
+                            <i class="fa-solid fa-mug-saucer me-2"></i> Khám Phá Menu &amp; Đặt Món Trước
                         </a>
-                        <a href="${pageContext.request.contextPath}/reservation" class="btn btn-outline-gold px-4 py-2.5">
-                            <i class="fa-solid fa-calendar-plus me-1.5"></i> Đặt Thêm Lượt Khác
+                        <a href="${pageContext.request.contextPath}/reservation" class="btn btn-outline-gold px-4 py-2">
+                            <i class="fa-solid fa-calendar-plus me-2"></i> Đặt Thêm Lượt Khác
                         </a>
                     </div>
                 </div>

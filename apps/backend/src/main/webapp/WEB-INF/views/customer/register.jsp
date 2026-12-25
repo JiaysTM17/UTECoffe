@@ -7,9 +7,9 @@
     <div class="container py-5 min-vh-75 d-flex align-items-center justify-content-center">
         <div class="card card-luxury border-gold p-4 p-md-5 shadow-lg w-100" style="max-width: 480px;">
             <div class="text-center mb-4">
-                <img src="${pageContext.request.contextPath}/assets/images/logo_icon.svg" alt="UTECOFFE" height="48" class="mb-3">
-                <h3 class="font-serif fw-bold text-gold-gradient mb-1" data-i18n="reg.title">Đăng Ký UTEClub</h3>
-                <p class="text-secondary small" data-i18n="reg.subtitle">Gia nhập cộng đồng người yêu trà &amp; cà phê đặc sản</p>
+                <img src="${pageContext.request.contextPath}/assets/images/logo_dark.svg" alt="UTECOFFE" height="44" class="brand-logo-img mb-3">
+                <h1 class="h3 font-serif fw-bold text-primary mb-1" data-i18n="reg.title">Đăng Ký UTEClub</h1>
+                <p class="text-secondary small mb-0" data-i18n="reg.subtitle">Gia nhập cộng đồng người yêu trà &amp; cà phê đặc sản</p>
             </div>
 
             <c:if test="${not empty errorMessage}">
@@ -37,8 +37,13 @@
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label text-gold small fw-bold" data-i18n="reg.password_label">Mật Khẩu:</label>
-                    <input type="password" name="password" class="form-control form-control-luxury" placeholder="Ít nhất 6 ký tự" data-i18n-placeholder="reg.placeholder_password" required>
+                    <label for="regPasswordInput" class="form-label text-gold small fw-bold" data-i18n="reg.password_label">Mật Khẩu:</label>
+                    <div class="input-group">
+                        <input type="password" id="regPasswordInput" name="password" class="form-control form-control-luxury" placeholder="Ít nhất 6 ký tự" data-i18n-placeholder="reg.placeholder_password" minlength="6" required>
+                        <button type="button" class="btn btn-outline-gold px-3" onclick="const i=document.getElementById('regPasswordInput');const ic=this.querySelector('i');if(i.type==='password'){i.type='text';ic.className='fa-regular fa-eye-slash';}else{i.type='password';ic.className='fa-regular fa-eye';}" aria-label="Hiện/Ẩn mật khẩu">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-gold w-100 py-3 fw-bold mb-3 shadow-gold-sm">

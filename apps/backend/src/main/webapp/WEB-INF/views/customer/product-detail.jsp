@@ -94,53 +94,147 @@
                             </c:choose>
                         </div>
 
-                        <!-- Taste Attributes -->
-                        <div class="d-flex flex-column gap-2 mb-3">
-                            <div>
-                                <div class="d-flex justify-content-between small text-secondary mb-1">
-                                    <span data-i18n="detail.taste_body">Độ đậm đà (Body):</span>
-                                    <span class="text-gold">4 / 5</span>
+                        <!-- Taste Attributes & Flavor Tags (Domain-Accurate per Category) -->
+                        <c:choose>
+                            <c:when test="${product.category.id == 3}">
+                                <div class="d-flex flex-column gap-2 mb-3">
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.pastry_flaky">Độ Giòn Vỏ Bánh (Flakiness):</span>
+                                            <span class="text-gold">5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 100%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.pastry_butter">Độ Béo Bơ Pháp (Richness):</span>
+                                            <span class="text-gold">4.5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 90%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.pastry_sweet">Vị Ngọt Thanh (Sweetness):</span>
+                                            <span class="text-gold">3.5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 70%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.pastry_finish">Hậu Vị Bơ Sữa (Finish):</span>
+                                            <span class="text-gold">4.5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 90%;"></div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
-                                    <div class="progress-bar bg-gold" style="width: 80%;"></div>
+                                <div class="d-flex flex-wrap gap-2 pt-2 border-top border-gold">
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.pastry_note1">🥐 Bơ Pháp Elle &amp; Vire</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.pastry_note2">🌾 Ủ men tự nhiên 24h</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.pastry_note3">🍫 Socola &amp; Phô mai Âu</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.pastry_note4">🔥 Nướng mới mỗi sáng</span>
                                 </div>
-                            </div>
-                            <div>
-                                <div class="d-flex justify-content-between small text-secondary mb-1">
-                                    <span data-i18n="detail.taste_aroma">Hương thơm nồng nàn (Aroma):</span>
-                                    <span class="text-gold">5 / 5</span>
+                            </c:when>
+                            <c:when test="${product.category.id == 2}">
+                                <div class="d-flex flex-column gap-2 mb-3">
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.tea_crisp">Độ Thanh Mát (Crispness):</span>
+                                            <span class="text-gold">4.5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 90%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.tea_floral">Hương Hoa Tự Nhiên (Aroma):</span>
+                                            <span class="text-gold">5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 100%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.tea_tannin">Vị Chát Dịu (Gentle Tannin):</span>
+                                            <span class="text-gold">2.5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 50%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.taste_after">Hậu Vị Ngọt Sâu (Aftertaste):</span>
+                                            <span class="text-gold">4.5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 90%;"></div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
-                                    <div class="progress-bar bg-gold" style="width: 100%;"></div>
+                                <div class="d-flex flex-wrap gap-2 pt-2 border-top border-gold">
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.tea_note1">🍵 Trà Cổ Thụ Tuyết Shan</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.tea_note2">🌸 Sen Tây Hồ &amp; Nhài</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.tea_note3">🍊 Trái cây tươi theo mùa</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_honey">🍯 Mật ong dại</span>
                                 </div>
-                            </div>
-                            <div>
-                                <div class="d-flex justify-content-between small text-secondary mb-1">
-                                    <span data-i18n="detail.taste_acid">Độ chua thanh hoa quả (Acidity):</span>
-                                    <span class="text-gold">3 / 5</span>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="d-flex flex-column gap-2 mb-3">
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.taste_body">Độ đậm đà (Body):</span>
+                                            <span class="text-gold">4 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 80%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.taste_aroma">Hương thơm nồng nàn (Aroma):</span>
+                                            <span class="text-gold">5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 100%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.taste_acid">Độ chua thanh hoa quả (Acidity):</span>
+                                            <span class="text-gold">3 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 60%;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                                            <span data-i18n="detail.taste_after">Hậu vị ngọt sâu (Aftertaste):</span>
+                                            <span class="text-gold">4.5 / 5</span>
+                                        </div>
+                                        <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
+                                            <div class="progress-bar bg-gold" style="width: 90%;"></div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
-                                    <div class="progress-bar bg-gold" style="width: 60%;"></div>
+                                <div class="d-flex flex-wrap gap-2 pt-2 border-top border-gold">
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_caramel">🍂 Caramel nướng</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_orange">🍊 Cam vàng Sunkist</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_choco">🍫 Socola đen</span>
+                                    <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_honey">🍯 Mật ong dại</span>
                                 </div>
-                            </div>
-                            <div>
-                                <div class="d-flex justify-content-between small text-secondary mb-1">
-                                    <span data-i18n="detail.taste_after">Hậu vị ngọt sâu (Aftertaste):</span>
-                                    <span class="text-gold">4.5 / 5</span>
-                                </div>
-                                <div class="progress" style="height: 5px; background: rgba(222, 183, 106, 0.15);">
-                                    <div class="progress-bar bg-gold" style="width: 90%;"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Flavor Tags -->
-                        <div class="d-flex flex-wrap gap-2 pt-2 border-top border-gold">
-                            <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_caramel">🍂 Caramel nướng</span>
-                            <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_orange">🍊 Cam vàng Sunkist</span>
-                            <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_choco">🍫 Socola đen</span>
-                            <span class="badge bg-espresso border border-gold text-secondary small py-1 px-2" data-i18n="detail.note_honey">🍯 Mật ong dại</span>
-                        </div>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                 </div>
             </div>
@@ -158,7 +252,14 @@
                         </div>
                         <span class="text-gold fw-bold small">${not empty avgRating ? avgRating : '4.9'} / 5.0</span>
                         <span class="text-secondary small">(${not empty reviews ? reviews.size() : 2} <span data-i18n="detail.reviews_unit">đánh giá</span>)</span>
-                        <span class="badge bg-gold-subtle border border-gold-subtle text-gold small ms-2"><i class="fa-solid fa-circle-check me-1"></i><span data-i18n="detail.available">Sẵn Sàng Phục Vụ</span></span>
+                        <c:choose>
+                            <c:when test="${product.category.id == 3}">
+                                <span class="badge bg-gold-subtle border border-gold-subtle text-gold small ms-2"><i class="fa-solid fa-circle-check me-1"></i><span data-i18n="detail.available_pastry">Nướng Tươi Mỗi Sáng</span></span>
+                            </c:when>
+                            <c:otherwise>
+                                <span class="badge bg-gold-subtle border border-gold-subtle text-gold small ms-2"><i class="fa-solid fa-circle-check me-1"></i><span data-i18n="detail.available">Sẵn Sàng Phục Vụ</span></span>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
 
                     <h1 class="display-5 fw-bold font-serif text-primary mb-2 product-title-text" data-slug="${product.slug}">${product.name}</h1>
@@ -195,13 +296,13 @@
                                     </div>
                                     <div class="d-flex flex-wrap gap-2" role="group">
                                         <button type="button" class="btn-option-pill active" data-type="pastry-pack" data-value="1" data-extra="0" onclick="selectOption('pastry-pack', this)">
-                                            1 Chiếc (Nguyên Bản)
+                                            <span data-i18n="customizer.pack_1">1 Chiếc (Nguyên Bản)</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="pastry-pack" data-value="2" data-extra="35000" onclick="selectOption('pastry-pack', this)">
-                                            Hộp Quà 2 Chiếc <span class="opacity-75 small">+35k</span>
+                                            <span data-i18n="customizer.pack_2">Hộp Quà 2 Chiếc +35k</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="pastry-pack" data-value="4" data-extra="90000" onclick="selectOption('pastry-pack', this)">
-                                            Hộp Sang Trọng 4 Chiếc <span class="opacity-75 small">+90k</span>
+                                            <span data-i18n="customizer.pack_4">Hộp Sang Trọng 4 Chiếc +90k</span>
                                         </button>
                                     </div>
                                 </div>
@@ -214,13 +315,13 @@
                                     </div>
                                     <div class="d-flex flex-wrap gap-2" role="group">
                                         <button type="button" class="btn-option-pill active" data-type="pastry-serve" data-value="hot" onclick="selectOption('pastry-serve', this)">
-                                            <i class="fa-solid fa-fire text-warning me-1"></i> Làm Nóng Giòn Lại
+                                            <i class="fa-solid fa-fire text-warning me-1"></i> <span data-i18n="customizer.serve_hot">Làm Nóng Giòn Lại</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="pastry-serve" data-value="cold" onclick="selectOption('pastry-serve', this)">
-                                            <i class="fa-solid fa-snowflake text-info me-1"></i> Dùng Lạnh Tủ Mát
+                                            <i class="fa-solid fa-snowflake text-info me-1"></i> <span data-i18n="customizer.serve_cold">Dùng Lạnh Tủ Mát</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="pastry-serve" data-value="room" onclick="selectOption('pastry-serve', this)">
-                                            Nhiệt Độ Phòng
+                                            <span data-i18n="customizer.serve_room">Nhiệt Độ Phòng</span>
                                         </button>
                                     </div>
                                 </div>
@@ -234,23 +335,23 @@
                                     <div class="d-flex flex-wrap gap-2">
                                         <label class="topping-pill-check">
                                             <input type="checkbox" class="form-check-input topping-check" value="choco-sauce" data-price="10000" onchange="toggleTopping(this.parentElement)">
-                                            <span>Sốt Socola Bỉ (+10k)</span>
+                                            <span data-i18n="customizer.ptop_choco">Sốt Socola Bỉ (+10k)</span>
                                         </label>
                                         <label class="topping-pill-check">
                                             <input type="checkbox" class="form-check-input topping-check" value="berry-jam" data-price="10000" onchange="toggleTopping(this.parentElement)">
-                                            <span>Mứt Dâu Rừng (+10k)</span>
+                                            <span data-i18n="customizer.ptop_berry">Mứt Dâu Rừng (+10k)</span>
                                         </label>
                                         <label class="topping-pill-check">
                                             <input type="checkbox" class="form-check-input topping-check" value="whipping-cream" data-price="10000" onchange="toggleTopping(this.parentElement)">
-                                            <span>Kem Tươi Whipping (+10k)</span>
+                                            <span data-i18n="customizer.ptop_cream">Kem Tươi Whipping (+10k)</span>
                                         </label>
                                         <label class="topping-pill-check">
                                             <input type="checkbox" class="form-check-input topping-check" value="gelato-scoop" data-price="15000" onchange="toggleTopping(this.parentElement)">
-                                            <span>Viên Gelato Vani (+15k)</span>
+                                            <span data-i18n="customizer.ptop_gelato">Viên Gelato Vani (+15k)</span>
                                         </label>
                                     </div>
                                     <div class="mt-3 p-2 bg-espresso rounded-3 border border-gold-subtle small text-secondary">
-                                        <i class="fa-solid fa-circle-info text-gold me-1"></i> Bánh thủ công nướng tươi mới mỗi sáng từ bơ Pháp thượng hạng Elle &amp; Vire. Không chất bảo quản.
+                                        <i class="fa-solid fa-circle-info text-gold me-1"></i> <span data-i18n="customizer.pastry_note">Bánh thủ công nướng tươi mới mỗi sáng từ bơ Pháp thượng hạng Elle &amp; Vire. Không chất bảo quản.</span>
                                     </div>
                                 </div>
                             </c:when>
@@ -273,7 +374,7 @@
                                             Size M (Grande)
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="size" data-value="L" data-extra="10000" onclick="selectOption('size', this)">
-                                            Size L (Venti) <span class="opacity-75 small">+10k</span>
+                                            <span data-i18n="customizer.size_l_tea">Size L (Venti) +10k</span>
                                         </button>
                                     </div>
                                 </div>
@@ -286,19 +387,19 @@
                                     </div>
                                     <div class="d-flex flex-wrap gap-2" role="group">
                                         <button type="button" class="btn-option-pill active" data-type="ice" data-value="100" onclick="selectOption('ice', this)">
-                                            100% Đá
+                                            <span data-i18n="customizer.ice_100">100% Đá</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="ice" data-value="70" onclick="selectOption('ice', this)">
-                                            70% Đá
+                                            <span data-i18n="customizer.ice_70">70% Đá</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="ice" data-value="30" onclick="selectOption('ice', this)">
-                                            30% Đá
+                                            <span data-i18n="customizer.ice_30">30% Đá</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="ice" data-value="0" onclick="selectOption('ice', this)">
-                                            Không Đá
+                                            <span data-i18n="customizer.ice_none">Không Đá</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="ice" data-value="HOT" onclick="selectOption('ice', this)">
-                                            <i class="fa-solid fa-mug-hot text-danger me-1"></i> Dùng Nóng
+                                            <i class="fa-solid fa-mug-hot text-danger me-1"></i> <span data-i18n="customizer.ice_hot">Dùng Nóng</span>
                                         </button>
                                     </div>
                                 </div>
@@ -311,16 +412,16 @@
                                     </div>
                                     <div class="d-flex flex-wrap gap-2" role="group">
                                         <button type="button" class="btn-option-pill active" data-type="sugar" data-value="100" onclick="selectOption('sugar', this)">
-                                            100% Chuẩn
+                                            <span data-i18n="customizer.sugar_100">100% Chuẩn</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="sugar" data-value="70" onclick="selectOption('sugar', this)">
-                                            70% Thanh Nhẹ
+                                            <span data-i18n="customizer.sugar_70">70% Thanh Nhẹ</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="sugar" data-value="30" onclick="selectOption('sugar', this)">
-                                            30% Dịu Dàng
+                                            <span data-i18n="customizer.sugar_30">30% Dịu Dàng</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="sugar" data-value="0" onclick="selectOption('sugar', this)">
-                                            0% Vị Mộc
+                                            <span data-i18n="customizer.sugar_0">0% Vị Mộc</span>
                                         </button>
                                     </div>
                                 </div>
@@ -333,13 +434,13 @@
                                     </div>
                                     <div class="d-flex flex-wrap gap-2" role="group">
                                         <button type="button" class="btn-option-pill active" data-type="milk" data-value="none" data-extra="0" onclick="selectOption('milk', this)">
-                                            Trà Nguyên Bản (Không Sữa)
+                                            <span data-i18n="customizer.milk_none">Trà Nguyên Bản (Không Sữa)</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="milk" data-value="cheese" data-extra="12000" onclick="selectOption('milk', this)">
-                                            <i class="fa-solid fa-cheese text-warning me-1"></i> Kem Cheese Phô Mai (+12k)
+                                            <i class="fa-solid fa-cheese text-warning me-1"></i> <span data-i18n="customizer.top_cheese">Kem Cheese Phô Mai (+12k)</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="milk" data-value="oat" data-extra="12000" onclick="selectOption('milk', this)">
-                                            <i class="fa-solid fa-wheat-awn text-gold me-1"></i> Sữa Yến Mạch Oatly (+12k)
+                                            <i class="fa-solid fa-wheat-awn text-gold me-1"></i> <span data-i18n="customizer.milk_oat">Sữa Yến Mạch Oatly (+12k)</span>
                                         </button>
                                     </div>
                                 </div>
@@ -353,19 +454,19 @@
                                     <div class="d-flex flex-wrap gap-2">
                                         <label class="topping-pill-check">
                                             <input type="checkbox" class="form-check-input topping-check" value="golden-pearl" data-price="8000" onchange="toggleTopping(this.parentElement)">
-                                            <span>Trân Châu Oolong (+8k)</span>
+                                            <span data-i18n="customizer.ttop_oolong">Trân Châu Oolong (+8k)</span>
                                         </label>
                                         <label class="topping-pill-check">
                                             <input type="checkbox" class="form-check-input topping-check" value="aloe" data-price="8000" onchange="toggleTopping(this.parentElement)">
-                                            <span>Thạch Nha Đam (+8k)</span>
+                                            <span data-i18n="customizer.ttop_aloe">Thạch Nha Đam (+8k)</span>
                                         </label>
                                         <label class="topping-pill-check">
                                             <input type="checkbox" class="form-check-input topping-check" value="lotus-seed" data-price="10000" onchange="toggleTopping(this.parentElement)">
-                                            <span>Hạt Sen Tây Hồ (+10k)</span>
+                                            <span data-i18n="customizer.ttop_lotus">Hạt Sen Tây Hồ (+10k)</span>
                                         </label>
                                         <label class="topping-pill-check">
                                             <input type="checkbox" class="form-check-input topping-check" value="jasmine-jelly" data-price="8000" onchange="toggleTopping(this.parentElement)">
-                                            <span>Thạch Hoa Nhài (+8k)</span>
+                                            <span data-i18n="customizer.ttop_jasmine">Thạch Hoa Nhài (+8k)</span>
                                         </label>
                                     </div>
                                 </div>
@@ -389,10 +490,10 @@
                                             Size S (Regular)
                                         </button>
                                         <button type="button" class="btn-option-pill active" data-type="size" data-value="M" data-extra="10000" onclick="selectOption('size', this)">
-                                            Size M (Grande) <span class="opacity-75 small">+10k</span>
+                                            <span data-i18n="customizer.size_m_coffee">Size M (Grande) +10k</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="size" data-value="L" data-extra="18000" onclick="selectOption('size', this)">
-                                            Size L (Venti) <span class="opacity-75 small">+18k</span>
+                                            <span data-i18n="customizer.size_l_coffee">Size L (Venti) +18k</span>
                                         </button>
                                     </div>
                                 </div>
@@ -533,11 +634,11 @@
         <!-- SECTION: CÂU CHUYỆN NGHỆ NHÂN & MINH BẠCH THÀNH PHẦN, LƯU Ý DỊ ỨNG -->
         <!-- ========================================================================= -->
         <div class="card-luxury p-4 p-lg-5 mb-5 position-relative overflow-hidden">
-            <div class="position-absolute top-0 end-0 p-5 opacity-10 pointer-events-none d-none d-md-block">
-                <i class="fa-solid fa-leaf text-gold" style="font-size: 15rem;"></i>
+            <div class="position-absolute bottom-0 end-0 p-4 opacity-10 pointer-events-none d-none d-lg-block" style="z-index: 0;">
+                <i class="fa-solid fa-leaf text-gold" style="font-size: 9rem;"></i>
             </div>
             
-            <div class="row g-4 g-lg-5 position-relative">
+            <div class="row g-4 g-lg-5 position-relative" style="z-index: 1;">
                 <!-- Column 1: Câu Chuyện Món & Cảm Hứng Nghệ Nhân -->
                 <div class="col-lg-7 border-end-lg border-gold pe-lg-5">
                     <div class="d-flex align-items-center gap-2 mb-3">
@@ -760,9 +861,9 @@
                                 <p class="text-secondary small mb-3 flex-grow-1 pairing-reason-text" style="font-size: 0.8rem; line-height: 1.6;">
                                     ${pair.harmonyReason}
                                 </p>
-                                <div class="d-flex justify-content-between align-items-center pt-2 border-top border-gold-subtle">
-                                    <span class="price-gold fw-bold product-price-val" data-raw-price="${pair.recommendedProduct.basePrice}" data-vnd="${pair.recommendedProduct.basePrice}"><fmt:formatNumber value="${pair.recommendedProduct.basePrice}" pattern="#,##0"/>₫</span>
-                                    <a href="${pageContext.request.contextPath}/menu/${pair.recommendedProduct.slug}" class="btn btn-outline-gold btn-sm rounded-2 px-3 py-1">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 border-top border-gold-subtle">
+                                    <span class="price-gold fw-bold product-price-val text-nowrap" data-raw-price="${pair.recommendedProduct.basePrice}" data-vnd="${pair.recommendedProduct.basePrice}"><fmt:formatNumber value="${pair.recommendedProduct.basePrice}" pattern="#,##0"/>₫</span>
+                                    <a href="${pageContext.request.contextPath}/menu/${pair.recommendedProduct.slug}" class="btn btn-outline-gold btn-sm rounded-2 px-3 py-1 text-nowrap">
                                         <i class="fa-solid fa-plus me-1"></i> <span data-i18n="detail.pairing_btn">Xem Món</span>
                                     </a>
                                 </div>
@@ -796,7 +897,7 @@
                     <h6 class="font-serif fw-bold text-gold mb-3" data-i18n="detail.reviews_sub">Chia Sẻ Cảm Nhận Của Bạn</h6>
                     <form id="reviewForm" onsubmit="submitReview(event)">
                         <div class="row g-3 mb-3">
-                            <div class="col-md-5 col-sm-6">
+                            <div class="col-lg-5 col-md-6">
                                 <label class="form-label small text-gold" data-i18n="detail.reviews_rating_label">Điểm đánh giá:</label>
                                 <select class="form-select form-control-luxury" id="reviewRating">
                                     <option value="5" data-i18n="detail.reviews_opt5">5 / 5 — Tuyệt hảo</option>
@@ -806,7 +907,7 @@
                                     <option value="1" data-i18n="detail.reviews_opt1">1 / 5 — Không đạt yêu cầu</option>
                                 </select>
                             </div>
-                            <div class="col-md-7 col-sm-6">
+                            <div class="col-lg-7 col-md-6">
                                 <label class="form-label small text-gold" data-i18n="detail.reviews_comment_label">Cảm nhận hương vị chi tiết:</label>
                                 <input type="text" class="form-control form-control-luxury" id="reviewComment" placeholder="Ví dụ: Vị chua thanh rất êm, hương cam thơm bừng khi mở nắp..." data-i18n-placeholder="detail.reviews_placeholder" required>
                             </div>
@@ -1038,13 +1139,16 @@
             })
             .then(res => res.json())
             .then(data => {
-                // Visual Feedback Toast
+                const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
+                const toastTitle = isEn ? 'Added to cart!' : 'Đã thêm vào giỏ hàng!';
+                const prodTitleEl = document.querySelector('h1.product-title-text');
+                const prodDisplay = prodTitleEl ? prodTitleEl.textContent.trim() : '${product.name}';
                 const toast = document.createElement('div');
-                toast.className = 'position-fixed bottom-4 end-4 p-3 bg-espresso border border-gold rounded-3 shadow-lg z-index-1050 text-gold d-flex align-items-center gap-3 animate-fade-in';
+                toast.className = 'position-fixed p-3 bg-espresso border border-gold rounded-3 shadow-lg text-gold d-flex align-items-center gap-3';
                 toast.style.zIndex = '9999';
                 toast.style.bottom = '24px';
                 toast.style.right = '24px';
-                toast.innerHTML = '<i class="fa-solid fa-circle-check fs-4"></i> <div><strong>Đã thêm vào giỏ hàng!</strong><div class="small text-secondary">${product.name} (x' + quantity + ')</div></div>';
+                toast.innerHTML = '<i class="fa-solid fa-circle-check fs-4"></i> <div><strong>' + toastTitle + '</strong><div class="small text-secondary">' + prodDisplay + ' (x' + quantity + ')</div></div>';
                 document.body.appendChild(toast);
 
                 setTimeout(() => {
@@ -1055,12 +1159,13 @@
             })
             .catch(e => {
                 console.warn('Cart sync note:', e);
+                const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
                 const toast = document.createElement('div');
-                toast.className = 'position-fixed bottom-4 end-4 p-3 bg-espresso border border-gold rounded-3 shadow-lg z-index-1050 text-gold d-flex align-items-center gap-3 animate-fade-in';
+                toast.className = 'position-fixed p-3 bg-espresso border border-gold rounded-3 shadow-lg text-gold d-flex align-items-center gap-3';
                 toast.style.zIndex = '9999';
                 toast.style.bottom = '24px';
                 toast.style.right = '24px';
-                toast.innerHTML = '<i class="fa-solid fa-circle-check fs-4"></i> <div><strong>Đã thêm vào giỏ hàng!</strong><div class="small text-secondary">${product.name} (x' + quantity + ')</div></div>';
+                toast.innerHTML = '<i class="fa-solid fa-circle-check fs-4"></i> <div><strong>' + (isEn ? 'Added to cart!' : 'Đã thêm vào giỏ hàng!') + '</strong><div class="small text-secondary">${product.name} (x' + quantity + ')</div></div>';
                 document.body.appendChild(toast);
                 setTimeout(() => toast.remove(), 3000);
             });

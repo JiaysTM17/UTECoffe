@@ -132,22 +132,22 @@
                             <button class="btn btn-dark-roast btn-sm border-gold text-gold dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
                                 <c:choose>
                                     <c:when test="${currentUser != null && currentUser.role.name == 'ROLE_ADMIN'}">
-                                        <span class="badge bg-danger text-white px-2 py-0.5 rounded-pill small fw-bold font-accent">ADMIN</span>
+                                        <span class="badge bg-danger text-white px-2 py-1 rounded-pill small fw-bold font-accent">ADMIN</span>
                                     </c:when>
                                     <c:when test="${currentUser != null && currentUser.role.name == 'ROLE_BARISTA'}">
-                                        <span class="badge bg-warning text-dark px-2 py-0.5 rounded-pill small fw-bold font-accent">BARISTA</span>
+                                        <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold font-accent">BARISTA</span>
                                     </c:when>
                                     <c:when test="${currentLoyaltyCard != null && currentLoyaltyCard.tier == 'DIAMOND'}">
-                                        <span class="badge px-2 py-0.5 rounded-pill small fw-bold font-accent text-dark" style="background: #b9f2ff;"><i class="fa-solid fa-crown me-1"></i>KIM CƯƠNG</span>
+                                        <span class="badge px-2 py-1 rounded-pill small fw-bold font-accent text-dark" style="background: #b9f2ff;"><i class="fa-solid fa-crown me-1"></i>KIM CƯƠNG</span>
                                     </c:when>
                                     <c:when test="${currentLoyaltyCard != null && currentLoyaltyCard.tier == 'GOLD'}">
-                                        <span class="badge px-2 py-0.5 rounded-pill small fw-bold font-accent text-dark" style="background: #ffd700;"><i class="fa-solid fa-gem me-1"></i>VÀNG</span>
+                                        <span class="badge px-2 py-1 rounded-pill small fw-bold font-accent text-dark" style="background: #ffd700;"><i class="fa-solid fa-gem me-1"></i>VÀNG</span>
                                     </c:when>
                                     <c:when test="${currentLoyaltyCard != null && currentLoyaltyCard.tier == 'SILVER'}">
-                                        <span class="badge px-2 py-0.5 rounded-pill small fw-bold font-accent text-dark" style="background: #c0c0c0;"><i class="fa-solid fa-medal me-1"></i>BẠC</span>
+                                        <span class="badge px-2 py-1 rounded-pill small fw-bold font-accent text-dark" style="background: #c0c0c0;"><i class="fa-solid fa-medal me-1"></i>BẠC</span>
                                     </c:when>
                                     <c:when test="${currentLoyaltyCard != null && currentLoyaltyCard.tier == 'BRONZE'}">
-                                        <span class="badge px-2 py-0.5 rounded-pill small fw-bold font-accent text-white" style="background: #cd7f32;"><i class="fa-solid fa-award me-1"></i>ĐỒNG</span>
+                                        <span class="badge px-2 py-1 rounded-pill small fw-bold font-accent text-white" style="background: #cd7f32;"><i class="fa-solid fa-award me-1"></i>ĐỒNG</span>
                                     </c:when>
                                     <c:otherwise>
                                         <i class="fa-solid fa-circle-user fa-lg"></i>
@@ -266,7 +266,7 @@
                 <div class="modal-header border-0 pb-0">
                     <div class="d-flex align-items-center gap-2">
                         <span class="badge bg-gold-gradient text-obsidian rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
-                            <i class="fa-solid fa-sparkles"></i>
+                            <i class="fa-solid fa-gem"></i>
                         </span>
                         <h5 class="modal-title font-serif text-gold-gradient fw-bold mb-0" id="inDevelopmentModalLabel" data-i18n="in_dev.title">Thông Báo Trải Nghiệm</h5>
                     </div>
@@ -304,18 +304,21 @@
             const titleEl = document.getElementById('inDevFeatureTitle');
             const descEl = document.getElementById('inDevFeatureDesc');
             
-            const channelNamesEn = {
+                const channelNamesEn = {
                 'Kênh Facebook Official': 'Official Facebook Channel',
                 'Kênh Instagram Official': 'Official Instagram Channel',
                 'Kênh TikTok Official': 'Official TikTok Channel',
-                'Kênh YouTube Roastery': 'Roastery YouTube Channel'
+                'Kênh YouTube Roastery': 'Roastery YouTube Channel',
+                'Khôi Phục Mật Khẩu': 'Password Recovery'
             };
             const displayFeature = (isEn && channelNamesEn[featureName]) ? channelNamesEn[featureName] : featureName;
 
             if (titleEl && featureName) {
                 titleEl.textContent = displayFeature + (isEn ? ' - Under Active Development' : ' - Đang Hoàn Thiện');
             }
-            if (descEl && customMessage) {
+            if (descEl && featureName === 'Khôi Phục Mật Khẩu' && isEn) {
+                descEl.innerHTML = 'Self-service email OTP password reset is currently being upgraded. For immediate password recovery assistance, please contact our 24/7 hotline at <strong>1900 2026</strong> or speak with our flagship branch concierge.';
+            } else if (descEl && customMessage) {
                 descEl.textContent = customMessage;
             } else if (descEl) {
                 if (isEn) {
