@@ -1,0 +1,22 @@
+name: UTECoffe Render Keep-Alive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Render backend directly
+        run: |
+          code=$(curl -sS -o /tmp/render-ping.txt -w "%{http_code}" --max-time 30 "https://utecoffe-platform.onrender.com/ping" || echo "000")
+          echo "Render /ping HTTP status: $code"
+          cat /tmp/render-ping.txt || true
+      - name: Ping Vercel keep-alive endpoint
+        run: |
+          code=$(curl -sS -o /tmp/vercel-ping.json -w "%{http_code}" --max-time 30 "https://utecoffe-platform.vercel.app/api/keep-alive" || echo "000")
+          echo "Vercel /api/keep-alive HTTP status: $code"
+          cat /tmp/vercel-ping.json || true
