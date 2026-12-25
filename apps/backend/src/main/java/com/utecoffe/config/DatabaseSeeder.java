@@ -5,6 +5,7 @@ import com.utecoffe.security.LoginPolicy;
 import com.utecoffe.enums.*;
 import com.utecoffe.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @Profile("!test")
@@ -92,16 +94,22 @@ public class DatabaseSeeder implements CommandLineRunner {
     @Autowired
     private LoginPolicy loginPolicy;
 
+    @Value("${app.quick-login.enabled:true}")
+    private boolean quickLoginEnabled = true;
+
     @Override
     public void run(String... args) throws Exception {
-        if (roleRepository.count() == 0) {
-            seedRolesAndUsers();
+        boolean seedShowcaseData = loginPolicy.demoEnabled() || quickLoginEnabled;
+        if (roleRepository.count() == 0 || (seedShowcaseData && userRepository.count() == 0)) {
+            seedRolesAndUsers(seedShowcaseData);
+        }
+        if (storeRepository.count() == 0) {
             seedStoresAndTables();
         }
         if (productRepository.count() < 36) {
             seedCatalogAndBOM();
         }
-        if (!loginPolicy.demoEnabled()) return;
+        if (!seedShowcaseData) return;
         if (couponRepository.count() == 0) {
             seedCoupons();
         }
@@ -112,81 +120,51 @@ public class DatabaseSeeder implements CommandLineRunner {
         log.info("UTECoffe Database status verified. Products in DB: {}", productRepository.count());
     }
 
-    private void seedRolesAndUsers() {
-        Role adminRole = roleRepository.save(Role.builder().name(RoleName.ROLE_ADMIN).description("Quan tri toan quyen").build());
-        Role managerRole = roleRepository.save(Role.builder().name(RoleName.ROLE_STORE_MANAGER).description("Quan ly chi nhanh").build());
-        Role baristaRole = roleRepository.save(Role.builder().name(RoleName.ROLE_BARISTA).description("Pha che KDS").build());
-        Role customerRole = roleRepository.save(Role.builder().name(RoleName.ROLE_CUSTOMER).description("Khach hang thanh vien").build());
+    private Role ensureRole(RoleName name, String description) {
+        return roleRepository.findByName(name)
+                .orElseGet(() -> roleRepository.save(Role.builder().name(name).description(description).build()));
+    }
 
-        if (!loginPolicy.demoEnabled()) return;
-        String defaultPass = passwordEncoder.encode(LoginPolicy.DEMO_PASSWORD);
+    private void saveUserIfMissing(String fullName, String email, String phoneNumber, String encodedPassword, Role role) {
+        if (userRepository.findByEmail(email).isEmpty()) {
+            userRepository.save(User.builder()
+                    .fullName(fullName)
+                    .email(email)
+                    .phoneNumber(phoneNumber)
+                    .passwordHash(encodedPassword)
+                    .role(role)
+                    .status(true)
+                    .build());
+        }
+    }
 
-        userRepository.save(User.builder()
-                .fullName("Quản Trị Viên UTECoffe")
-                .email("admin@utecoffe.vn")
-                .phoneNumber("0901234567")
-                .passwordHash(defaultPass)
-                .role(adminRole)
-                .status(true)
-                .build());
+    private void seedRolesAndUsers(boolean seedShowcaseData) {
+        Role adminRole = ensureRole(RoleName.ROLE_ADMIN, "Quan tri toan quyen");
+        Role managerRole = ensureRole(RoleName.ROLE_STORE_MANAGER, "Quan ly chi nhanh");
+        Role baristaRole = ensureRole(RoleName.ROLE_BARISTA, "Pha che KDS");
+        Role customerRole = ensureRole(RoleName.ROLE_CUSTOMER, "Khach hang thanh vien");
 
-        userRepository.save(User.builder()
-                .fullName("Quản Lý Chi Nhánh Thủ Đức")
-                .email("manager.thuduc@utecoffe.vn")
-                .phoneNumber("0901234999")
-                .passwordHash(defaultPass)
-                .role(managerRole)
-                .status(true)
-                .build());
+        if (!seedShowcaseData) return;
+        String initialSecret = loginPolicy.demoEnabled()
+                ? LoginPolicy.DEMO_PASSWORD
+                : (UUID.randomUUID() + "-" + UUID.randomUUID());
+        String defaultPass = passwordEncoder.encode(initialSecret);
 
-        userRepository.save(User.builder()
-                .fullName("Barista Trưởng Thủ Đức")
-                .email("barista.thuduc@utecoffe.vn")
-                .phoneNumber("0907654321")
-                .passwordHash(defaultPass)
-                .role(baristaRole)
-                .status(true)
-                .build());
+        saveUserIfMissing("Quản Trị Viên UTECoffe", "admin@utecoffe.vn", "0901234567", defaultPass, adminRole);
+        saveUserIfMissing("Quản Lý Chi Nhánh Thủ Đức", "manager.thuduc@utecoffe.vn", "0901234999", defaultPass, managerRole);
+        saveUserIfMissing("Barista Trưởng Thủ Đức", "barista.thuduc@utecoffe.vn", "0907654321", defaultPass, baristaRole);
 
         // 3 Khách Hàng Đặc Biệt với 3 Cấp Bậc Riêng Biệt:
         // 1. Nguyễn Thị Mai Phương - Hạng Đồng (Bronze)
-        userRepository.save(User.builder()
-                .fullName("Nguyễn Thị Mai Phương")
-                .email("phuong.bronze@utecoffe.vn")
-                .phoneNumber("0911223344")
-                .passwordHash(defaultPass)
-                .role(customerRole)
-                .status(true)
-                .build());
+        saveUserIfMissing("Nguyễn Thị Mai Phương", "phuong.bronze@utecoffe.vn", "0911223344", defaultPass, customerRole);
 
         // 2. Trần Quốc Bảo - Hạng Bạc (Silver)
-        userRepository.save(User.builder()
-                .fullName("Trần Quốc Bảo")
-                .email("bao.silver@utecoffe.vn")
-                .phoneNumber("0933445566")
-                .passwordHash(defaultPass)
-                .role(customerRole)
-                .status(true)
-                .build());
+        saveUserIfMissing("Trần Quốc Bảo", "bao.silver@utecoffe.vn", "0933445566", defaultPass, customerRole);
 
         // 3. Lê Hoàng Yến Vy - Hạng Kim Cương VIP (Diamond)
-        userRepository.save(User.builder()
-                .fullName("Lê Hoàng Yến Vy")
-                .email("vy.diamond@utecoffe.vn")
-                .phoneNumber("0977889900")
-                .passwordHash(defaultPass)
-                .role(customerRole)
-                .status(true)
-                .build());
+        saveUserIfMissing("Lê Hoàng Yến Vy", "vy.diamond@utecoffe.vn", "0977889900", defaultPass, customerRole);
 
-        userRepository.save(User.builder()
-                .fullName("Nguyễn Văn A (Khách Hàng)")
-                .email("khachhang@gmail.com")
-                .phoneNumber("0912345678")
-                .passwordHash(defaultPass)
-                .role(customerRole)
-                .status(true)
-                .build());
+        saveUserIfMissing("Nguyễn Văn A (Khách Hàng)", "khachhang@gmail.com", "0912345678", defaultPass, customerRole);
     }
 
     private void seedStoresAndTables() {

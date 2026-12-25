@@ -121,4 +121,15 @@ class SecurityAndCriticalFlowsIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
     }
+
+    @Test
+    void loginPageExposesQuickTrialOptionAndQuickLoginRequiresValidCsrf() throws Exception {
+        mockMvc.perform(get("/auth/login"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("quickLoginEnabled", true));
+
+        mockMvc.perform(post("/auth/quick-login")
+                        .param("account", "bronze"))
+                .andExpect(status().isForbidden());
+    }
 }

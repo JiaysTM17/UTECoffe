@@ -16,7 +16,13 @@ import com.utecoffe.service.VnPayService;
 import com.utecoffe.websocket.OrderNotificationService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
@@ -132,5 +138,47 @@ class EndToEndSyncAndAuthFlowTest {
                 "vnp_Amount", "INVALID"
         ), respVnpBad);
         assertEquals("/orders/tracking/UTE-261202-0077?payment=amount_mismatch", respVnpBad.getRedirectedUrl());
+    }
+
+    @Test
+    @DisplayName("MVC /auth/quick-login authenticates allowlisted trial roles and blocks unknown keys or disabled mode")
+    void testMvcQuickTrialLoginAllowlistAndDisabledGuard() {
+        try {
+            AuthMvcController controller = new AuthMvcController();
+            UserDetailsService uds = mock(UserDetailsService.class);
+            ReflectionTestUtils.setField(controller, "userDetailsService", uds);
+            ReflectionTestUtils.setField(controller, "quickLoginEnabled", true);
+
+            UserDetails bronzeUser = org.springframework.security.core.userdetails.User
+                    .withUsername("phuong.bronze@utecoffe.vn").password("unused").roles("CUSTOMER").build();
+            UserDetails baristaUser = org.springframework.security.core.userdetails.User
+                    .withUsername("barista.thuduc@utecoffe.vn").password("unused").roles("BARISTA").build();
+            UserDetails adminUser = org.springframework.security.core.userdetails.User
+                    .withUsername("admin@utecoffe.vn").password("unused").roles("ADMIN").build();
+
+            when(uds.loadUserByUsername("phuong.bronze@utecoffe.vn")).thenReturn(bronzeUser);
+            when(uds.loadUserByUsername("barista.thuduc@utecoffe.vn")).thenReturn(baristaUser);
+            when(uds.loadUserByUsername("admin@utecoffe.vn")).thenReturn(adminUser);
+
+            MockHttpServletRequest reqBronze = new MockHttpServletRequest();
+            MockHttpServletResponse respBronze = new MockHttpServletResponse();
+            assertEquals("redirect:/", controller.quickLogin("bronze", reqBronze, respBronze));
+            Object ctxObj = reqBronze.getSession(false).getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+            assertNotNull(ctxObj);
+            assertEquals("phuong.bronze@utecoffe.vn", ((SecurityContext) ctxObj).getAuthentication().getName());
+
+            assertEquals("redirect:/barista/kds", controller.quickLogin("barista", new MockHttpServletRequest(), new MockHttpServletResponse()));
+            assertEquals("redirect:/admin/dashboard", controller.quickLogin("admin", new MockHttpServletRequest(), new MockHttpServletResponse()));
+
+            // Unknown account key must be rejected cleanly
+            assertEquals("redirect:/auth/login?error=true", controller.quickLogin("hacker", new MockHttpServletRequest(), new MockHttpServletResponse()));
+            verify(uds, never()).loadUserByUsername("hacker");
+
+            // Disabled toggle rejects all quick login attempts
+            ReflectionTestUtils.setField(controller, "quickLoginEnabled", false);
+            assertEquals("redirect:/auth/login?error=true", controller.quickLogin("admin", new MockHttpServletRequest(), new MockHttpServletResponse()));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 }

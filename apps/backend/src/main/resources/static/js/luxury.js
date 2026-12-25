@@ -19,7 +19,7 @@
             // Top Announcement Bar
             'topbar.location': 'Flagship: 01 Võ Văn Ngân, TP. Thủ Đức, TP.HCM',
             'topbar.promo': 'Ưu đãi 20% đơn đầu tiên • Freeship toàn quốc từ 150.000₫',
-            'topbar.hours': '07:00 - 22:30',
+            'topbar.hours': '06:30 - 23:00',
             'topbar.hotline': 'Hotline: 1900 2026',
 
             // Navigation Menu
@@ -57,7 +57,7 @@
             'feat.subtitle': 'SIGNATURE SELECTION',
             'feat.title': 'Bộ Sưu Tập Mùa Thu Hoạch',
             'feat.view_all': 'Xem Toàn Bộ Thực Đơn',
-            'feat.add_cart': 'Thêm Giỏ Hàng',
+            'feat.add_cart': 'Chọn Món',
 
             // Footer
             'footer.desc': 'Thương hiệu chuỗi bán lẻ trà và cà phê đặc sản nguyên bản kết hợp mô hình thương mại đa kênh OMO hiện đại.',
@@ -73,7 +73,7 @@
             'menu.subtitle': 'BỘ SƯU TẬP HƯƠNG VỊ 2026',
             'menu.filter_all': 'Tất Cả Món',
             'menu.original_price': 'Giá nguyên bản:',
-            'menu.customize': 'Tùy Chỉnh',
+            'menu.customize': 'Tùy Chỉnh & Đặt',
             'terroir.coffee': 'Cao Nguyên Cầu Đất 1.600m',
             'terroir.tea': 'Trà Cổ Thụ & Sen Tây Hồ',
             'terroir.pastry': 'Bơ Pháp Elle & Vire 100%',
@@ -135,7 +135,7 @@
             'modal.tiers_desc': 'Thăng hạng tức thì theo điểm tích lũy trọn đời (1.000₫ thanh toán = 1 Điểm UTEClub)',
             'modal.tier_bronze_badge': 'HẠNG ĐỒNG',
             'modal.tier_bronze_pts': '0 - 499 pts',
-            'modal.tier_bronze_name': 'Thành Viên Khởi Đầu',
+            'modal.tier_bronze_name': 'Khởi Đầu Đồng',
             'modal.tier_bronze_desc': 'Kích hoạt ngay khi tạo tài khoản miễn phí tại UTECoffe.',
             'modal.tier_bronze_b1': 'Tặng Voucher 20% đơn hàng đầu tiên',
             'modal.tier_bronze_b2': 'Tích lũy 10% điểm cho mọi đơn hàng',
@@ -199,6 +199,15 @@
             'ute.row_croissant': 'Bánh ngọt thủ công miễn phí mỗi tuần',
             'ute.row_vip': 'Ưu tiên giữ chỗ phòng VIP Lounge',
             'ute.row_cupping': 'Tham gia Roastery Tour & Private Cupping',
+            'ute.cell_pts_rate': '(1k = 1đ)',
+            'ute.cell_off_10': 'Giảm 10%',
+            'ute.cell_off_15': 'Giảm 15%',
+            'ute.cell_off_20': 'Giảm 20%',
+            'ute.cell_sig': '01 Ly Signature',
+            'ute.cell_sig_pastry': '01 Ly Signature + Bánh',
+            'ute.cell_weekly_pastry': '01 Phần/tuần',
+            'ute.cell_priority_1': 'Ưu tiên số 1',
+            'ute.cell_vip_invite': 'Vé mời VIP',
             'ute.steps_tag': 'HƯỚNG DẪN THAM GIA',
             'ute.steps_title': '4 Bước Trở Thành Hội Viên UTEClub',
             'ute.step1_title': 'Đăng Ký Miễn Phí',
@@ -225,7 +234,9 @@
             // Menu Details & Callout
             'menu.hero_desc': 'Trải nghiệm những nốt hương tinh tuyển từ cao nguyên Cầu Đất 1.600m và đồi chè cổ thụ. Mỗi mẻ rang được các Master Roaster chế tác thủ công để tôn vinh sự nguyên bản.',
             'menu.search_placeholder': 'Tìm kiếm cà phê, trà hoa, cold brew, bánh mộc...',
-            'menu.taste_btn': '✨ Trải Nghiệm AI Cupping: Tìm Cà Phê Hợp Gu (Sensory Matcher)',
+            'menu.fuzzy_header': 'Gợi ý tìm kiếm phù hợp',
+            'menu.fuzzy_badge': 'Gợi ý',
+            'menu.taste_btn': 'Trải Nghiệm AI Cupping: Tìm Cà Phê Hợp Gu (Sensory Matcher)',
             'menu.taste_title': 'Định Hình Khẩu Vị Cảm Quan (Vector Space Model)',
             'menu.taste_subtitle': 'Thuật toán Cosine Similarity đối chiếu gu của bạn với thông số SCA Cupping của các mẻ rang đặc sản',
             'menu.taste_acidity': 'Độ Chua Thanh (Acidity)',
@@ -255,6 +266,7 @@
             'stores.btn_gps': 'Tìm Chi Nhánh Gần Nhất',
             'stores.open_now': 'Đang Mở Cửa',
             'stores.rating': '4.9 (420+ Đánh giá)',
+            'stores.reviews_label': 'Đánh giá',
             'stores.everyday': '(Mở cửa hàng ngày)',
             'stores.wifi': 'WiFi Tốc Độ Cao',
             'stores.parking': 'Giữ Xe Miễn Phí',
@@ -321,7 +333,16 @@
             'login.password_label': 'Mật Khẩu:',
             'login.forgot_password': 'Quên mật khẩu?',
             'login.btn_login': 'Đăng Nhập',
-            'login.quick_demo': 'Đăng Nhập Nhanh (Demo)',
+            'login.quick_demo': 'Tài Khoản Thử Nghiệm Nhanh',
+            'login.quick_one_click': '1-Click Trải Nghiệm',
+            'login.tier_bronze': 'ĐỒNG',
+            'login.tier_silver': 'BẠC',
+            'login.tier_diamond': 'KIM CƯƠNG',
+            'login.quick_bronze_desc': '120 điểm • Thành Viên Mới',
+            'login.quick_silver_desc': '850 điểm • Thân Thiết (Free Up-size T5)',
+            'login.quick_diamond_desc': '3.650 điểm • VIP (Giảm trực tiếp 15%)',
+            'login.quick_barista': 'Barista KDS',
+            'login.quick_admin': 'Quản Trị Admin',
             'login.no_account': 'Chưa có tài khoản thành viên?',
             'login.register_now': 'Đăng ký ngay',
 
@@ -429,15 +450,24 @@
             'cart.empty_title': 'Giỏ Hàng Của Bạn Đang Trống',
             'cart.empty_desc': 'Hãy khám phá thực đơn cà phê rang mộc thủ công và trà hoa tinh tuyển của UTECoffe để chọn cho mình thức uống ưng ý.',
             'cart.empty_btn': 'Khám Phá Thực Đơn Ngay',
+            'cart.sugar_unit': 'Đường',
+            'cart.ice_unit': 'Đá',
+            'cart.pairing_title': 'Gợi Ý Món Dùng Kèm Hoàn Hảo',
+            'cart.pairing_sub': 'Phổ biến cùng đơn hàng',
+            'cart.pairing_add': 'Thêm Nhanh',
+            'cart.voucher_wallet': 'Ví Voucher Của Bạn',
+            'cart.voucher_pick': 'Chọn mã',
+            'cart.voucher_placeholder': 'VD: DIAMOND15, FREESHIP',
+            'cart.remove_item': 'Xóa món',
 
             // Checkout Page
             'checkout.badge': 'BẢO MẬT & CHÍNH XÁC',
             'checkout.title': 'Xác Nhận Đơn Hàng',
             'checkout.desc': 'Quý khách vui lòng kiểm tra kỹ thông tin nhận hàng và phương thức thanh toán trước khi hoàn tất.',
             'checkout.step1': '1. Phương Thức Nhận Thức Uống',
-            'checkout.delivery': 'Giao Tận Nơi',
+            'checkout.delivery': 'GIAO TẬN NƠI',
             'checkout.delivery_hint': 'Siêu tốc 20 - 35 phút',
-            'checkout.takeaway': 'Lấy Tại Quán',
+            'checkout.takeaway': 'LẤY TẠI QUÁN',
             'checkout.takeaway_hint': 'Chuẩn bị sẵn không chờ',
             'checkout.store_label': 'Chi Nhánh Chế Biến Thức Uống:',
             'checkout.gps_btn': 'Định Vị Gần Nhất',
@@ -446,10 +476,210 @@
             'checkout.addr_label': 'Địa Chỉ Giao Tận Tay:',
             'checkout.shipper_hint': 'Shipper sẽ gọi điện trước khi giao 5 - 10 phút.',
             'checkout.note_label': 'Ghi Chú Cho Barista / Shipper:',
-            'checkout.step2': '2. Cổng Thanh Toán An Toàn',
+            'checkout.placeholder_name': 'Ví dụ: Nguyễn Văn An',
+            'checkout.placeholder_phone': 'Ví dụ: 0901234567',
+            'checkout.placeholder_addr': 'Số nhà, tên đường, phường/xã, quận/huyện...',
+            'checkout.placeholder_note': 'Ví dụ: Giao lên lầu 3, để đá riêng, ít ngọt...',
+            'checkout.step2': '2. Cổng Thanh Toán Bảo Mật',
+            'checkout.ssl_badge': 'Mã hóa SSL 256-bit',
+            'checkout.pay_vietqr_title': 'Chuyển Khoản Ngân Hàng (VietQR Động)',
+            'checkout.recommended': 'Khuyên dùng',
+            'checkout.pay_vietqr_desc': 'Hệ thống tự động sinh mã QR đúng số tiền và nội dung đơn. Xác thực giao dịch tự động trong 3 giây.',
+            'checkout.pay_vnpay_title': 'Cổng VNPay-QR Trực Tiếp',
+            'checkout.no_redirect': 'Không chuyển hướng',
+            'checkout.pay_vnpay_desc': 'Mở ứng dụng ngân hàng quét mã thanh toán an toàn trực tiếp trên giao diện UTECoffe.',
+            'checkout.pay_momo_title': 'Ví Điện Tử MoMo QR',
+            'checkout.pay_momo_desc': 'Quét mã QR động qua ứng dụng MoMo, thanh toán tức thì và tích lũy điểm thưởng.',
+            'checkout.pay_cod_title': 'Tiền Mặt Khi Nhận Hàng (COD)',
+            'checkout.pay_cod_desc': 'Thanh toán tiền mặt trực tiếp cho nhân viên giao hàng khi nhận thức uống tận tay.',
+            'checkout.order_title': 'Đơn Hàng Thưởng Thức',
+            'checkout.submit_btn': 'Xác Nhận & Đặt Hàng',
+            'checkout.terms_prefix': 'Bằng việc bấm đặt hàng, quý khách đồng ý với',
+            'checkout.terms_link': 'Điều khoản dịch vụ',
+            'checkout.guarantee_title': 'Cam Kết Hương Vị Nghệ Nhân',
+            'checkout.g1': '100% Cà phê Arabica Cầu Đất rang mộc thủ công, chiết xuất tươi mới ngay khi có đơn.',
+            'checkout.g2': 'Đóng gói túi cách nhiệt chuyên dụng, đá viên để riêng bảo toàn độ đậm vị.',
+            'checkout.g3_prefix': 'Hotline Barista hỗ trợ nhanh:',
+
+            // Policy, Profile & Error Pages
+            'policy.refund_bc': 'Chính Sách Đổi Trả & Bồi Hoàn',
+            'policy.refund_title': 'Chính Sách Bồi Hoàn & Đổi Trả',
+            'policy.refund_sub': 'Cam Kết Chất Lượng Đỉnh Cao Từ UTECoffe Artisanal Roasters',
+            'policy.refund_s1_t': '1. Cam Kết Trải Nghiệm Hoàn Mỹ',
+            'policy.refund_s1_p': 'Tại UTECoffe, sự hài lòng trọn vẹn của bạn là tôn chỉ cao nhất. Nếu món nước hay bánh thủ công không đạt chuẩn chất lượng cam kết (độ chua, ngọt, nhiệt độ hoặc sai lệch so với đơn đặt), chúng tôi sẵn sàng pha chế lại ngay lập tức tại quầy hoặc bồi hoàn 100% giá trị đơn hàng.',
+            'policy.refund_s2_t': '2. Các Trường Hợp Được Bồi Hoàn / Đổi Món',
+            'policy.refund_s2_1': 'Sự cố vận chuyển giao hàng: Thức uống bị nghiêng đổ, rách seal bảo quản hoặc nguội/tan đá do giao chậm quá 30 phút.',
+            'policy.refund_s2_2': 'Sai sót đơn hàng: Quầy bar chuẩn bị sai kích cỡ (Size), sai loại sữa hạt/sữa tươi hoặc thiếu topping đã thanh toán.',
+            'policy.refund_s2_3': 'Chất lượng hạt đặc sản: Hương vị chiết xuất không đạt điểm Cupping 85+ SCA như cam kết.',
+            'policy.refund_s3_t': '3. Hình Thức & Thời Gian Hoàn Tiền',
+            'policy.refund_s3_p': 'Hoàn điểm UTEClub tức thì: Điểm thưởng tích lũy tương đương 100% giá trị đơn được hoàn trực tiếp vào tài khoản hội viên trong vòng 15 phút. Chuyển khoản VietQR / MoMo: Hoàn trả về tài khoản thanh toán ban đầu trong vòng 24 - 48 giờ làm việc.',
+            'policy.refund_s4_t': '4. Kênh Tiếp Nhận Khiếu Nại',
+            'policy.refund_s4_p': 'Quý khách chỉ cần thông báo cho Barista tại quầy hoặc chụp ảnh gửi về Hotline CSKH: 1900 2026 hoặc Email: cskh@utecoffe.vn. Đội ngũ quản lý sẽ xử lý thỏa đáng ngay lập tức.',
+            'policy.refund_cta': 'Quay Lại Đặt Món',
+            'policy.terms_bc': 'Điều Khoản Dịch Vụ & Bảo Mật',
+            'policy.terms_title': 'Điều Khoản Dịch Vụ & Bảo Mật',
+            'policy.terms_sub': 'Quy Định Sử Dụng Hệ Thống UTECoffe Platform',
+            'policy.terms_s1_t': '1. Điều Khoản Đặt Hàng & Giữ Chỗ',
+            'policy.terms_s1_p': 'Hệ thống đặt bàn trực tuyến và đặt món mang về của UTECoffe phục vụ tất cả khách hàng yêu thích cà phê đặc sản tại 3 chi nhánh Flagship (Thủ Đức, Quận 1, Bình Thạnh). Thời gian giữ chỗ đặt trước tối đa 15 phút so với giờ hẹn để đảm bảo phục vụ các khách hàng tiếp theo.',
+            'policy.terms_s2_t': '2. Chính Sách Tích Lũy Điểm UTEClub',
+            'policy.terms_s2_p': 'Mỗi 1.000 VNĐ chi tiêu tương ứng với 1 điểm thưởng UTEClub. Điểm tích lũy có giá trị xét hạng thành viên (Đồng, Bạc, Vàng, Kim Cương) và không có giá trị quy đổi thành tiền mặt trực tiếp mà được sử dụng để đổi voucher, quà tặng sinh nhật và các đặc quyền hội viên.',
+            'policy.terms_s3_t': '3. Cam Kết Bảo Mật Thông Tin Khách Hàng',
+            'policy.terms_s3_p': 'Toàn bộ dữ liệu cá nhân bao gồm họ tên, số điện thoại, địa chỉ nhận hàng và lịch sử giao dịch được mã hóa theo tiêu chuẩn an toàn bảo mật, tuyệt đối không chia sẻ cho bên thứ ba ngoại trừ đối tác vận chuyển phục vụ đơn hàng của bạn.',
+            'policy.terms_s4_t': '4. Bản Quyền Hình Ảnh & Thương Hiệu',
+            'policy.terms_s4_p': 'Thương hiệu UTECoffe, biểu tượng giọt cà phê hoàng kim và các tài liệu công thức SOP thuộc bản quyền sở hữu của chuỗi cà phê đặc sản UTECoffe. Mọi hành vi sao chép không xin phép đều bị nghiêm cấm.',
+            'policy.terms_cta': 'Khám Phá Thực Đơn',
+            'profile.badge': 'ĐẶC QUYỀN HỘI VIÊN CAO CẤP',
+            'profile.title': 'Hồ Sơ UTEClub & Tích Điểm',
+            'profile.desc': 'Tận hưởng những ưu đãi độc quyền, nâng hạng thẻ và đổi quà thưởng thức từ điểm tích lũy của bạn.',
+            'profile.points_label': 'Điểm Tích Lũy:',
+            'profile.tab_orders': 'Lịch Sử Đơn Hàng',
+            'profile.tab_points': 'Lịch Sử Tích Điểm UTEClub',
+            'err404.heading': 'Rất Tiếc, Trang Này Không Tồn Tại',
+            'err404.desc': 'Trang bạn đang tìm kiếm có thể đã bị xóa hoặc đường dẫn không chính xác.',
+            'err403.heading': 'Quyền Truy Cập Bị Giới Hạn',
+            'err403.desc': 'Tài khoản của bạn không có đủ đặc quyền truy cập vào phân hệ này.',
+            'err500.heading': 'Hệ Thống Đang Bảo Trì Nâng Cấp',
+            'err500.desc': 'Hệ thống đang được cân chỉnh để phục vụ trải nghiệm tốt nhất. Vui lòng thử lại sau.',
+            'err.home_btn': 'Về Trang Chủ',
+            'err.menu_btn': 'Khám Phá Thực Đơn',
 
             // Detail Page
             'detail.terroir_title': 'Hồ Sơ Hương Vị & Xuất Xứ (Terroir)',
+            'detail.terroir_region_label': 'Vùng trồng / Xuất xứ:',
+            'detail.terroir_region_val': 'Cầu Đất Terroir (1.600m)',
+            'detail.terroir_process_label': 'Phương pháp sơ chế:',
+            'detail.terroir_roast_label': 'Mức độ rang:',
+            'detail.terroir_tea_region_label': 'Vùng đồi chè:',
+            'detail.terroir_tea_ferment_label': 'Phương pháp lên men:',
+            'detail.terroir_tea_dry_label': 'Công nghệ sấy:',
+            'detail.terroir_pastry_ing_label': 'Nguyên liệu hảo hạng:',
+            'detail.terroir_pastry_ferment_label': 'Phương pháp ủ bột:',
+            'detail.terroir_pastry_bake_label': 'Kỹ thuật nướng:',
+            'detail.taste_body': 'Độ đậm đà (Body):',
+            'detail.taste_aroma': 'Hương thơm nồng nàn (Aroma):',
+            'detail.taste_acid': 'Độ chua thanh hoa quả (Acidity):',
+            'detail.taste_after': 'Hậu vị ngọt sâu (Aftertaste):',
+            'detail.note_caramel': '🍂 Caramel nướng',
+            'detail.note_orange': '🍊 Cam vàng Sunkist',
+            'detail.note_choco': '🍫 Socola đen',
+            'detail.note_honey': '🍯 Mật ong dại',
+            'detail.reviews_unit': 'đánh giá',
+            'detail.available': 'Sẵn Sàng Phục Vụ',
+            'detail.available_pastry': 'Nướng Tươi Mỗi Sáng',
+            'detail.pastry_flaky': 'Độ Giòn Vỏ Bánh (Flakiness):',
+            'detail.pastry_butter': 'Độ Béo Bơ Pháp (Richness):',
+            'detail.pastry_sweet': 'Vị Ngọt Thanh (Sweetness):',
+            'detail.pastry_finish': 'Hậu Vị Bơ Sữa (Finish):',
+            'detail.pastry_note1': '🥐 Bơ Pháp Elle & Vire',
+            'detail.pastry_note2': '🌾 Ủ men tự nhiên 24h',
+            'detail.pastry_note3': '🍫 Socola & Phô mai Âu',
+            'detail.pastry_note4': '🔥 Nướng mới mỗi sáng',
+            'detail.tea_crisp': 'Độ Thanh Mát (Crispness):',
+            'detail.tea_floral': 'Hương Hoa Tự Nhiên (Aroma):',
+            'detail.tea_tannin': 'Vị Chát Dịu (Gentle Tannin):',
+            'detail.tea_note1': '🍵 Trà Cổ Thụ Tuyết Shan',
+            'detail.tea_note2': '🌸 Sen Tây Hồ & Nhài',
+            'detail.tea_note3': '🍊 Trái cây tươi theo mùa',
+            'customizer.size_m_coffee': 'Size M (Grande) +10k',
+            'customizer.size_l_coffee': 'Size L (Venti) +18k',
+            'customizer.size_l_tea': 'Size L (Venti) +10k',
+            'customizer.milk_none': 'Trà Nguyên Bản (Không Sữa)',
+            'customizer.pack_1': '1 Chiếc (Nguyên Bản)',
+            'customizer.pack_2': 'Hộp Quà 2 Chiếc +35k',
+            'customizer.pack_4': 'Hộp Sang Trọng 4 Chiếc +90k',
+            'customizer.serve_hot': 'Làm Nóng Giòn Lại',
+            'customizer.serve_cold': 'Dùng Lạnh Tủ Mát',
+            'customizer.serve_room': 'Nhiệt Độ Phòng',
+            'customizer.ptop_choco': 'Sốt Socola Bỉ (+10k)',
+            'customizer.ptop_berry': 'Mứt Dâu Rừng (+10k)',
+            'customizer.ptop_cream': 'Kem Tươi Whipping (+10k)',
+            'customizer.ptop_gelato': 'Viên Gelato Vani (+15k)',
+            'customizer.pastry_note': 'Bánh thủ công nướng tươi mới mỗi sáng từ bơ Pháp thượng hạng Elle & Vire. Không chất bảo quản.',
+            'customizer.ttop_oolong': 'Trân Châu Oolong (+8k)',
+            'customizer.ttop_aloe': 'Thạch Nha Đam (+8k)',
+            'customizer.ttop_lotus': 'Hạt Sen Tây Hồ (+10k)',
+            'customizer.ttop_jasmine': 'Thạch Hoa Nhài (+8k)',
+            'detail.price_label': 'Giá Thưởng Thức:',
+            'detail.club_earn': 'Tích +10% Điểm Thẻ UTEClub',
+            'detail.guarantee_pure': '100% Nguyên Liệu Tuyển Chọn',
+            'detail.guarantee_fresh': 'Pha Chế Thủ Công Tươi Mới',
+            'detail.guarantee_delivery': 'Giao Siêu Tốc Giữ Nhiệt 30\'',
+            'detail.story_title': 'Câu Chuyện Nghệ Nhân & Nguồn Cảm Hứng',
+            'detail.story_hl1_title': 'Kiểm Soát Chuẩn Mực',
+            'detail.story_hl1_desc': 'Nhiệt độ nước và áp suất pha chế được căn chỉnh vi mô tới từng giây để bộc lộ tầng hương cao nhất.',
+            'detail.story_hl2_title': 'Nguyên Liệu Độc Bản',
+            'detail.story_hl2_desc': 'Nguồn nông sản và trái cây địa phương đạt chuẩn canh tác hữu cơ bền vững, không hóa chất.',
+            'detail.allergen_coffee_caffeine': 'Chứa Caffeine Tự Nhiên',
+            'detail.allergen_coffee_vegan': 'Thuần Thực Vật (Black Coffee)',
+            'detail.allergen_coffee_dairy': 'Chứa Lactose (Đổi Yến Mạch Được)',
+            'detail.allergen_coffee_egg': 'Chứa Lòng Đỏ Trứng Gà',
+            'detail.allergen_coffee_pure': 'Không Phẩm Màu & Hương Liệu',
+            'detail.allergen_tea_nocaf': '100% Caffeine-Free (Không Caffeine)',
+            'detail.allergen_tea_lowcaf': 'Caffeine Thấp (Thanh Lọc)',
+            'detail.allergen_tea_dairy': 'Chứa Sữa & Kem Phô Mai',
+            'detail.allergen_tea_vegan': 'Thuần Chay (Vegan Friendly)',
+            'detail.allergen_tea_fruit': '100% Trái Cây Tự Nhiên',
+            'detail.allergen_pastry_gluten': 'Chứa Gluten (Bột Mì)',
+            'detail.allergen_pastry_dairy': 'Chứa Sữa & Bơ Pháp (Dairy)',
+            'detail.allergen_pastry_egg': 'Có Trứng Thanh Trùng',
+            'detail.allergen_pastry_notrans': '0% Mỡ Trừ (Trans-Fat)',
+            'detail.ing_coffee_1': '100% Hạt cà phê Specialty Arabica & Robusta hái chín từ thổ nhưỡng Cầu Đất (1.600m).',
+            'detail.ing_coffee_2': 'Nước khoáng tinh khiết tiêu chuẩn Specialty Coffee Association (SCA).',
+            'detail.ing_coffee_3': 'Sữa tươi thanh trùng Đà Lạt Milk nguyên kem (hoặc sữa yến mạch Oatly Thụy Điển thuần chay).',
+            'detail.ing_coffee_4': 'Nguyên liệu phụ trợ tự nhiên: muối biển hầm caramel, nước cốt dừa Bến Tre tươi, trứng gà sạch.',
+            'detail.ing_tea_1': 'Lá trà búp thượng hạng (Oolong nướng Mộc Châu, Trà hoa sen Tây Hồ, Trà nhài hữu cơ).',
+            'detail.ing_tea_2': 'Trái cây tươi dầm nguyên chất (bưởi hồng Ruby, dâu tây Đà Lạt, đào, vải, mãng cầu).',
+            'detail.ing_tea_3': 'Mật ong hoa rừng tự nhiên và nước khoáng tinh lọc đa tầng.',
+            'detail.ing_tea_4': 'Lớp foam béo ngậy chế tác từ kem tươi phô mai tiệt trùng (với các dòng Macchiato).',
+            'detail.ing_pastry_1': 'Bột lúa mì chuyên dụng cho bánh nướng thủ công.',
+            'detail.ing_pastry_2': '100% Bơ lạt tinh khiết Elle & Vire cao cấp từ vùng Normandy (Pháp).',
+            'detail.ing_pastry_3': 'Đường mía tự nhiên, men sống tự nhiên ủ men chậm, muối biển tinh khiết.',
+            'detail.ing_pastry_4': 'Tùy món: Socola Bỉ nguyên chất, phô mai Cheddar/Mascarpone, dâu tây hoặc thịt nguội Jambon.',
+            'detail.pairing_match_word': 'Hòa Hợp',
+            'detail.heritage_badge': 'Heritage & Craft',
+            'detail.heritage_sub': '• Tuyệt Phẩm Chế Tác Độc Bản',
+            'detail.safety_badge': 'An Toàn & Sức Khỏe',
+            'detail.allergen_title': 'Thành Phần & Lưu Ý Dị Ứng',
+            'detail.allergen_intro': 'UTECoffe luôn tôn trọng quyền được biết và sự an toàn sức khỏe của quý khách. Dưới đây là thông tin về các nhóm nguyên liệu cốt lõi và cảnh báo dị ứng thực phẩm:',
+            'detail.ingredients_title': 'Nhóm Nguyên Liệu Chính:',
+            'detail.advisory_title': 'Khuyến Nghị Dành Cho Khách Hàng:',
+            'detail.advisory_desc': 'Nếu quý khách có tiền sử dị ứng nghiêm trọng với sữa bò (Lactose), gluten lúa mì, trứng hoặc các loại hạt dinh dưỡng, vui lòng thông báo cho Barista hoặc lựa chọn phiên bản sữa yến mạch thuần chay trong mục Tùy Chỉnh phía trên.',
+            'detail.pairing_badge': 'Nghệ Thuật Ghép Vị Thượng Hạng',
+            'detail.pairing_title': 'Gợi Ý Kết Hợp Hoàn Hảo (Artisanal Flavor Pairing)',
+            'detail.pairing_sub': 'Các chuyên gia pha chế UTECoffe đề xuất món dùng kèm tối ưu nhất để bùng nổ trọn vẹn tầng hương Terroir.',
+            'detail.pairing_btn': 'Xem Món',
+            'detail.reviews_title': 'Cảm Nhận Từ Khách Hàng Thưởng Thức',
+            'detail.reviews_basis': 'Xếp hạng dựa trên trải nghiệm thực tế',
+            'detail.reviews_sub': 'Chia Sẻ Cảm Nhận Của Bạn',
+            'detail.reviews_rating_label': 'Điểm đánh giá:',
+            'detail.reviews_comment_label': 'Cảm nhận hương vị chi tiết:',
+            'detail.reviews_placeholder': 'Ví dụ: Vị chua thanh rất êm, hương cam thơm bừng khi mở nắp...',
+            'detail.reviews_opt5': '5 / 5 — Tuyệt hảo',
+            'detail.reviews_opt4': '4 / 5 — Hài lòng',
+            'detail.reviews_opt3': '3 / 5 — Bình thường',
+            'detail.reviews_opt2': '2 / 5 — Chưa hài lòng',
+            'detail.reviews_opt1': '1 / 5 — Không đạt yêu cầu',
+            'detail.reviews_submit': 'Gửi Đánh Giá Hương Vị',
+            'detail.badge_expert': 'Chuyên Gia Cà Phê',
+            'detail.badge_diamond': 'Hội Viên Kim Cương',
+            'detail.badge_verified': 'Khách Đã Mua',
+            'customizer.ice_hot': 'Uống Nóng',
+            'customizer.ice_none': 'Không Đá',
+            'customizer.ice_30': '30% Đá',
+            'customizer.ice_70': '70% Đá',
+            'customizer.ice_100': '100% Đá',
+            'customizer.sugar_100': '100% Chuẩn',
+            'customizer.sugar_70': '70% Ngọt Vừa',
+            'customizer.sugar_30': '30% Ít Ngọt',
+            'customizer.sugar_0': '0% Không Đường',
+            'customizer.milk_fresh': 'Sữa Đà Lạt (Mặc Định)',
+            'customizer.milk_oat': 'Sữa Yến Mạch Oatly (+12k)',
+            'customizer.milk_almond': 'Sữa Hạnh Nhân (+12k)',
+            'customizer.top_jelly': 'Thạch Cà Phê (+8k)',
+            'customizer.top_cheese': 'Kem Cheese Macchiato (+12k)',
+            'customizer.top_pearl': 'Trân Châu Trắng (+8k)',
+            'customizer.top_shot': 'Extra Double Shot (+15k)',
+            'login.placeholder_email': 'Email hoặc số điện thoại',
 
             // In Development Modal
             'in_dev.title': 'Thông Báo Trải Nghiệm',
@@ -461,8 +691,8 @@
         en: {
             // Top Announcement Bar
             'topbar.location': 'Flagship: 01 Vo Van Ngan, Thu Duc City, HCMC',
-            'topbar.promo': '20% off first order • Free shipping nationwide over 150,000₫',
-            'topbar.hours': '07:00 AM - 10:30 PM',
+            'topbar.promo': '20% off first order • Free shipping nationwide over $6.10',
+            'topbar.hours': '06:30 AM - 11:00 PM',
             'topbar.hotline': 'Hotline: 1900 2026',
 
             // Navigation Menu
@@ -500,7 +730,7 @@
             'feat.subtitle': 'SIGNATURE SELECTION',
             'feat.title': 'Harvest Micro-Lot Series',
             'feat.view_all': 'View Full Menu',
-            'feat.add_cart': 'Add to Cart',
+            'feat.add_cart': 'Select Item',
 
             // Footer
             'footer.desc': 'Artisanal specialty coffee & tea roastery with integrated Online-Merge-Offline (OMO) omnichannel experience.',
@@ -516,7 +746,7 @@
             'menu.subtitle': '2026 FLAVOR SELECTION',
             'menu.filter_all': 'All Items',
             'menu.original_price': 'Original Price:',
-            'menu.customize': 'Customize',
+            'menu.customize': 'Customize & Order',
             'terroir.coffee': 'Cau Dat Highlands 1,600m',
             'terroir.tea': 'Ancient Camellia & Tay Ho Lotus',
             'terroir.pastry': '100% French Elle & Vire Butter',
@@ -642,6 +872,15 @@
             'ute.row_croissant': 'Weekly Free Artisan Croissant',
             'ute.row_vip': 'VIP Lounge Reservation Priority',
             'ute.row_cupping': 'Private Cupping & Roastery Tour',
+            'ute.cell_pts_rate': '(1pt / 1k₫)',
+            'ute.cell_off_10': '10% Off',
+            'ute.cell_off_15': '15% Off',
+            'ute.cell_off_20': '20% Off',
+            'ute.cell_sig': '01 Signature Cup',
+            'ute.cell_sig_pastry': '01 Cup + Pastry',
+            'ute.cell_weekly_pastry': '01 Pastry / week',
+            'ute.cell_priority_1': '#1 Priority',
+            'ute.cell_vip_invite': 'VIP Invite',
             'ute.steps_tag': 'HOW TO JOIN',
             'ute.steps_title': '4 Steps to Join UTEClub',
             'ute.step1_title': 'Free Registration',
@@ -668,7 +907,9 @@
             // Menu Details & Callout
             'menu.hero_desc': 'Savor exquisite flavor profiles from 1,600m Cau Dat highlands and ancient tea estates. Each batch is micro-roasted by Master Roasters to honor its terroir.',
             'menu.search_placeholder': 'Search specialty coffee, artisan tea, cold brew, pastries...',
-            'menu.taste_btn': '✨ AI Cupping Experience: Find Your Coffee Match (Sensory Matcher)',
+            'menu.fuzzy_header': 'Smart Search Suggestions',
+            'menu.fuzzy_badge': 'Match',
+            'menu.taste_btn': 'AI Cupping Experience: Find Your Coffee Match (Sensory Matcher)',
             'menu.taste_title': 'Sensory Flavor Profiling (Vector Space Model)',
             'menu.taste_subtitle': 'Cosine Similarity algorithm matches your palate against SCA Cupping specs of artisanal micro-lots',
             'menu.taste_acidity': 'Acidity & Brightness',
@@ -698,6 +939,7 @@
             'stores.btn_gps': 'Find Nearest Roastery',
             'stores.open_now': 'Open Now',
             'stores.rating': '4.9 (420+ Reviews)',
+            'stores.reviews_label': 'Reviews',
             'stores.everyday': '(Open Daily)',
             'stores.wifi': 'High-Speed WiFi',
             'stores.parking': 'Complimentary Parking',
@@ -840,9 +1082,18 @@
             'cart.empty_title': 'Your Cart is Currently Empty',
             'cart.empty_desc': 'Explore our specialty coffee and artisan tea menu to find your perfect cup.',
             'cart.empty_btn': 'Explore Menu Now',
-            'cart.freeship_notice': 'Orders from 150,000₫ qualify for FREE NATIONWIDE SHIPPING',
+            'cart.freeship_notice': 'Orders from $6.10 qualify for FREE NATIONWIDE SHIPPING',
             'cart.freeship_badge': 'FREESHIP',
             'cart.free_text': 'Free',
+            'cart.sugar_unit': 'Sugar',
+            'cart.ice_unit': 'Ice',
+            'cart.pairing_title': 'Perfect Artisanal Pairings',
+            'cart.pairing_sub': 'Popular add-ons',
+            'cart.pairing_add': 'Quick Add',
+            'cart.voucher_wallet': 'Your Voucher Wallet',
+            'cart.voucher_pick': 'Select code',
+            'cart.voucher_placeholder': 'e.g., DIAMOND15, FREESHIP',
+            'cart.remove_item': 'Remove item',
 
             // Login Page
             'login.title': 'Welcome Back',
@@ -850,11 +1101,20 @@
             'login.error': 'Invalid email or password!',
             'login.logout_msg': 'You have been securely signed out.',
             'login.email_label': 'Email or Phone Number:',
-            'login.placeholder_email': 'admin@utecoffe.vn',
+            'login.placeholder_email': 'Email or phone number',
             'login.password_label': 'Password:',
             'login.forgot_password': 'Forgot password?',
             'login.btn_login': 'Sign In',
-            'login.quick_demo': 'Quick Demo Sign In',
+            'login.quick_demo': 'Quick Trial Accounts',
+            'login.quick_one_click': '1-Click Sign In',
+            'login.tier_bronze': 'BRONZE',
+            'login.tier_silver': 'SILVER',
+            'login.tier_diamond': 'DIAMOND',
+            'login.quick_bronze_desc': '120 pts • New Member',
+            'login.quick_silver_desc': '850 pts • Silver (Thu Free Up-size)',
+            'login.quick_diamond_desc': '3,650 pts • VIP (15% Instant Off)',
+            'login.quick_barista': 'Barista KDS',
+            'login.quick_admin': 'Admin Console',
             'login.no_account': 'Don\'t have an account yet?',
             'login.register_now': 'Register now',
 
@@ -876,9 +1136,9 @@
             'checkout.title': 'Order Confirmation',
             'checkout.desc': 'Please review your delivery details and preferred payment method before finalizing.',
             'checkout.step1': '1. Fulfillment Method',
-            'checkout.delivery': 'Delivery',
+            'checkout.delivery': 'DELIVERY',
             'checkout.delivery_hint': 'Express 20 - 35 mins',
-            'checkout.takeaway': 'Pick-up in Store',
+            'checkout.takeaway': 'PICK UP IN STORE',
             'checkout.takeaway_hint': 'Ready on arrival, zero waiting',
             'checkout.store_label': 'Roastery Processing Branch:',
             'checkout.gps_btn': 'Detect Nearest Branch',
@@ -887,10 +1147,209 @@
             'checkout.addr_label': 'Delivery Address:',
             'checkout.shipper_hint': 'Courier will call 5 - 10 minutes prior to delivery.',
             'checkout.note_label': 'Notes for Barista / Shipper:',
+            'checkout.placeholder_name': 'e.g., John Nguyen',
+            'checkout.placeholder_phone': 'e.g., 0901234567',
+            'checkout.placeholder_addr': 'Street address, ward, district...',
+            'checkout.placeholder_note': 'e.g., Gate floor 3, ice on the side, less sweet...',
             'checkout.step2': '2. Secure Payment Gateway',
+            'checkout.ssl_badge': '256-bit SSL Encrypted',
+            'checkout.pay_vietqr_title': 'Bank Transfer (Dynamic VietQR)',
+            'checkout.recommended': 'Recommended',
+            'checkout.pay_vietqr_desc': 'Automatically generates an exact-amount QR code with order memo. Confirmed in ~3 seconds.',
+            'checkout.pay_vnpay_title': 'VNPay-QR Direct Gateway',
+            'checkout.no_redirect': 'In-page QR',
+            'checkout.pay_vnpay_desc': 'Scan safely via your banking app directly inside UTECoffe without leaving checkout.',
+            'checkout.pay_momo_title': 'MoMo E-Wallet QR',
+            'checkout.pay_momo_desc': 'Instant MoMo QR checkout with automatic UTEClub loyalty point accumulation.',
+            'checkout.pay_cod_title': 'Cash on Delivery (COD)',
+            'checkout.pay_cod_desc': 'Pay in cash directly to our courier upon receiving your handcrafted order.',
+            'checkout.order_title': 'Your Tasting Order',
+            'checkout.submit_btn': 'Confirm & Place Order',
+            'checkout.terms_prefix': 'By placing this order, you agree to our',
+            'checkout.terms_link': 'Terms of Service',
+            'checkout.guarantee_title': 'Artisanal Quality Guarantee',
+            'checkout.g1': '100% micro-roasted Cau Dat Arabica beans brewed fresh to order.',
+            'checkout.g2': 'Insulated packaging with ice packed separately to preserve balance.',
+            'checkout.g3_prefix': 'Barista support hotline:',
+
+            // Policy, Profile & Error Pages
+            'policy.refund_bc': 'Refund & Return Policy',
+            'policy.refund_title': 'Refund & Return Policy',
+            'policy.refund_sub': 'Our Uncompromising Quality Promise from UTECoffe Artisanal Roasters',
+            'policy.refund_s1_t': '1. Seamless Tasting Experience Promise',
+            'policy.refund_s1_p': 'At UTECoffe, your complete satisfaction is paramount. If any handcrafted beverage or artisan pastry fails to meet our quality standards (temperature, balance, sweetness, or accuracy), we will gladly remake it immediately or refund 100% of the item value.',
+            'policy.refund_s2_t': '2. Eligible Cases for Exchange or Refund',
+            'policy.refund_s2_1': 'Delivery Incidents: Spilled drinks, damaged safety seals, or melted ice caused by delays exceeding 30 minutes.',
+            'policy.refund_s2_2': 'Order Discrepancies: Incorrect size, wrong milk choice (oat/dairy), or missing paid toppings.',
+            'policy.refund_s2_3': 'Specialty Bean Quality: Extraction failing to deliver our 85+ SCA sensory cupping profile.',
+            'policy.refund_s3_t': '3. Refund Methods & Processing Time',
+            'policy.refund_s3_p': 'Instant UTEClub Points: 100% equivalent value credited within 15 minutes. VietQR / MoMo Bank Transfer: Returned to the original payment account within 24–48 business hours.',
+            'policy.refund_s4_t': '4. Support Channels',
+            'policy.refund_s4_p': 'Simply inform our Barista at the counter or reach Hotline 1900 2026 / Email cskh@utecoffe.vn with a quick photo for immediate resolution.',
+            'policy.refund_cta': 'Back to Menu',
+            'policy.terms_bc': 'Terms of Service & Privacy',
+            'policy.terms_title': 'Terms of Service & Privacy Policy',
+            'policy.terms_sub': 'Usage Guidelines for the UTECoffe Platform',
+            'policy.terms_s1_t': '1. Ordering & Table Reservation Policy',
+            'policy.terms_s1_p': 'UTECoffe online ordering and table booking serve guests across all 3 Flagship roasteries (Thu Duc, District 1, Binh Thanh). Online table reservations are held for up to 15 minutes past the scheduled time.',
+            'policy.terms_s2_t': '2. UTEClub Loyalty Points Program',
+            'policy.terms_s2_p': 'Every 1,000 VND spent earns 1 UTEClub point. Points track tier progression (Bronze, Silver, Gold, Diamond) and unlock member vouchers, birthday treats, and exclusive privileges.',
+            'policy.terms_s3_t': '3. Guest Data Privacy Commitment',
+            'policy.terms_s3_p': 'Personal information including name, phone number, delivery address, and order history is encrypted securely and never shared with third parties beyond delivery fulfillment partners.',
+            'policy.terms_s4_t': '4. Brand & Intellectual Property',
+            'policy.terms_s4_p': 'The UTECoffe trademark, golden droplet emblem, and roasting craft documentation belong exclusively to UTECoffe Specialty Roastery.',
+            'policy.terms_cta': 'Explore Menu',
+            'profile.badge': 'EXCLUSIVE LOYALTY PRIVILEGES',
+            'profile.title': 'UTEClub Profile & Points',
+            'profile.desc': 'Track your tier progress, redeem member vouchers, and review your handcrafted orders.',
+            'profile.points_label': 'Points Balance:',
+            'profile.tab_orders': 'Order History',
+            'profile.tab_points': 'UTEClub Points Ledger',
+            'err404.heading': 'Oops, This Page Could Not Be Found',
+            'err404.desc': 'The page you are looking for may have moved or the URL is incorrect.',
+            'err403.heading': 'Access Restricted',
+            'err403.desc': 'Your account does not have permission to view this section.',
+            'err500.heading': 'System Maintenance in Progress',
+            'err500.desc': 'We are fine-tuning our service for a smoother experience. Please try again shortly.',
+            'err.home_btn': 'Back to Home',
+            'err.menu_btn': 'Explore Menu',
 
             // Detail Page
             'detail.terroir_title': 'Flavor Profile & Terroir Origin',
+            'detail.terroir_region_label': 'Origin / Estate:',
+            'detail.terroir_region_val': 'Cau Dat Highlands (1,600m)',
+            'detail.terroir_process_label': 'Processing Method:',
+            'detail.terroir_roast_label': 'Roast Profile:',
+            'detail.terroir_tea_region_label': 'Tea Estate:',
+            'detail.terroir_tea_ferment_label': 'Fermentation:',
+            'detail.terroir_tea_dry_label': 'Drying Technique:',
+            'detail.terroir_pastry_ing_label': 'Signature Butter:',
+            'detail.terroir_pastry_ferment_label': 'Proofing Time:',
+            'detail.terroir_pastry_bake_label': 'Baking Craft:',
+            'detail.taste_body': 'Body & Mouthfeel:',
+            'detail.taste_aroma': 'Aromatic Bouquet:',
+            'detail.taste_acid': 'Vibrant Acidity:',
+            'detail.taste_after': 'Sweet Aftertaste:',
+            'detail.note_caramel': '🍂 Toasted Caramel',
+            'detail.note_orange': '🍊 Sunkist Orange',
+            'detail.note_choco': '🍫 Dark Chocolate',
+            'detail.note_honey': '🍯 Wild Blossom Honey',
+            'detail.reviews_unit': 'reviews',
+            'detail.available': 'Ready to Brew',
+            'detail.available_pastry': 'Baked Fresh Daily',
+            'detail.pastry_flaky': 'Pastry Flakiness:',
+            'detail.pastry_butter': 'Normandy Butter Richness:',
+            'detail.pastry_sweet': 'Balanced Sweetness:',
+            'detail.pastry_finish': 'Melt-in-Mouth Finish:',
+            'detail.pastry_note1': '🥐 Elle & Vire French Butter',
+            'detail.pastry_note2': '🌾 24h Natural Levain',
+            'detail.pastry_note3': '🍫 Belgian Chocolate & Cheese',
+            'detail.pastry_note4': '🔥 Freshly Oven-Baked',
+            'detail.tea_crisp': 'Crisp Refreshment:',
+            'detail.tea_floral': 'Natural Floral Bouquet:',
+            'detail.tea_tannin': 'Gentle Tea Tannin:',
+            'detail.tea_note1': '🍵 Ancient Snow Tea Buds',
+            'detail.tea_note2': '🌸 Tay Ho Lotus & Jasmine',
+            'detail.tea_note3': '🍊 Fresh Seasonal Fruit',
+            'customizer.size_m_coffee': 'Size M (Grande) +$0.41',
+            'customizer.size_l_coffee': 'Size L (Venti) +$0.73',
+            'customizer.size_l_tea': 'Size L (Venti) +$0.41',
+            'customizer.milk_none': 'Pure Tea (No Milk)',
+            'customizer.pack_1': '1 Piece (Standard)',
+            'customizer.pack_2': 'Gift Box of 2 +$1.43',
+            'customizer.pack_4': 'Luxury Box of 4 +$3.67',
+            'customizer.serve_hot': 'Warm & Crispy',
+            'customizer.serve_cold': 'Chilled Fresh',
+            'customizer.serve_room': 'Room Temp',
+            'customizer.ptop_choco': 'Belgian Chocolate (+$0.41)',
+            'customizer.ptop_berry': 'Wild Berry Jam (+$0.41)',
+            'customizer.ptop_cream': 'Whipped Cream (+$0.41)',
+            'customizer.ptop_gelato': 'Vanilla Gelato (+$0.61)',
+            'customizer.pastry_note': 'Baked fresh each morning using authentic Elle & Vire French Normandy butter. Zero preservatives.',
+            'customizer.ttop_oolong': 'Oolong Boba (+$0.33)',
+            'customizer.ttop_aloe': 'Aloe Vera Cubes (+$0.33)',
+            'customizer.ttop_lotus': 'Tay Ho Lotus Seeds (+$0.41)',
+            'customizer.ttop_jasmine': 'Jasmine Jelly (+$0.33)',
+            'detail.price_label': 'Tasting Price:',
+            'detail.club_earn': 'Earn +10% UTEClub Points',
+            'detail.guarantee_pure': '100% Single-Origin Harvest',
+            'detail.guarantee_fresh': 'Freshly Handcrafted to Order',
+            'detail.guarantee_delivery': 'Thermal 30-Min Express Delivery',
+            'detail.story_title': 'Artisan Heritage & Craft Inspiration',
+            'detail.story_hl1_title': 'Precision Extraction',
+            'detail.story_hl1_desc': 'Brew water temperature and pressure are micro-calibrated down to the second to express peak aromatics.',
+            'detail.story_hl2_title': 'Single-Estate Ingredients',
+            'detail.story_hl2_desc': 'Sustainably grown local produce and single-estate harvests with zero artificial additives.',
+            'detail.allergen_coffee_caffeine': 'Natural Caffeine',
+            'detail.allergen_coffee_vegan': 'Plant-Based (Black Coffee)',
+            'detail.allergen_coffee_dairy': 'Contains Dairy (Oat Milk Swappable)',
+            'detail.allergen_coffee_egg': 'Contains Egg Yolk',
+            'detail.allergen_coffee_pure': 'Zero Artificial Flavors or Colors',
+            'detail.allergen_tea_nocaf': '100% Caffeine-Free',
+            'detail.allergen_tea_lowcaf': 'Low Caffeine (Refreshing)',
+            'detail.allergen_tea_dairy': 'Contains Milk & Cream Cheese',
+            'detail.allergen_tea_vegan': 'Vegan Friendly',
+            'detail.allergen_tea_fruit': '100% Real Fruit Infusion',
+            'detail.allergen_pastry_gluten': 'Contains Gluten (Wheat Flour)',
+            'detail.allergen_pastry_dairy': 'Contains French Butter & Dairy',
+            'detail.allergen_pastry_egg': 'Contains Pasteurized Egg',
+            'detail.allergen_pastry_notrans': '0% Trans-Fat',
+            'detail.ing_coffee_1': '100% ripe-harvested Specialty Arabica & Robusta beans from Cau Dat highlands (1,600m).',
+            'detail.ing_coffee_2': 'Multi-stage purified mineral water meeting SCA brewing water standards.',
+            'detail.ing_coffee_3': 'Fresh pasteurized Dalat Milk (or plant-based Swedish Oatly oat milk).',
+            'detail.ing_coffee_4': 'Natural accents: sea-salt caramel, fresh Ben Tre young coconut cream, or farm-fresh eggs.',
+            'detail.ing_tea_1': 'Whole-leaf artisan teas (charcoal-roasted Moc Chau Oolong, Tay Ho lotus tea, organic jasmine).',
+            'detail.ing_tea_2': 'Freshly muddled natural fruits (Ruby grapefruit, Dalat strawberries, peach, lychee, soursop).',
+            'detail.ing_tea_3': 'Raw wildflower honey and multi-stage purified mountain mineral water.',
+            'detail.ing_tea_4': 'Velvety salted cheese macchiato crown crafted from pasteurized cream cheese.',
+            'detail.ing_pastry_1': 'Artisan French pastry wheat flour milled for laminated dough.',
+            'detail.ing_pastry_2': '100% pure Elle & Vire Normandy gourmet unsalted butter.',
+            'detail.ing_pastry_3': 'Natural cane sugar, slow wild-yeast levain, and fine sea salt.',
+            'detail.ing_pastry_4': 'Select fillings: Belgian couverture chocolate, Cheddar/Mascarpone cheese, strawberries, or ham.',
+            'detail.pairing_match_word': 'Harmony',
+            'detail.heritage_badge': 'Heritage & Craft',
+            'detail.heritage_sub': '• Bespoke Small-Batch Craftsmanship',
+            'detail.safety_badge': 'Allergen & Dietary Transparency',
+            'detail.allergen_title': 'Ingredients & Allergen Transparency',
+            'detail.allergen_intro': 'UTECoffe values transparency and your well-being. Below are the core ingredients and allergen notes for this craft creation:',
+            'detail.ingredients_title': 'Core Ingredient Groups:',
+            'detail.advisory_title': 'Guest Dietary Advisory:',
+            'detail.advisory_desc': 'If you have sensitivities to dairy (lactose), wheat gluten, eggs, or nuts, please inform our Barista or select Oatly oat milk in the customizer above.',
+            'detail.pairing_badge': 'Curated Artisanal Pairing',
+            'detail.pairing_title': 'Artisanal Flavor Pairing Recommendations',
+            'detail.pairing_sub': 'Recommended by UTECoffe Master Roasters to elevate the tasting harmony of your beverage.',
+            'detail.pairing_btn': 'View Item',
+            'detail.reviews_title': 'Guest Tasting Notes & Reviews',
+            'detail.reviews_basis': 'Average rating from verified tastings',
+            'detail.reviews_sub': 'Share Your Tasting Note',
+            'detail.reviews_rating_label': 'Tasting Score:',
+            'detail.reviews_comment_label': 'Detailed Tasting Impressions:',
+            'detail.reviews_placeholder': 'e.g., Bright citrus acidity with sweet wild honey finish...',
+            'detail.reviews_opt5': '5 / 5 — Superb',
+            'detail.reviews_opt4': '4 / 5 — Satisfied',
+            'detail.reviews_opt3': '3 / 5 — Balanced',
+            'detail.reviews_opt2': '2 / 5 — Below Expectations',
+            'detail.reviews_opt1': '1 / 5 — Needs Improvement',
+            'detail.reviews_submit': 'Submit Tasting Review',
+            'detail.badge_expert': 'Coffee Specialist',
+            'detail.badge_diamond': 'Diamond Member',
+            'detail.badge_verified': 'Verified Guest',
+            'customizer.ice_hot': 'Hot Serve',
+            'customizer.ice_none': 'No Ice',
+            'customizer.ice_30': '30% Ice',
+            'customizer.ice_70': '70% Ice',
+            'customizer.ice_100': '100% Ice',
+            'customizer.sugar_100': '100% Regular',
+            'customizer.sugar_70': '70% Less Sweet',
+            'customizer.sugar_30': '30% Light Sweet',
+            'customizer.sugar_0': '0% Unsweetened',
+            'customizer.milk_fresh': 'Dalat Fresh Milk (Default)',
+            'customizer.milk_oat': 'Oatly Oat Milk (+$0.50)',
+            'customizer.milk_almond': 'Almond Milk (+$0.50)',
+            'customizer.top_jelly': 'Coffee Jelly (+$0.35)',
+            'customizer.top_cheese': 'Cheese Macchiato Foam (+$0.50)',
+            'customizer.top_pearl': 'Crystal Boba (+$0.35)',
+            'customizer.top_shot': 'Extra Double Shot (+$0.60)',
 
             // In Development Modal
             'in_dev.title': 'Experience Notice',
@@ -920,9 +1379,10 @@
 
     function applyTheme(theme, animate) {
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-bs-theme', theme);
         localStorage.setItem('utecoffe_theme', theme);
 
-        // Update Logo Image
+        // Update Logo Image (Navbar + Footer)
         const logoImgs = document.querySelectorAll('#navbarLogo, .brand-logo-img');
         const contextPath = window.UTECOFFE_CONTEXT_PATH || '';
         const darkLogoSrc = contextPath + '/assets/images/logo_dark.svg';
@@ -943,7 +1403,8 @@
     // 3. Bilingual i18n Management (VN / EN)
     // -------------------------------------------------------------------------
     function initLanguage() {
-        const savedLang = localStorage.getItem('utecoffe_lang') || 'vi';
+        const urlLang = new URLSearchParams(window.location.search).get('lang');
+        const savedLang = (urlLang === 'en' || urlLang === 'vi') ? urlLang : (localStorage.getItem('utecoffe_lang') || 'vi');
         applyLanguage(savedLang);
 
         const langButtons = document.querySelectorAll('.btn-lang-toggle');
@@ -1117,6 +1578,7 @@
             en_desc: '36-hour slow-fermented artisan sourdough stone-baked and brushed with aromatic roasted garlic and fresh thyme butter.'
         }
     };
+    window.UTECoffeCatalog = PRODUCT_I18N_CATALOG;
 
     const CATEGORY_I18N = {
         'Cà Phê Đặc Sản': 'Specialty Coffee',
@@ -1155,6 +1617,14 @@
             const key = el.getAttribute('data-i18n-placeholder');
             if (dict[key]) {
                 el.setAttribute('placeholder', dict[key]);
+            }
+        });
+
+        // Translate data-i18n-title elements
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+            const key = el.getAttribute('data-i18n-title');
+            if (dict[key]) {
+                el.setAttribute('title', dict[key]);
             }
         });
 
@@ -1260,27 +1730,95 @@
         // Translate & Convert Currency (1 USD = 24,500 VND)
         const RATE = 24500;
         document.querySelectorAll('[data-raw-price], [data-vnd], .product-price-val').forEach(el => {
-            let vnd = parseFloat(el.getAttribute('data-vnd') || el.getAttribute('data-raw-price'));
-            if (isNaN(vnd) || vnd <= 0) {
-                // Try parse from text content
+            const hasExplicitZero = el.hasAttribute('data-vnd') || el.hasAttribute('data-raw-price');
+            let vnd = parseFloat(el.getAttribute('data-vnd') !== null ? el.getAttribute('data-vnd') : el.getAttribute('data-raw-price'));
+            if (isNaN(vnd)) {
                 const matched = el.textContent.replace(/[^0-9]/g, '');
                 if (matched) {
                     vnd = parseFloat(matched);
                     el.setAttribute('data-vnd', vnd);
                 }
             }
-            if (!isNaN(vnd) && vnd > 0) {
+            if (!isNaN(vnd) && (vnd > 0 || (hasExplicitZero && vnd === 0))) {
+                const prefix = el.getAttribute('data-price-prefix') || '';
                 if (lang === 'en') {
                     const usd = (vnd / RATE).toFixed(2);
-                    el.textContent = '$' + usd;
+                    el.textContent = prefix + '$' + usd;
                 } else {
-                    el.textContent = Math.round(vnd).toLocaleString('vi-VN') + ' VNĐ';
+                    el.textContent = prefix + Math.round(vnd).toLocaleString('vi-VN') + '₫';
                 }
             }
         });
 
-        // Update document lang attribute
+        // Translate Detail Story & Pairing Descriptions
+        document.querySelectorAll('.detail-story-body').forEach(el => {
+            if (!el.getAttribute('data-vi-html')) {
+                el.setAttribute('data-vi-html', el.innerHTML);
+            }
+            if (lang === 'en') {
+                const cat = el.getAttribute('data-cat') || '1';
+                const prodNameEl = document.querySelector('h1.product-title-text');
+                const prodName = prodNameEl ? prodNameEl.textContent.trim() : 'this signature creation';
+                if (cat === '2') {
+                    el.innerHTML = 'Each whole tea leaf in <strong>' + prodName + '</strong> begins at dawn across the mist-blanketed hillsides of Moc Chau and ancient lotus ponds of Tay Ho. Our tea masters hand-pick tender buds and pan-fire them gently to lock in delicate white down and pure floral aromatics, harmonizing traditional serenity with contemporary craft.';
+                } else if (cat === '3') {
+                    el.innerHTML = 'Born inside our French artisanal bakery kitchen, every batch of <strong>' + prodName + '</strong> celebrates patience and French culinary heritage. Laminated exclusively with imported Elle &amp; Vire Normandy butter and slow-fermented 24–36 hours, each bake achieves a shattering golden crust with a rich, honeycombed crumb.';
+                } else {
+                    el.innerHTML = '<strong>' + prodName + '</strong> originates from volcanic basalt slopes in Cau Dat highlands (Lam Dong) at 1,600m altitude. 100% ripe-picked red cherries undergo slow Honey Process drying to preserve vibrant fruit sweetness, before small-batch roasting on our precision drum roaster to highlight caramel, citrus blossom, and a clean honeyed finish.';
+                }
+            } else {
+                el.innerHTML = el.getAttribute('data-vi-html');
+            }
+        });
+
+        document.querySelectorAll('.pairing-reason-text').forEach(el => {
+            if (!el.getAttribute('data-vi-text')) {
+                el.setAttribute('data-vi-text', el.textContent.trim());
+            }
+            if (lang === 'en') {
+                const viText = el.getAttribute('data-vi-text');
+                const map = {
+                    'Hương thơm rang mộc tinh tế nâng đỡ vị ngọt thanh của bánh nướng thủ công thượng hạng.': 'Subtle artisanal roast aromatics lift and balance the delicate sweetness of warm handmade pastry.',
+                    'Sự tương phản giữa vị béo ngậy bơ Pháp và độ chua sáng tự nhiên từ hạt Arabica Cầu Đất.': 'Rich Normandy butter pastry contrasts cleanly with the bright citrus acidity of Cau Dat Arabica.'
+                };
+                el.textContent = map[viText] || 'Balanced flavor harmony curated by UTECoffe Master Roasters to complement your tasting flight.';
+            } else {
+                el.textContent = el.getAttribute('data-vi-text');
+            }
+        });
+
+        // Update document lang & localized page title
         document.documentElement.setAttribute('lang', lang);
+        if (!document.documentElement.getAttribute('data-vi-title')) {
+            document.documentElement.setAttribute('data-vi-title', document.title);
+        }
+        if (lang === 'en') {
+            const p = window.location.pathname.replace(/\/$/, '') || '/';
+            const titleMap = {
+                '/': 'Home - UTECoffe Specialty Tea & Coffee Roastery',
+                '/menu': 'Specialty Coffee & Tea Menu - UTECoffe Specialty Roastery',
+                '/story': 'Brand Heritage & Craft - UTECoffe Specialty Roastery',
+                '/reservation': 'Online Table Reservations - UTECoffe Specialty Roastery',
+                '/stores': 'Flagship Roasteries - UTECoffe Specialty Roastery',
+                '/cart': 'Your Beverage Cart - UTECoffe Specialty Roastery',
+                '/cart/checkout': 'Secure Order Checkout - UTECoffe Specialty Roastery',
+                '/checkout': 'Secure Order Checkout - UTECoffe Specialty Roastery',
+                '/uteclub': 'UTEClub Loyalty Privileges - UTECoffe Specialty Roastery',
+                '/profile': 'UTEClub Profile & Points - UTECoffe Specialty Roastery',
+                '/policy/refund': 'Refund & Return Policy - UTECoffe Specialty Roastery',
+                '/policy/terms': 'Terms of Service & Privacy - UTECoffe Specialty Roastery',
+                '/auth/login': 'Member Sign In - UTECoffe',
+                '/auth/register': 'Join UTEClub - UTECoffe'
+            };
+            if (titleMap[p]) {
+                document.title = titleMap[p];
+            } else if (p.startsWith('/menu/')) {
+                const h1 = document.querySelector('.product-title-text');
+                document.title = (h1 ? h1.textContent.trim() : 'Beverage Detail') + ' - UTECoffe Specialty Roastery';
+            }
+        } else {
+            document.title = document.documentElement.getAttribute('data-vi-title') || document.title;
+        }
 
         // Notify page-specific listeners
         window.dispatchEvent(new CustomEvent('utecoffe:langchange', { detail: { lang } }));
@@ -1323,8 +1861,8 @@
         if (!counters.length) return;
 
         const observerOptions = {
-            threshold: 0.25,
-            rootMargin: '0px 0px -40px 0px'
+            threshold: 0.1,
+            rootMargin: '0px 0px 40px 0px'
         };
 
         const counterObserver = new IntersectionObserver((entries, observer) => {
@@ -1337,18 +1875,38 @@
             });
         }, observerOptions);
 
-        counters.forEach(counter => counterObserver.observe(counter));
+        counters.forEach(counter => {
+            const rect = counter.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0) {
+                animateCounter(counter);
+            } else {
+                counterObserver.observe(counter);
+            }
+        });
     }
 
     function animateCounter(el) {
+        if (el.dataset.counted === '1') return;
+        el.dataset.counted = '1';
         const targetValue = parseFloat(el.getAttribute('data-counter')) || 0;
         const prefix = el.getAttribute('data-counter-prefix') || '';
         const suffix = el.getAttribute('data-counter-suffix') || '';
         const isDecimal = targetValue % 1 !== 0;
         const hasCommaFormat = el.getAttribute('data-counter-format') === 'comma';
-        const duration = parseInt(el.getAttribute('data-counter-duration')) || 1800; // ms
+        const padLength = parseInt(el.getAttribute('data-counter-pad')) || 0;
+        const duration = parseInt(el.getAttribute('data-counter-duration')) || 500; // crisp 0.5s
 
         const startTime = performance.now();
+
+        function formatCounterVal(val, final) {
+            let formatted = isDecimal ? val.toFixed(1) : (final ? val : Math.floor(val));
+            if (hasCommaFormat) {
+                formatted = formatted.toLocaleString('vi-VN');
+            } else if (padLength > 0) {
+                formatted = String(formatted).padStart(padLength, '0');
+            }
+            return formatted;
+        }
 
         function updateCounter(currentTime) {
             const elapsed = currentTime - startTime;
@@ -1358,28 +1916,12 @@
             const easeProgress = 1 - Math.pow(1 - progress, 3);
             const currentValue = targetValue * easeProgress;
 
-            let formattedValue;
-            if (isDecimal) {
-                formattedValue = currentValue.toFixed(1);
-            } else {
-                formattedValue = Math.floor(currentValue);
-            }
-
-            if (hasCommaFormat) {
-                // e.g. 1,600 or 1.600
-                formattedValue = formattedValue.toLocaleString('vi-VN');
-            }
-
-            el.textContent = prefix + formattedValue + suffix;
+            el.textContent = prefix + formatCounterVal(currentValue, false) + suffix;
 
             if (progress < 1) {
                 requestAnimationFrame(updateCounter);
             } else {
-                let finalFormatted = isDecimal ? targetValue.toFixed(1) : targetValue;
-                if (hasCommaFormat) {
-                    finalFormatted = finalFormatted.toLocaleString('vi-VN');
-                }
-                el.textContent = prefix + finalFormatted + suffix;
+                el.textContent = prefix + formatCounterVal(targetValue, true) + suffix;
             }
         }
 
@@ -1401,6 +1943,26 @@
             }
         }, { passive: true });
     }
+
+    // -------------------------------------------------------------------------
+    // 7. Resilient Fetch with Bounded Timeout (prevents hung UI spinners)
+    // -------------------------------------------------------------------------
+    window.uteFetchWithTimeout = function (url, options, timeoutMs) {
+        const opts = Object.assign({}, options || {});
+        const ms = (typeof timeoutMs === 'number' && timeoutMs > 0) ? timeoutMs : 12000;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(new DOMException('Request timeout after ' + ms + 'ms', 'AbortError')), ms);
+        if (opts.signal) {
+            if (opts.signal.aborted) {
+                clearTimeout(timer);
+                ctrl.abort(opts.signal.reason);
+            } else {
+                opts.signal.addEventListener('abort', () => ctrl.abort(opts.signal.reason), { once: true });
+            }
+        }
+        opts.signal = ctrl.signal;
+        return fetch(url, opts).finally(() => clearTimeout(timer));
+    };
 
     // -------------------------------------------------------------------------
     // Initialize All Features on DOMContentLoaded

@@ -56,6 +56,81 @@
                 </button>
             </form>
 
+            <c:if test="${quickLoginEnabled == null || quickLoginEnabled}">
+                <!-- Quick Trial Role Switcher -->
+                <div class="pt-3 border-top border-gold-subtle mt-2">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
+                        <span class="text-gold font-accent small fw-bold text-uppercase d-flex align-items-center gap-1 text-nowrap">
+                            <i class="fa-solid fa-bolt text-gold"></i> <span data-i18n="login.quick_demo">Tài Khoản Thử Nghiệm Nhanh</span>
+                        </span>
+                        <span class="badge quick-trial-badge text-nowrap" data-i18n="login.quick_one_click">
+                            1-Click Trải Nghiệm
+                        </span>
+                    </div>
+
+                    <form id="quickLoginForm" action="${pageContext.request.contextPath}/auth/quick-login" method="post" class="d-flex flex-column gap-2 mb-3">
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+
+                        <!-- Customer 1: Bronze -->
+                        <button type="submit" name="account" value="bronze"
+                                class="btn quick-trial-btn quick-trial-bronze text-start p-2 rounded-3 d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                <span class="badge quick-tier-pill quick-tier-bronze px-2 py-1 small fw-bold text-nowrap" data-i18n="login.tier_bronze">ĐỒNG</span>
+                                <div class="text-truncate">
+                                    <div class="text-primary small fw-bold text-truncate mb-0">Nguyễn Thị Mai Phương</div>
+                                    <div class="text-secondary text-truncate" style="font-size: 0.72rem;" data-i18n="login.quick_bronze_desc">120 điểm • Thành Viên Mới</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-arrow-right text-secondary small ms-2 flex-shrink-0 quick-trial-arrow"></i>
+                        </button>
+
+                        <!-- Customer 2: Silver -->
+                        <button type="submit" name="account" value="silver"
+                                class="btn quick-trial-btn quick-trial-silver text-start p-2 rounded-3 d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                <span class="badge quick-tier-pill quick-tier-silver px-2 py-1 small fw-bold text-nowrap" data-i18n="login.tier_silver">BẠC</span>
+                                <div class="text-truncate">
+                                    <div class="text-primary small fw-bold text-truncate mb-0">Trần Quốc Bảo</div>
+                                    <div class="text-secondary text-truncate" style="font-size: 0.72rem;" data-i18n="login.quick_silver_desc">850 điểm • Thân Thiết (Free Up-size T5)</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-arrow-right text-secondary small ms-2 flex-shrink-0 quick-trial-arrow"></i>
+                        </button>
+
+                        <!-- Customer 3: Diamond -->
+                        <button type="submit" name="account" value="diamond"
+                                class="btn quick-trial-btn quick-trial-diamond text-start p-2 rounded-3 d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                <span class="badge quick-tier-pill quick-tier-diamond px-2 py-1 small fw-bold text-nowrap">
+                                    <i class="fa-solid fa-crown me-1 text-warning"></i><span data-i18n="login.tier_diamond">KIM CƯƠNG</span>
+                                </span>
+                                <div class="text-truncate">
+                                    <div class="text-gold small fw-bold text-truncate mb-0">Lê Hoàng Yến Vy</div>
+                                    <div class="text-secondary text-truncate" style="font-size: 0.72rem;" data-i18n="login.quick_diamond_desc">3.650 điểm • VIP (Giảm trực tiếp 15%)</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-arrow-right text-gold small ms-2 flex-shrink-0 quick-trial-arrow"></i>
+                        </button>
+
+                        <!-- Staff Roles: Barista & Admin -->
+                        <div class="row g-2 pt-1">
+                            <div class="col-6">
+                                <button type="submit" name="account" value="barista"
+                                        class="btn quick-staff-btn quick-staff-barista btn-sm w-100 rounded-pill py-2 text-nowrap d-flex align-items-center justify-content-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-mug-hot"></i> <span data-i18n="login.quick_barista">Barista KDS</span>
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="submit" name="account" value="admin"
+                                        class="btn quick-staff-btn quick-staff-admin btn-sm w-100 rounded-pill py-2 text-nowrap d-flex align-items-center justify-content-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-shield-halved"></i> <span data-i18n="login.quick_admin">Quản Trị Admin</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </c:if>
+
             <div class="text-center small text-secondary">
                 <span data-i18n="login.no_account">Chưa có tài khoản thành viên?</span> 
                 <a href="${pageContext.request.contextPath}/auth/register" class="text-gold fw-bold text-decoration-none" data-i18n="login.register_now">Đăng ký ngay</a>

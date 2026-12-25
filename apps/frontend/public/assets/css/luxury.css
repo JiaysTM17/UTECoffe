@@ -1790,3 +1790,153 @@ body {
     border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
+/* ==========================================================================
+   Quick Trial Account Selector (Login Page - Dark & Light Mode)
+   ========================================================================== */
+.quick-trial-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    background-color: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    color: var(--gold-primary);
+}
+
+.quick-trial-btn {
+    background-color: rgba(24, 21, 18, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.quick-trial-btn:hover,
+.quick-trial-btn:focus-visible {
+    transform: translateY(-1px);
+    background-color: rgba(34, 29, 24, 0.96);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+.quick-trial-btn:hover .quick-trial-arrow {
+    transform: translateX(2px);
+}
+
+.quick-trial-arrow {
+    transition: transform 0.18s ease;
+}
+
+.quick-trial-bronze {
+    border-color: rgba(205, 127, 50, 0.55) !important;
+}
+
+.quick-trial-silver {
+    border-color: rgba(192, 192, 192, 0.55) !important;
+}
+
+.quick-trial-diamond {
+    border-color: rgba(125, 211, 252, 0.62) !important;
+    background: linear-gradient(90deg, rgba(125, 211, 252, 0.09) 0%, rgba(24, 21, 18, 0.88) 100%);
+}
+
+.quick-tier-pill {
+    min-width: 82px;
+    text-align: center;
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    color: #181512;
+}
+
+.quick-tier-bronze {
+    background-color: #d48943;
+}
+
+.quick-tier-silver {
+    background-color: #cbd5e1;
+}
+
+.quick-tier-diamond {
+    background-color: #bae6fd;
+}
+
+.quick-staff-btn {
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.quick-staff-btn:hover {
+    transform: translateY(-1px);
+}
+
+.quick-staff-barista {
+    color: #facc15;
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    background-color: rgba(250, 204, 21, 0.08);
+}
+
+.quick-staff-barista:hover,
+.quick-staff-barista:focus-visible {
+    color: #181512;
+    background-color: #facc15;
+    border-color: #facc15;
+}
+
+.quick-staff-admin {
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    background-color: rgba(248, 113, 113, 0.08);
+}
+
+.quick-staff-admin:hover,
+.quick-staff-admin:focus-visible {
+    color: #ffffff;
+    background-color: #dc2626;
+    border-color: #dc2626;
+}
+
+[data-theme="light"] .quick-trial-badge {
+    background-color: rgba(166, 124, 0, 0.1);
+    border-color: rgba(166, 124, 0, 0.35);
+    color: #8a6400;
+}
+
+[data-theme="light"] .quick-trial-btn {
+    background-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(24, 21, 19, 0.05);
+}
+
+[data-theme="light"] .quick-trial-btn:hover,
+[data-theme="light"] .quick-trial-btn:focus-visible {
+    background-color: #fbf8f1;
+    box-shadow: 0 6px 14px rgba(24, 21, 19, 0.09);
+}
+
+[data-theme="light"] .quick-trial-diamond {
+    border-color: rgba(2, 132, 199, 0.45) !important;
+    background: linear-gradient(90deg, rgba(186, 230, 253, 0.34) 0%, #ffffff 100%);
+}
+
+[data-theme="light"] .quick-staff-barista {
+    color: #854d0e;
+    border-color: rgba(161, 98, 7, 0.45);
+    background-color: rgba(250, 204, 21, 0.16);
+}
+
+[data-theme="light"] .quick-staff-barista:hover {
+    color: #ffffff;
+    background-color: #a16207;
+    border-color: #a16207;
+}
+
+[data-theme="light"] .quick-staff-admin {
+    color: #b91c1c;
+    border-color: rgba(185, 28, 28, 0.4);
+    background-color: rgba(239, 68, 68, 0.09);
+}
+
+[data-theme="light"] .quick-staff-admin:hover {
+    color: #ffffff;
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+}
+
+
