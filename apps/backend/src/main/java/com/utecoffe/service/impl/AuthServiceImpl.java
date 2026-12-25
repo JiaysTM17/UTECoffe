@@ -12,6 +12,7 @@ import com.utecoffe.repository.LoyaltyCardRepository;
 import com.utecoffe.repository.RoleRepository;
 import com.utecoffe.repository.UserRepository;
 import com.utecoffe.security.JwtTokenProvider;
+import com.utecoffe.security.LoginPolicy;
 import com.utecoffe.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -92,8 +93,9 @@ public class AuthServiceImpl implements AuthService {
         if (request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()) {
             throw new IllegalArgumentException("So dien thoai khong duoc de trong");
         }
-        if (request.getPassword() == null || request.getPassword().length() < 6) {
-            throw new IllegalArgumentException("Mat khau phai co it nhat 6 ky tu");
+        if (request.getPassword() == null || request.getPassword().length() < 6
+                || LoginPolicy.DEMO_PASSWORD.equals(request.getPassword())) {
+            throw new IllegalArgumentException("Hãy chọn mật khẩu khác có ít nhất 6 ký tự");
         }
         String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
         String normalizedPhone = request.getPhoneNumber().trim();

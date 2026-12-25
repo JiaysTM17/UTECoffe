@@ -25,9 +25,12 @@ public class DiagController {
     @Autowired(required = false)
     private com.utecoffe.repository.CategoryRepository categoryRepository;
 
+    @org.springframework.beans.factory.annotation.Value("${RENDER_GIT_COMMIT:${APP_BUILD_VERSION:local}}")
+    private String revision;
+
     @GetMapping("/ping")
     public String ping() {
-        return "PONG - UTECoffe Platform Online (Build 2026-11-26.03)";
+        return "PONG - UTECoffe Platform Online (Build " + revision + ")";
     }
 
     @GetMapping("/sync-catalog")

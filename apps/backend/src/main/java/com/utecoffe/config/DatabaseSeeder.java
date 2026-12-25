@@ -1,6 +1,7 @@
 package com.utecoffe.config;
 
 import com.utecoffe.entity.*;
+import com.utecoffe.security.LoginPolicy;
 import com.utecoffe.enums.*;
 import com.utecoffe.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,6 +87,9 @@ public class DatabaseSeeder implements CommandLineRunner {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private LoginPolicy loginPolicy;
+
     @Override
     public void run(String... args) throws Exception {
         if (roleRepository.count() == 0) {
@@ -95,6 +99,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         if (productRepository.count() < 36) {
             seedCatalogAndBOM();
         }
+        if (!loginPolicy.demoEnabled()) return;
         if (couponRepository.count() == 0) {
             seedCoupons();
         }
@@ -111,7 +116,8 @@ public class DatabaseSeeder implements CommandLineRunner {
         Role baristaRole = roleRepository.save(Role.builder().name(RoleName.ROLE_BARISTA).description("Pha che KDS").build());
         Role customerRole = roleRepository.save(Role.builder().name(RoleName.ROLE_CUSTOMER).description("Khach hang thanh vien").build());
 
-        String defaultPass = passwordEncoder.encode("Admin@2026");
+        if (!loginPolicy.demoEnabled()) return;
+        String defaultPass = passwordEncoder.encode(LoginPolicy.DEMO_PASSWORD);
 
         userRepository.save(User.builder()
                 .fullName("Quản Trị Viên UTECoffe")
