@@ -39,6 +39,21 @@ public class DatabaseConfig {
     @Primary
     public DataSource dataSource() {
         HikariConfig config = new HikariConfig();
+
+        // If H2 fallback/local profile is active (e.g. ResilientDatasourceEnvironmentPostProcessor or test),
+        // honor spring.datasource.* directly and skip Cloud PostgreSQL env-var reconstruction.
+        if ("org.h2.Driver".equals(driverClassName) || (datasourceUrl != null && datasourceUrl.startsWith("jdbc:h2:"))) {
+            config.setDriverClassName("org.h2.Driver");
+            config.setJdbcUrl(datasourceUrl);
+            config.setUsername(datasourceUsername != null ? datasourceUsername : "sa");
+            config.setPassword(datasourcePassword != null ? datasourcePassword : "");
+            config.setMaximumPoolSize(15);
+            config.setMinimumIdle(2);
+            config.setConnectionTimeout(5000);
+            log.info("Initialized H2 DataSource with JDBC URL: {}", datasourceUrl);
+            return new HikariDataSource(config);
+        }
+
         config.setDriverClassName(driverClassName);
 
         String envUser = System.getenv("DB_USERNAME");

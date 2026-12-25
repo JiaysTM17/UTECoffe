@@ -32,11 +32,17 @@ public class ResilientDatasourceEnvironmentPostProcessor implements EnvironmentP
             return;
         }
 
+        String directHost = firstNonBlank(environment.getProperty("DB_HOST"));
         String rawUrl = firstNonBlank(
                 environment.getProperty("DB_URL"),
                 environment.getProperty("DATABASE_URL"),
                 environment.getProperty("spring.datasource.url")
         );
+        if ((rawUrl == null || rawUrl.isBlank()) && directHost != null) {
+            String port = firstNonBlank(environment.getProperty("DB_PORT"), "5432");
+            String dbName = firstNonBlank(environment.getProperty("DB_NAME"), "utecoffe_db");
+            rawUrl = "jdbc:postgresql://" + directHost + ":" + port + "/" + dbName;
+        }
 
         String normalizedJdbc = toJdbcPostgresUrl(rawUrl);
         if (normalizedJdbc != null && normalizedJdbc.startsWith("jdbc:h2:")) {
