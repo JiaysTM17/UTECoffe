@@ -429,7 +429,11 @@ public class AdminDashboardController {
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         String headerValue = "attachment; filename=orders_export_" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + ".xlsx";
         response.setHeader("Content-Disposition", headerValue);
-        List<Order> orders = orderRepository.findAll();
+        List<Order> orders = orderRepository.findRecentForExportWithStoreAndUser(
+                org.springframework.data.domain.PageRequest.of(0, 5000));
+        if (orders == null || orders.isEmpty()) {
+            orders = orderRepository.findAll();
+        }
         excelExportService.exportOrdersToExcel(orders, response.getOutputStream());
     }
 

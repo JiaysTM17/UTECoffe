@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
 @Component
 public class JwtTokenProvider {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(JwtTokenProvider.class);
+
     @Value("${jwt.secret:UtecoffeSecretKeyForJwtAuthenticationTokenGeneration2026SecureKey}")
     private String jwtSecret;
 
@@ -24,6 +26,14 @@ public class JwtTokenProvider {
 
     private SecretKey getSigningKey() {
         byte[] keyBytes = this.jwtSecret.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) {
+            try {
+                log.warn("Configured jwt.secret is shorter than 32 bytes; deriving 256-bit HS256 signing key.");
+                keyBytes = java.security.MessageDigest.getInstance("SHA-256").digest(keyBytes);
+            } catch (java.security.NoSuchAlgorithmException e) {
+                throw new IllegalStateException("SHA-256 algorithm unavailable", e);
+            }
+        }
         return Keys.hmacShaKeyFor(keyBytes);
     }
 

@@ -515,7 +515,9 @@ public class AlgorithmShowcaseRestController {
         if (desiredTime != null && !desiredTime.isBlank()) {
             try {
                 parsedTime = java.time.LocalDateTime.parse(desiredTime);
-            } catch (Exception ignored) {}
+            } catch (Exception ex) {
+                throw new IllegalArgumentException("Định dạng thời gian mong muốn không hợp lệ (ISO-8601)");
+            }
         }
         return ResponseEntity.ok(ApiResponse.success(
                 reservationYieldService.optimizeReservationSlots(storeId, guestCount, parsedTime, userId),

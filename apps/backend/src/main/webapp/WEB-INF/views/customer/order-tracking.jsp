@@ -320,6 +320,7 @@
                                     const seconds = totalSeconds % 60;
                                     timerEl.textContent = (minutes < 10 ? '0' : '') + minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
                                 }, 1000);
+                                window.addEventListener('beforeunload', () => clearInterval(interval));
                             })();
 
                             function executePaymentVerification() {

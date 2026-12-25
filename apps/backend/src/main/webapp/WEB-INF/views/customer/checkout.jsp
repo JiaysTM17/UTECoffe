@@ -332,16 +332,24 @@
                 const lat = position.coords.latitude;
                 const lng = position.coords.longitude;
 
-                fetch('${pageContext.request.contextPath}/api/stores/nearest?lat=' + lat + '&lng=' + lng)
-                    .then(res => res.json())
+                fetch('${pageContext.request.contextPath}/api/stores/nearest?lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng))
+                    .then(res => {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
                     .then(data => {
                         if (data.success && data.data && data.data.length > 0) {
                             const nearest = data.data[0];
-                            if (storeSelect) {
+                            if (storeSelect && nearest.store && nearest.store.id) {
                                 storeSelect.value = nearest.store.id;
                             }
                             if (textEl) {
-                                textEl.innerHTML = 'Đã chọn chi nhánh gần bạn nhất: <strong>' + nearest.store.name + '</strong> (Khoảng cách: <strong>' + nearest.formattedDistance + '</strong> • Dự kiến: <strong>' + nearest.estimatedDeliveryMinutes + ' phút</strong>)';
+                                const safeName = String((nearest.store && nearest.store.name) || '')
+                                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                const safeDist = String(nearest.formattedDistance || '')
+                                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                const safeMins = Math.round(Number(nearest.estimatedDeliveryMinutes || 15));
+                                textEl.innerHTML = 'Đã chọn chi nhánh gần bạn nhất: <strong>' + safeName + '</strong> (Khoảng cách: <strong>' + safeDist + '</strong> • Dự kiến: <strong>' + safeMins + ' phút</strong>)';
                             }
                         }
                     })

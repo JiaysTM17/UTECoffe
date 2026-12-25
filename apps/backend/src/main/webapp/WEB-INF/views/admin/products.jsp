@@ -394,14 +394,19 @@
         function toggleProduct(id) {
             fetch('${pageContext.request.contextPath}/admin/products/' + id + '/toggle', {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
                     'X-CSRF-TOKEN': '${_csrf.token}'
                 }
-            }).then(res => res.json()).then(data => {
-                if (data.success) {
-                    location.reload();
+            }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể đổi trạng thái món');
                 }
-            }).catch(err => console.error(err));
+                location.reload();
+            }).catch(err => {
+                console.error(err);
+                alert((err && err.message) ? err.message : 'Có lỗi khi cập nhật trạng thái món');
+            });
         }
 
         function openEditProductModal(id, name, catId, price, img, desc, featured, available) {

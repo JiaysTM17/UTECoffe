@@ -25,6 +25,7 @@ import java.util.*;
 @Service
 public class BayesianPriceElasticityServiceImpl implements BayesianPriceElasticityService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BayesianPriceElasticityServiceImpl.class);
     private static final double[] MARKDOWN_MULTIPLIERS = {1.00, 0.92, 0.85, 0.78, 0.70};
 
     private final ProductRepository productRepository;
@@ -143,7 +144,9 @@ public class BayesianPriceElasticityServiceImpl implements BayesianPriceElastici
         if (store != null && store.getClosingTime() != null && !store.getClosingTime().isBlank()) {
             try {
                 closeHour = LocalTime.parse(store.getClosingTime().trim()).getHour();
-            } catch (Exception ignored) {}
+            } catch (Exception ex) {
+                log.debug("Invalid store closingTime '{}', using default closeHour=22: {}", store.getClosingTime(), ex.getMessage());
+            }
         }
         int nowHour = currentHourOverride != null
                 ? Math.max(0, Math.min(23, currentHourOverride))

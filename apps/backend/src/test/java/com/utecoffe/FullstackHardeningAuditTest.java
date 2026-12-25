@@ -266,4 +266,71 @@ class FullstackHardeningAuditTest {
         assertEquals(200, invResp.getStatusCode().value());
         assertEquals(1, invResp.getBody().getData().size());
     }
+
+    @Test
+    void testReviewSerializationRedactsUserPiiFields() throws Exception {
+        User reviewer = User.builder()
+                .id(44L)
+                .fullName("Minh Tran")
+                .email("secret.email@utecoffe.vn")
+                .phoneNumber("0909888777")
+                .passwordHash("bcrypt_hash_never_serialize")
+                .status(true)
+                .build();
+        Review review = Review.builder()
+                .id(88L)
+                .user(reviewer)
+                .rating(5)
+                .comment("Cà phê rất cân bằng vị cam chanh")
+                .isApproved(true)
+                .build();
+
+        String json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(review);
+        assertTrue(json.contains("Minh Tran"));
+        assertFalse(json.contains("secret.email@utecoffe.vn"), "Public review JSON must never expose reviewer email");
+        assertFalse(json.contains("0909888777"), "Public review JSON must never expose reviewer phone");
+        assertFalse(json.contains("bcrypt_hash"), "Public review JSON must never expose passwordHash");
+    }
+
+    @Test
+    void testJwtTokenProviderHandlesShortSecretSafelyAndUtecoffeApplicationEnablesAsync() {
+        assertTrue(UtecoffeApplication.class.isAnnotationPresent(org.springframework.scheduling.annotation.EnableAsync.class),
+                "Application must enable @EnableAsync so @Async EmailService does not block DB transactions");
+
+        com.utecoffe.security.JwtTokenProvider provider = new com.utecoffe.security.JwtTokenProvider();
+        ReflectionTestUtils.setField(provider, "jwtSecret", "short-env-secret");
+        ReflectionTestUtils.setField(provider, "jwtExpirationInMs", 60000L);
+
+        UserDetails principal = org.springframework.security.core.userdetails.User
+                .withUsername("test@utecoffe.vn").password("x").authorities("ROLE_CUSTOMER").build();
+        var auth = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
+
+        String token = provider.generateToken(auth);
+        assertTrue(provider.validateToken(token));
+        assertEquals("test@utecoffe.vn", provider.getUsernameFromJwt(token));
+    }
+
+    @Test
+    void testExcelExportNeutralizesFormulaInjectionAndHandlesLargeBatchCleanly() throws Exception {
+        var excelService = new com.utecoffe.service.impl.ExcelExportServiceImpl();
+        List<Order> batch = new ArrayList<>();
+        Store store = Store.builder().id(1L).name("=cmd|'/C calc'!A0 Flagship").build();
+        for (int i = 0; i < 160; i++) {
+            batch.add(Order.builder()
+                    .id((long) (i + 1))
+                    .orderCode("UTE-261225-" + String.format("%04d", i))
+                    .recipientName("+SUM(1,2)")
+                    .recipientPhone("0901234567")
+                    .store(store)
+                    .orderType(OrderType.DINE_IN)
+                    .status(OrderStatus.COMPLETED)
+                    .finalAmount(BigDecimal.valueOf(65000))
+                    .createdAt(LocalDateTime.now())
+                    .build());
+        }
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        excelService.exportOrdersToExcel(batch, baos);
+        assertTrue(baos.size() > 2000);
+        assertEquals("'=cmd|'/C calc'!A0 Flagship", com.utecoffe.service.impl.ExcelExportServiceImpl.sanitizeExcelCell("=cmd|'/C calc'!A0 Flagship"));
+    }
 }

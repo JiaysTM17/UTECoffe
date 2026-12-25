@@ -330,6 +330,15 @@
                 sortedCards.forEach(card => productGrid.appendChild(card));
             }
 
+            function escMenuHtml(val) {
+                return String(val == null ? '' : val)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
             // 2. Smart Fuzzy Search API Hook with AbortController
             let debounceTimer = null;
             let fuzzyAbortCtrl = null;
@@ -362,9 +371,9 @@
                                 const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
                                 res.data.forEach(item => {
                                     const matchPercent = Math.round((item.matchScore || 0) * 100);
-                                    const pName = item.productName || '';
-                                    const pHighlight = item.matchHighlight || '';
-                                    const pSlug = item.productSlug || '';
+                                    const pName = escMenuHtml(item.productName || '');
+                                    const pHighlight = escMenuHtml(item.matchHighlight || '');
+                                    const pSlug = encodeURIComponent(item.productSlug || '');
                                     const div = document.createElement('div');
                                     div.className = 'fuzzy-suggestion-item p-2 rounded d-flex justify-content-between align-items-center gap-2';
                                     div.innerHTML =
@@ -386,7 +395,8 @@
                                 fuzzyBox.classList.add('d-none');
                             }
                         })
-                        .catch(() => {
+                        .catch(err => {
+                            if (err && err.name === 'AbortError') return;
                             if (fuzzyBox) fuzzyBox.classList.add('d-none');
                         });
                 }, 300);
@@ -480,22 +490,23 @@
                                     };
                                     const notesHtml = (item.tastingNotes || []).map(function(n) {
                                         const label = (isEn && noteEnMap[n]) ? noteEnMap[n] : n;
-                                        return '<span class="badge bg-dark-roast border border-gold-subtle text-gold me-1 mb-1 font-accent" style="font-size:0.7rem;">' + label + '</span>';
+                                        return '<span class="badge bg-dark-roast border border-gold-subtle text-gold me-1 mb-1 font-accent" style="font-size:0.7rem;">' + escMenuHtml(label) + '</span>';
                                     }).join('');
                                     const rawPrice = Number(item.price || 0);
                                     const priceLabel = isEn
                                         ? ('$' + (rawPrice / 24500).toFixed(2))
                                         : (new Intl.NumberFormat('vi-VN').format(rawPrice) + '₫');
-                                    const imgUrl = item.productImageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800';
-                                    const scorePct = item.matchScorePercent || 95;
-                                    const scaScore = item.scaCuppingScore || 'SCA 86+';
-                                    const pSlug = item.productSlug || '';
-                                    const catalogEn = (isEn && window.UTECoffeCatalog && window.UTECoffeCatalog[pSlug]) ? window.UTECoffeCatalog[pSlug] : null;
-                                    const pName = (catalogEn && catalogEn.en_name) ? catalogEn.en_name : (item.productName || '');
-                                    const pTerroir = isEn ? 'Cau Dat, Lam Dong (1,600m)' : (item.terroir || 'Cầu Đất, Lâm Đồng');
-                                    const pVerdict = isEn
+                                    const imgUrl = escMenuHtml(item.productImageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800');
+                                    const scorePct = Math.round(Number(item.matchScorePercent || 95));
+                                    const scaScore = escMenuHtml(item.scaCuppingScore || 'SCA 86+');
+                                    const rawSlug = item.productSlug || '';
+                                    const pSlug = encodeURIComponent(rawSlug);
+                                    const catalogEn = (isEn && window.UTECoffeCatalog && window.UTECoffeCatalog[rawSlug]) ? window.UTECoffeCatalog[rawSlug] : null;
+                                    const pName = escMenuHtml((catalogEn && catalogEn.en_name) ? catalogEn.en_name : (item.productName || ''));
+                                    const pTerroir = escMenuHtml(isEn ? 'Cau Dat, Lam Dong (1,600m)' : (item.terroir || 'Cầu Đất, Lâm Đồng'));
+                                    const pVerdict = escMenuHtml(isEn
                                         ? ('Matched to your sensory balance across acidity, body, sweetness, and aromatic profile (' + scorePct + '% compatibility).')
-                                        : (item.sensoryVerdict || '');
+                                        : (item.sensoryVerdict || ''));
 
                                     col.innerHTML =
                                         '<div class="card-luxury bg-card-dark p-3 border-gold h-100 d-flex flex-column">' +
@@ -523,6 +534,7 @@
                             }
                         })
                         .catch(err => {
+                            if (err && err.name === 'AbortError') return;
                             btnMatch.innerHTML = '<i class="fa-solid fa-microchip me-2"></i> <span data-i18n="menu.taste_run">' + (isEn ? 'ANALYZE SENSORY PALATE MATCH' : 'PHÂN TÍCH GU CẢM QUAN HOÀN HẢO') + '</span>';
                             btnMatch.disabled = false;
                             alert(isEn ? 'Unable to reach sensory match server.' : 'Không thể kết nối đến máy chủ tính toán ma trận cảm quan.');

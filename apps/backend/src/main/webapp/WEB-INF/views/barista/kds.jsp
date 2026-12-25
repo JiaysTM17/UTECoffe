@@ -272,7 +272,7 @@
                 osc1.start(now);
                 osc1.stop(now + 0.4);
             } catch (e) {
-                console.log("Audio not allowed yet:", e);
+                // Browser autoplay policy defers Web Audio until first user interaction
             }
         }
 
@@ -424,10 +424,8 @@
         }
 
         // Realtime Elapsed Timer
-        setInterval(() => {
-            const now = new Date().getTime();
+        const kdsElapsedTimer = setInterval(() => {
             document.querySelectorAll('.kds-timer').forEach(el => {
-                // simulate 3-5 min elapsed if no timestamp
                 const txt = el.querySelector('.time-elapsed');
                 if (txt) {
                     const parts = txt.textContent.split(':');
@@ -444,6 +442,7 @@
                 }
             });
         }, 1000);
+        window.addEventListener('beforeunload', () => clearInterval(kdsElapsedTimer));
 
         // Live KDS STOMP WebSocket subscription for incoming tickets & status sync
         (function initKdsWebSocket() {

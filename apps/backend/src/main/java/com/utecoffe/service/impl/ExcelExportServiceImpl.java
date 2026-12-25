@@ -64,12 +64,20 @@ public class ExcelExportServiceImpl implements ExcelExportService {
                 row.createCell(8).setCellValue(order.getCreatedAt() != null ? order.getCreatedAt().format(DATE_FMT) : "");
             }
 
-            // Auto-size columns
-            for (int i = 0; i < columns.length; i++) {
-                sheet.autoSizeColumn(i);
+            // Column sizing: use AWT autoSizeColumn for small exports and fast fixed widths for large sheets
+            if (orders.size() <= 150) {
+                for (int i = 0; i < columns.length; i++) {
+                    sheet.autoSizeColumn(i);
+                }
+            } else {
+                int[] colWidths = {8, 22, 26, 18, 16, 28, 16, 18, 22};
+                for (int i = 0; i < columns.length; i++) {
+                    sheet.setColumnWidth(i, colWidths[i] * 256);
+                }
             }
 
             workbook.write(outputStream);
+            outputStream.flush();
         }
     }
 

@@ -18,6 +18,8 @@ import java.util.List;
 @Profile("!test")
 public class DatabaseSeeder implements CommandLineRunner {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DatabaseSeeder.class);
+
     @Autowired
     private RoleRepository roleRepository;
 
@@ -107,7 +109,7 @@ public class DatabaseSeeder implements CommandLineRunner {
             seedCustomerProfilesAndOrders();
         }
         seedEnterpriseModules();
-        System.out.println(">>> UTECoffe: Database status verified. Products in DB: " + productRepository.count());
+        log.info("UTECoffe Database status verified. Products in DB: {}", productRepository.count());
     }
 
     private void seedRolesAndUsers() {

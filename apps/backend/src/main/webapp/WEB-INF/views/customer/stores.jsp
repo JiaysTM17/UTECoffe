@@ -137,13 +137,21 @@
                 const lat = position.coords.latitude;
                 const lng = position.coords.longitude;
 
-                fetch('${pageContext.request.contextPath}/api/stores/nearest?lat=' + lat + '&lng=' + lng)
-                    .then(res => res.json())
+                fetch('${pageContext.request.contextPath}/api/stores/nearest?lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng))
+                    .then(res => {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
                     .then(data => {
                         if (data.success && data.data && data.data.length > 0) {
                             const nearest = data.data[0];
                             if (noticeEl) {
-                                noticeEl.innerHTML = '<span class="badge bg-gold-gradient text-obsidian px-3 py-2 rounded-2 fw-bold"><i class="fa-solid fa-check me-1"></i> Chi nhánh gần nhất: ' + nearest.store.name + ' • Khoảng cách: ' + nearest.formattedDistance + ' • Thời gian giao: ~' + nearest.estimatedDeliveryMinutes + ' phút</span>';
+                                const safeName = String((nearest.store && nearest.store.name) || '')
+                                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                const safeDist = String(nearest.formattedDistance || '')
+                                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                const safeMins = Math.round(Number(nearest.estimatedDeliveryMinutes || 15));
+                                noticeEl.innerHTML = '<span class="badge bg-gold-gradient text-obsidian px-3 py-2 rounded-2 fw-bold"><i class="fa-solid fa-check me-1"></i> Chi nhánh gần nhất: ' + safeName + ' • Khoảng cách: ' + safeDist + ' • Thời gian giao: ~' + safeMins + ' phút</span>';
                             }
                         }
                     })

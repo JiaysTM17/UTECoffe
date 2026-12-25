@@ -88,6 +88,20 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/kds/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
+                .requestMatchers(
+                        "/api/v1/algorithms/rfm-churn",
+                        "/api/v1/algorithms/fraud-ring-graph",
+                        "/api/v1/algorithms/fraud-risk/**",
+                        "/api/v1/algorithms/order-isolation-forest",
+                        "/api/v1/algorithms/merkle-audit-proof",
+                        "/api/v1/algorithms/operational-anomalies",
+                        "/api/v1/algorithms/hmm-customer-states",
+                        "/api/v1/algorithms/markov-clv",
+                        "/api/v1/algorithms/conformal-revenue-forecast",
+                        "/api/v1/algorithms/barista-ewma-quality",
+                        "/api/v1/algorithms/kds-sop-alignment",
+                        "/api/v1/algorithms/cusum-shrinkage"
+                ).hasAnyRole("ADMIN", "STORE_MANAGER")
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/products/**", "/api/categories/**", "/api/stores/**", "/api/inventory/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/products/**", "/api/categories/**", "/api/stores/**", "/api/inventory/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/products/**", "/api/categories/**", "/api/stores/**", "/api/inventory/**").hasAnyRole("BARISTA", "STORE_MANAGER", "ADMIN")
