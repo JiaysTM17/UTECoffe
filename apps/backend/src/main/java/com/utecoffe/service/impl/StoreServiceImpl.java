@@ -30,6 +30,7 @@ public class StoreServiceImpl implements StoreService {
 
     @Override
     @Transactional(readOnly = true)
+    @org.springframework.cache.annotation.Cacheable(value = "active_stores", key = "'all'")
     public List<Store> getAllActiveStores() {
         return storeRepository.findByIsActiveTrue();
     }

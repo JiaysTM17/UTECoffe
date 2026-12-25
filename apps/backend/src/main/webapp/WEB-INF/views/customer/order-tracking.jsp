@@ -332,12 +332,13 @@
                                 }
                                 if (btnDemo) btnDemo.disabled = true;
 
-                                fetch('${pageContext.request.contextPath}/api/payments/vietqr/verify/${order.orderCode}', {
+                                const reqFetch = window.uteFetchWithTimeout || fetch;
+                                reqFetch('${pageContext.request.contextPath}/api/payments/vietqr/verify/${order.orderCode}', {
                                     method: 'POST',
                                     headers: {
                                         'X-CSRF-TOKEN': '${_csrf.token}'
                                     }
-                                })
+                                }, 15000)
                                 .then(res => res.json().then(body => ({ ok: res.ok, body })))
                                 .then(({ ok, body }) => {
                                     if (!ok || !body || body.success === false) {

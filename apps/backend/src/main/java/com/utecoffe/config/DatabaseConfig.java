@@ -147,6 +147,7 @@ public class DatabaseConfig {
         }
 
         // 5. Connection pool settings for Cloud Production
+        config.setPoolName("utecoffe-hikari");
         config.setMaximumPoolSize(20);
         config.setMinimumIdle(2);
         config.setConnectionTimeout(10000); // 10s timeout

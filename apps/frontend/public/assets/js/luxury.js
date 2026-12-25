@@ -1927,6 +1927,26 @@
     }
 
     // -------------------------------------------------------------------------
+    // 7. Resilient Fetch with Bounded Timeout (prevents hung UI spinners)
+    // -------------------------------------------------------------------------
+    window.uteFetchWithTimeout = function (url, options, timeoutMs) {
+        const opts = Object.assign({}, options || {});
+        const ms = (typeof timeoutMs === 'number' && timeoutMs > 0) ? timeoutMs : 12000;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(new DOMException('Request timeout after ' + ms + 'ms', 'AbortError')), ms);
+        if (opts.signal) {
+            if (opts.signal.aborted) {
+                clearTimeout(timer);
+                ctrl.abort(opts.signal.reason);
+            } else {
+                opts.signal.addEventListener('abort', () => ctrl.abort(opts.signal.reason), { once: true });
+            }
+        }
+        opts.signal = ctrl.signal;
+        return fetch(url, opts).finally(() => clearTimeout(timer));
+    };
+
+    // -------------------------------------------------------------------------
     // Initialize All Features on DOMContentLoaded
     // -------------------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', function () {

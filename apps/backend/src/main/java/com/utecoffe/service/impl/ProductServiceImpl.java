@@ -28,6 +28,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    @org.springframework.cache.annotation.Cacheable(value = "catalog_products", key = "'available'")
     public List<Product> getAllAvailable() {
         List<Product> list = productRepository.findByIsAvailableTrue();
         return list != null ? list : Collections.emptyList();
@@ -35,6 +36,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    @org.springframework.cache.annotation.Cacheable(value = "catalog_featured", key = "'featured'")
     public List<Product> getFeaturedProducts() {
         List<Product> list = productRepository.findByIsFeaturedTrueAndIsAvailableTrue();
         return list != null ? list : Collections.emptyList();
@@ -42,6 +44,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    @org.springframework.cache.annotation.Cacheable(value = "catalog_products_by_cat", key = "#categoryId", condition = "#categoryId != null && #categoryId > 0")
     public List<Product> getProductsByCategory(Long categoryId) {
         if (categoryId == null || categoryId <= 0) {
             return Collections.emptyList();
@@ -97,6 +100,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    @org.springframework.cache.annotation.Cacheable(value = "catalog_categories", key = "'active'")
     public List<Category> getAllCategories() {
         List<Category> list = categoryRepository.findByIsActiveTrueOrderByDisplayOrderAsc();
         return list != null ? list : Collections.emptyList();

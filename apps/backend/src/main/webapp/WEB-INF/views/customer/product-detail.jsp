@@ -1187,7 +1187,8 @@
                 submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> ' + (isEn ? 'Submitting...' : 'Đang gửi...');
             }
 
-            fetch('${pageContext.request.contextPath}/menu/reviews', {
+            const reqFetch = window.uteFetchWithTimeout || fetch;
+            reqFetch('${pageContext.request.contextPath}/menu/reviews', {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
@@ -1199,7 +1200,7 @@
                     rating: ratingVal,
                     comment: commentVal
                 })
-            })
+            }, 12000)
             .then(res => res.json().then(body => ({ status: res.status, ok: res.ok, body })))
             .then(({ status, ok, body }) => {
                 if (status === 401) {

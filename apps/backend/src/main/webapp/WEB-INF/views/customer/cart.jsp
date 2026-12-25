@@ -354,14 +354,15 @@
                     formData.append('itemId', itemId);
                     formData.append('quantity', newQty);
 
-                    fetch('${pageContext.request.contextPath}/cart/update', {
+                    const reqFetch = window.uteFetchWithTimeout || fetch;
+                    reqFetch('${pageContext.request.contextPath}/cart/update', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/x-www-form-urlencoded',
                             'X-CSRF-TOKEN': '${_csrf.token}'
                         },
                         body: formData.toString()
-                    })
+                    }, 10000)
                     .then(res => {
                         if (!res.ok) throw new Error('HTTP ' + res.status);
                         return res.json();

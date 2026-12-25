@@ -571,6 +571,11 @@ public class AdminDashboardController {
     }
 
     @PostMapping("/products/create")
+    @org.springframework.cache.annotation.Caching(evict = {
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_featured", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products_by_cat", allEntries = true)
+    })
     public String createProduct(
             @RequestParam("name") String name,
             @RequestParam(value = "slug", required = false) String slug,
@@ -627,6 +632,11 @@ public class AdminDashboardController {
     }
 
     @PostMapping("/products/{id}/update")
+    @org.springframework.cache.annotation.Caching(evict = {
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_featured", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products_by_cat", allEntries = true)
+    })
     public String updateProduct(
             @PathVariable("id") Long id,
             @RequestParam("name") String name,
@@ -659,6 +669,11 @@ public class AdminDashboardController {
     }
 
     @PostMapping("/products/{id}/delete")
+    @org.springframework.cache.annotation.Caching(evict = {
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_featured", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products_by_cat", allEntries = true)
+    })
     public String deleteProduct(@PathVariable("id") Long id) {
         Optional<Product> opt = productRepository.findById(id);
         if (opt.isPresent()) {
@@ -670,6 +685,10 @@ public class AdminDashboardController {
     }
 
     @PostMapping("/categories/create")
+    @org.springframework.cache.annotation.Caching(evict = {
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_categories", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products_by_cat", allEntries = true)
+    })
     public String createCategory(
             @RequestParam("name") String name,
             @RequestParam(value = "slug", required = false) String slug,
@@ -701,6 +720,10 @@ public class AdminDashboardController {
     }
 
     @PostMapping("/categories/{id}/update")
+    @org.springframework.cache.annotation.Caching(evict = {
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_categories", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products", allEntries = true)
+    })
     public String updateCategory(
             @PathVariable("id") Long id,
             @RequestParam("name") String name,
@@ -717,6 +740,10 @@ public class AdminDashboardController {
     }
 
     @PostMapping("/categories/{id}/delete")
+    @org.springframework.cache.annotation.Caching(evict = {
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_categories", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products_by_cat", allEntries = true)
+    })
     public String deleteCategory(@PathVariable("id") Long id) {
         Optional<Category> opt = categoryRepository.findById(id);
         if (opt.isPresent()) {
@@ -729,6 +756,11 @@ public class AdminDashboardController {
 
     @PostMapping("/products/{id}/toggle")
     @ResponseBody
+    @org.springframework.cache.annotation.Caching(evict = {
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_featured", allEntries = true),
+            @org.springframework.cache.annotation.CacheEvict(value = "catalog_products_by_cat", allEntries = true)
+    })
     public ResponseEntity<Map<String, Object>> toggleProduct(@PathVariable Long id) {
         Optional<Product> opt = productRepository.findById(id);
         if (opt.isPresent()) {

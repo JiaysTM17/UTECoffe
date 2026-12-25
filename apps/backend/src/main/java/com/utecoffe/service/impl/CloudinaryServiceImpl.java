@@ -44,16 +44,38 @@ public class CloudinaryServiceImpl implements CloudinaryService {
 
         String safeFolder = sanitizeFolderName(folder);
 
-        Map<?, ?> uploadResult = cloudinary.uploader().upload(bytes, ObjectUtils.asMap(
-                "folder", "utecoffe/" + safeFolder,
-                "resource_type", "image"
-        ));
+        Map<?, ?> uploadResult = uploadWithTransientRetry(bytes, safeFolder);
 
         Object secureUrl = uploadResult != null ? uploadResult.get("secure_url") : null;
         if (secureUrl == null) {
             throw new IOException("Cloudinary không trả về đường dẫn ảnh hợp lệ");
         }
         return secureUrl.toString();
+    }
+
+    private Map<?, ?> uploadWithTransientRetry(byte[] bytes, String safeFolder) throws IOException {
+        int maxAttempts = 2;
+        IOException lastEx = null;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                return cloudinary.uploader().upload(bytes, ObjectUtils.asMap(
+                        "folder", "utecoffe/" + safeFolder,
+                        "resource_type", "image",
+                        "timeout", 15000
+                ));
+            } catch (IOException ex) {
+                lastEx = ex;
+                if (attempt < maxAttempts) {
+                    try {
+                        Thread.sleep(300L * attempt);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        throw ex;
+                    }
+                }
+            }
+        }
+        throw lastEx != null ? lastEx : new IOException("Cloudinary upload failed");
     }
 
     @Override

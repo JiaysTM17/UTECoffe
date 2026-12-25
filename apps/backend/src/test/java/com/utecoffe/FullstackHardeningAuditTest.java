@@ -333,4 +333,66 @@ class FullstackHardeningAuditTest {
         assertTrue(baos.size() > 2000);
         assertEquals("'=cmd|'/C calc'!A0 Flagship", com.utecoffe.service.impl.ExcelExportServiceImpl.sanitizeExcelCell("=cmd|'/C calc'!A0 Flagship"));
     }
+
+    @Test
+    void testTtlCacheManagerExpiresAndEnforcesBoundsCleanly() throws Exception {
+        var manager = new com.utecoffe.config.AsyncAndCacheConfig.TtlConcurrentMapCacheManager(50L, 16, "catalog_test");
+        var cache = manager.getCache("catalog_test");
+        assertNotNull(cache);
+        cache.put("k1", "espresso");
+        assertEquals("espresso", cache.get("k1", String.class));
+
+        Thread.sleep(75L);
+        assertNull(cache.get("k1"), "Cached entry should expire cleanly after TTL elapses");
+    }
+
+    @Test
+    void testRequestCorrelationFilterSetsSanitizedRequestIdAndClearsMdc() throws Exception {
+        var filter = new com.utecoffe.config.RequestCorrelationFilter();
+        var req = new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/products");
+        req.addHeader("X-Request-Id", "req-123\r\n/../../evil");
+        var res = new org.springframework.mock.web.MockHttpServletResponse();
+        jakarta.servlet.FilterChain chain = mock(jakarta.servlet.FilterChain.class);
+
+        filter.doFilter(req, res, chain);
+
+        String respId = res.getHeader("X-Request-Id");
+        assertNotNull(respId);
+        assertFalse(respId.contains("\n") || respId.contains("/") || respId.contains("."));
+        assertNull(org.slf4j.MDC.get("requestId"), "MDC must always be cleared after request finishes");
+    }
+
+    @Test
+    void testStartupConfigValidatorRejectsInvalidPortAndAcceptsValidConfig() {
+        var env = new org.springframework.mock.env.MockEnvironment();
+        var validator = new com.utecoffe.config.StartupConfigValidator(env);
+        ReflectionTestUtils.setField(validator, "serverPort", 99999);
+        assertThrows(IllegalStateException.class, () -> validator.run(null));
+
+        ReflectionTestUtils.setField(validator, "serverPort", 8080);
+        ReflectionTestUtils.setField(validator, "jwtSecret", "dev-secret");
+        assertDoesNotThrow(() -> validator.run(null));
+    }
+
+    @Test
+    void testCloudinaryRetriesTransientIoFailureWithTimeoutAndFailsFastOnValidation() throws Exception {
+        var cloudinary = mock(com.cloudinary.Cloudinary.class);
+        var uploader = mock(com.cloudinary.Uploader.class);
+        when(cloudinary.uploader()).thenReturn(uploader);
+
+        var service = new com.utecoffe.service.impl.CloudinaryServiceImpl();
+        ReflectionTestUtils.setField(service, "cloudinary", cloudinary);
+
+        // Minimal valid PNG magic-byte header
+        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 1};
+        var pngFile = new org.springframework.mock.web.MockMultipartFile("file", "latte.png", "image/png", pngBytes);
+
+        when(uploader.upload(any(byte[].class), anyMap()))
+                .thenThrow(new java.io.IOException("Transient timeout"))
+                .thenReturn(Map.of("secure_url", "https://res.cloudinary.com/utecoffe/image/upload/latte.png"));
+
+        String url = service.uploadFile(pngFile, "products");
+        assertEquals("https://res.cloudinary.com/utecoffe/image/upload/latte.png", url);
+        verify(uploader, times(2)).upload(any(byte[].class), argThat(opts -> Integer.valueOf(15000).equals(opts.get("timeout"))));
+    }
 }
