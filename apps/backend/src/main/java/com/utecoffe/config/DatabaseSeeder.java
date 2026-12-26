@@ -94,11 +94,22 @@ public class DatabaseSeeder implements CommandLineRunner {
     @Autowired
     private LoginPolicy loginPolicy;
 
+    @Autowired(required = false)
+    private org.springframework.transaction.support.TransactionTemplate transactionTemplate;
+
     @Value("${app.quick-login.enabled:true}")
     private boolean quickLoginEnabled = true;
 
     @Override
     public void run(String... args) throws Exception {
+        if (transactionTemplate != null) {
+            transactionTemplate.executeWithoutResult(status -> runSeedSteps());
+        } else {
+            runSeedSteps();
+        }
+    }
+
+    private void runSeedSteps() {
         boolean seedShowcaseData = loginPolicy.demoEnabled() || quickLoginEnabled;
         if (roleRepository.count() == 0 || (seedShowcaseData && userRepository.count() == 0)) {
             seedRolesAndUsers(seedShowcaseData);

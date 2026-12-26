@@ -17,14 +17,15 @@ export async function GET() {
     });
     const duration = Date.now() - startTime;
     const text = await res.text();
+    const isAlive = res.ok && text.includes('PONG');
     return NextResponse.json({
-      status: res.ok ? 'success' : 'waking',
-      keepAlive: res.ok,
+      status: isAlive ? 'success' : 'waking',
+      keepAlive: isAlive,
       httpStatus: res.status,
       latencyMs: duration,
       timestamp: new Date().toISOString(),
       backendResponse: text.slice(0, 200).trim(),
-      message: res.ok
+      message: isAlive
         ? 'Render container keep-alive successfully triggered from Vercel Edge.'
         : 'Render backend is currently starting or unavailable.',
     });

@@ -1965,6 +1965,15 @@
         return fetch(url, opts).finally(() => clearTimeout(timer));
     };
 
+    function initBackendKeepAlive() {
+        const pingUrl = (window.UTECOFFE_CONTEXT_PATH || '') + '/ping';
+        setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                fetch(pingUrl, { method: 'GET', cache: 'no-store', keepalive: true }).catch(() => {});
+            }
+        }, 8 * 60 * 1000);
+    }
+
     // -------------------------------------------------------------------------
     // Initialize All Features on DOMContentLoaded
     // -------------------------------------------------------------------------
@@ -1974,6 +1983,7 @@
         initActiveNavLinks();
         initCounterAnimation();
         initNavbarScroll();
+        initBackendKeepAlive();
     });
 
 })();

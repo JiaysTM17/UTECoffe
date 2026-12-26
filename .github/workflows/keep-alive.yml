@@ -2,21 +2,34 @@ name: UTECoffe Render Keep-Alive
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
   keep-alive:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Ping Render backend directly
+      - name: Wake & verify Render backend (/ping)
         run: |
-          code=$(curl -sS -o /tmp/render-ping.txt -w "%{http_code}" --max-time 30 "https://utecoffe-platform.onrender.com/ping" || echo "000")
-          echo "Render /ping HTTP status: $code"
-          cat /tmp/render-ping.txt || true
-      - name: Ping Vercel keep-alive endpoint
+          success=0
+          for i in $(seq 1 12); do
+            code=$(curl -sS -o /tmp/render-ping.txt -w "%{http_code}" --max-time 20 "https://utecoffe-platform.onrender.com/ping" || echo "000")
+            body=$(cat /tmp/render-ping.txt 2>/dev/null || true)
+            echo "Attempt $i: HTTP=$code"
+            if [ "$code" = "200" ] && echo "$body" | grep -q "PONG"; then
+              echo "$body"
+              success=1
+              break
+            fi
+            sleep 10
+          done
+          if [ "$success" -ne 1 ]; then
+            echo "Render did not return HTTP 200 PONG within retry window."
+            exit 1
+          fi
+      - name: Verify Vercel keep-alive proxy
         run: |
-          code=$(curl -sS -o /tmp/vercel-ping.json -w "%{http_code}" --max-time 30 "https://utecoffe-platform.vercel.app/api/keep-alive" || echo "000")
+          code=$(curl -sS -o /tmp/vercel-ping.json -w "%{http_code}" --max-time 15 "https://www.utecoffe.io.vn/api/keep-alive" || echo "000")
           echo "Vercel /api/keep-alive HTTP status: $code"
           cat /tmp/vercel-ping.json || true

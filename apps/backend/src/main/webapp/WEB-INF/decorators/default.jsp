@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     
     <!-- UTECoffe Luxury Design System -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261225q4">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q1">
     
     <!-- Instant Theme Detection Script (Prevents Flickering) -->
     <script>
@@ -298,7 +298,7 @@
 
     <!-- Bootstrap 5 JS Bundle & UTECoffe Luxury Interaction Engine -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="${pageContext.request.contextPath}/assets/js/luxury.js?v=20261225q4"></script>
+    <script src="${pageContext.request.contextPath}/assets/js/luxury.js?v=20261226q1"></script>
     <script>
         function showUnderDevelopment(featureName, customMessage) {
             const isEn = (localStorage.getItem('utecoffe_lang') === 'en');

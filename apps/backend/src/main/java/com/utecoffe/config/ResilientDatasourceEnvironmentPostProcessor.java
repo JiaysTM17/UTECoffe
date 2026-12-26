@@ -24,7 +24,7 @@ public class ResilientDatasourceEnvironmentPostProcessor implements EnvironmentP
 
     private static final Logger log = LoggerFactory.getLogger(ResilientDatasourceEnvironmentPostProcessor.class);
     private static final String PROPERTY_SOURCE_NAME = "utecoffeResilientDatasource";
-    private static final int TCP_PROBE_TIMEOUT_MS = 2500;
+    private static final int TCP_PROBE_TIMEOUT_MS = 1200;
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
