@@ -41,6 +41,11 @@ public class Review {
     @Column(columnDefinition = "TEXT")
     private String comment;
 
+    @Column(columnDefinition = "TEXT")
+    private String adminReply;
+
+    private LocalDateTime repliedAt;
+
     @Builder.Default
     @Column(nullable = false)
     private Boolean isApproved = true;

@@ -59,7 +59,7 @@ public class AuditLogAspect {
             }
         } catch (Exception ignored) {}
 
-        Object result;
+        Object result = null;
         boolean success = true;
         String errorMessage = null;
 
@@ -91,10 +91,12 @@ public class AuditLogAspect {
                 } catch (Exception ignored) {}
 
                 if (success && !txMarkedRollback) {
+                    Long extractedEntityId = extractEntityId(result, joinPoint.getArgs());
                     AuditLog auditLog = AuditLog.builder()
                             .user(currentUser)
                             .action(action)
                             .entityName(entityName)
+                            .entityId(extractedEntityId)
                             .ipAddress(ipAddress)
                             .userAgent(userAgent)
                             .details(details)
@@ -123,5 +125,25 @@ public class AuditLogAspect {
         String remote = request.getRemoteAddr();
         if (remote == null || remote.isBlank()) return "127.0.0.1";
         return remote.length() > 45 ? remote.substring(0, 45) : remote;
+    }
+
+    private Long extractEntityId(Object result, Object[] args) {
+        try {
+            if (result != null) {
+                var m = result.getClass().getMethod("getId");
+                Object idVal = m.invoke(result);
+                if (idVal instanceof Number num) {
+                    return num.longValue();
+                }
+            }
+        } catch (Exception ignored) {}
+        if (args != null) {
+            for (Object arg : args) {
+                if (arg instanceof Long l && l > 0) {
+                    return l;
+                }
+            }
+        }
+        return null;
     }
 }

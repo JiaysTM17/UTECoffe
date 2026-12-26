@@ -10,7 +10,10 @@
             <h5 class="fw-semibold text-primary mb-0" style="font-family: var(--font-sans); font-size: 1.05rem;">Chuẩn hóa công thức pha chế (Master Recipes &amp; SOP)</h5>
             <small class="text-secondary" style="font-size: 0.75rem;">Quy định định mức gram/ml nguyên liệu tiêu hao cho từng món nước, đảm bảo tính đồng nhất 100% hương vị toàn chuỗi</small>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-gold btn-sm rounded-2 px-3 py-1 font-sans fw-semibold" style="font-size: 0.78rem;" data-bs-toggle="modal" data-bs-target="#addRecipeModal">
+                <i class="fa-solid fa-plus me-1"></i> Thêm Định Mức SOP
+            </button>
             <span class="badge bg-dark-roast border border-gold-subtle text-gold px-2.5 py-1.5 font-sans rounded-2" style="font-size: 0.75rem;">
                 <i class="fa-solid fa-flask me-1"></i> Định lượng chuẩn SOP F&B
             </span>
@@ -60,12 +63,12 @@
             <table class="table table-luxury table-sm align-middle">
                 <thead>
                     <tr style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-secondary);">
-                    <tr>
                         <th>Món Nước Đặc Sản</th>
                         <th>Nguyên Liệu Cấu Thành</th>
                         <th>Định Mức Tiêu Hao</th>
                         <th>Đơn Vị Tính</th>
                         <th>Quy Trình Pha Chế Chuẩn (SOP)</th>
+                        <th class="text-end">Thao Tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -86,10 +89,57 @@
                                     <i class="fa-solid fa-circle-check text-success me-1"></i> Đong chuẩn xác bằng cân điện tử 0.1g, trừ kho tự động khi Barista hoàn tất ly.
                                 </small>
                             </td>
+                            <td class="text-end">
+                                <form action="${pageContext.request.contextPath}/admin/recipes/${rec.id}/delete" method="post" class="d-inline" onsubmit="return confirm('Xóa định mức SOP này?');">
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-0.5"><i class="fa-solid fa-trash-can"></i></button>
+                                </form>
+                            </td>
                         </tr>
                     </c:forEach>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Modal Add SOP Recipe -->
+    <div class="modal fade" id="addRecipeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content card-luxury border-gold bg-espresso text-primary shadow-lg">
+                <div class="modal-header border-bottom border-gold">
+                    <h5 class="modal-title font-serif fw-bold text-gold"><i class="fa-solid fa-flask me-2"></i>Thêm Định Mức Nguyên Liệu SOP</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="${pageContext.request.contextPath}/admin/recipes/create" method="post">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label small text-gold fw-bold">Chọn Món Thực Đơn *</label>
+                            <select name="productId" class="form-select form-control-luxury" required>
+                                <c:forEach var="prod" items="${products}">
+                                    <option value="${prod.id}">${prod.name}</option>
+                                </c:forEach>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small text-gold fw-bold">Chọn Nguyên Liệu BOM *</label>
+                            <select name="ingredientId" class="form-select form-control-luxury" required>
+                                <c:forEach var="ing" items="${ingredients}">
+                                    <option value="${ing.id}">${ing.name} (${ing.unit})</option>
+                                </c:forEach>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small text-gold fw-bold">Định Mức Tiêu Hao / Ly *</label>
+                            <input type="number" step="0.5" min="0.5" name="quantityRequired" class="form-control form-control-luxury font-monospace" placeholder="VD: 20" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top border-gold-subtle">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-gold btn-sm px-4 fw-bold"><i class="fa-solid fa-check me-1"></i> Lưu Định Mức</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </body>

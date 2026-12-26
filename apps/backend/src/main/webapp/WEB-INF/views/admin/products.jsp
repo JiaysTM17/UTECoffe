@@ -108,8 +108,16 @@
                             </td>
                             <td class="text-end text-nowrap">
                                 <div class="d-inline-flex gap-1 align-items-center">
-                                    <button type="button" class="btn btn-outline-gold btn-sm px-2.5 py-1" 
-                                            onclick="openEditProductModal('${p.id}', '${p.name}', '${p.category.id}', '${p.basePrice}', '${p.imageUrl}', '${p.description}', ${p.isFeatured}, ${p.isAvailable})">
+                                    <button type="button" class="btn btn-outline-gold btn-sm px-2.5 py-1"
+                                            data-id="${p.id}"
+                                            data-name="<c:out value='${p.name}'/>"
+                                            data-cat="${p.category.id}"
+                                            data-price="${p.basePrice}"
+                                            data-img="<c:out value='${p.imageUrl}'/>"
+                                            data-desc="<c:out value='${p.description}'/>"
+                                            data-featured="${p.isFeatured}"
+                                            data-available="${p.isAvailable}"
+                                            onclick="openEditProductFromBtn(this)">
                                         <i class="fa-solid fa-pen-to-square me-1"></i> Sửa
                                     </button>
                                     <button type="button" class="btn btn-outline-secondary btn-sm px-2.5 py-1" onclick="toggleProduct(${p.id})">
@@ -306,8 +314,11 @@
                                             </span>
                                         </td>
                                         <td class="text-end text-nowrap">
-                                            <button type="button" class="btn btn-outline-gold btn-sm px-2 py-0.5" 
-                                                    onclick="openEditCategoryModal('${c.id}', '${c.name}', '${c.description}')">
+                                            <button type="button" class="btn btn-outline-gold btn-sm px-2 py-0.5"
+                                                    data-id="${c.id}"
+                                                    data-name="<c:out value='${c.name}'/>"
+                                                    data-desc="<c:out value='${c.description}'/>"
+                                                    onclick="openEditCategoryFromBtn(this)">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                             </button>
                                             <form action="${pageContext.request.contextPath}/admin/categories/${c.id}/delete" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn vô hiệu hóa danh mục ${c.name}?');">
@@ -409,6 +420,20 @@
             });
         }
 
+        function openEditProductFromBtn(btn) {
+            if (!btn) return;
+            openEditProductModal(
+                btn.getAttribute('data-id'),
+                btn.getAttribute('data-name') || '',
+                btn.getAttribute('data-cat'),
+                btn.getAttribute('data-price'),
+                btn.getAttribute('data-img') || '',
+                btn.getAttribute('data-desc') || '',
+                btn.getAttribute('data-featured'),
+                btn.getAttribute('data-available')
+            );
+        }
+
         function openEditProductModal(id, name, catId, price, img, desc, featured, available) {
             const form = document.getElementById('editProductForm');
             form.action = '${pageContext.request.contextPath}/admin/products/' + id + '/update';
@@ -420,8 +445,17 @@
             document.getElementById('editIsFeatured').checked = (featured === true || featured === 'true');
             document.getElementById('editIsAvailable').checked = (available === true || available === 'true');
 
-            const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
+            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editProductModal'));
             modal.show();
+        }
+
+        function openEditCategoryFromBtn(btn) {
+            if (!btn) return;
+            openEditCategoryModal(
+                btn.getAttribute('data-id'),
+                btn.getAttribute('data-name') || '',
+                btn.getAttribute('data-desc') || ''
+            );
         }
 
         function openEditCategoryModal(id, name, desc) {
@@ -434,7 +468,7 @@
             const manageModal = bootstrap.Modal.getInstance(document.getElementById('manageCategoryModal'));
             if (manageModal) manageModal.hide();
 
-            const modal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
+            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editCategoryModal'));
             modal.show();
         }
     </script>

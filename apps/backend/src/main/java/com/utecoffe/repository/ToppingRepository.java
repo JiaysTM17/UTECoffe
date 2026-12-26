@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface ToppingRepository extends JpaRepository<Topping, Long> {
     List<Topping> findByIsAvailableTrue();
+    java.util.Optional<Topping> findFirstByNameIgnoreCase(String name);
 }

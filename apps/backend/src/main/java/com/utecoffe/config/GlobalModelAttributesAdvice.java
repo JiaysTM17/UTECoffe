@@ -34,6 +34,14 @@ public class GlobalModelAttributesAdvice {
     @Autowired(required = false)
     private StoreRepository storeRepository;
 
+    @org.springframework.beans.factory.annotation.Value("${springdoc.swagger-ui.enabled:false}")
+    private boolean swaggerUiEnabled;
+
+    @ModelAttribute("swaggerUiEnabled")
+    public boolean isSwaggerUiEnabled() {
+        return swaggerUiEnabled;
+    }
+
     @ModelAttribute("activeStoreCount")
     public int getActiveStoreCount() {
         if (storeService != null) {

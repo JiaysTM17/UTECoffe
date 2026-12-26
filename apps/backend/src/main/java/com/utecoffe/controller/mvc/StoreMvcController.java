@@ -35,8 +35,24 @@ public class StoreMvcController {
     }
 
     @GetMapping("/reservation")
-    public String reservation(Model model) {
+    public String reservation(
+            @RequestParam(name = "resId", required = false) Long resId,
+            @RequestParam(name = "code", required = false) String code,
+            Model model) {
         model.addAttribute("stores", storeService.getAllActiveStores());
+        if (resId != null && code != null && !code.isBlank()) {
+            try {
+                TableReservation res = reservationService.getReservationById(resId);
+                if (res != null && res.getReservationCode().equalsIgnoreCase(code.trim())) {
+                    model.addAttribute("confirmedReservation", res);
+                    model.addAttribute("reservationCode", res.getReservationCode());
+                    model.addAttribute("tableNumber", res.getStoreTable() != null ? res.getStoreTable().getTableNumber() : "VIP 02");
+                    model.addAttribute("assignedZoneName", res.getAssignedZoneName());
+                    model.addAttribute("storeName", res.getStore() != null ? res.getStore().getName() : "UTECoffe Flagship");
+                    model.addAttribute("formattedTime", res.getFormattedReservationTime());
+                }
+            } catch (Exception ignored) {}
+        }
         return "customer/reservation";
     }
 
@@ -116,6 +132,6 @@ public class StoreMvcController {
         redirectAttributes.addFlashAttribute("storeName", saved.getStore() != null ? saved.getStore().getName() : "UTECoffe Flagship");
         redirectAttributes.addFlashAttribute("formattedTime", saved.getFormattedReservationTime());
 
-        return "redirect:/reservation?success=true";
+        return "redirect:/reservation?resId=" + saved.getId() + "&code=" + saved.getReservationCode();
     }
 }

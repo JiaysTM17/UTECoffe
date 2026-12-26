@@ -129,7 +129,7 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/info").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                .requestMatchers("/static/**", "/assets/**", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/robots.txt", "/sitemap.xml").permitAll()
+                .requestMatchers("/static/**", "/assets/**", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/access-denied").permitAll()
                 // Public storefront pages
                 .requestMatchers("/", "/ping", "/menu/**", "/stores/**", "/story/**", "/reservation/**", "/cart/**", "/checkout/**", "/orders/tracking/**").permitAll()
                 .requestMatchers("/diag", "/threads", "/sync-catalog").hasRole("ADMIN")
@@ -147,6 +147,25 @@ public class SecurityConfig {
                 .defaultSuccessUrl("/", false)
                 .failureUrl("/auth/login?error=true")
                 .permitAll()
+            )
+            .exceptionHandling(ex -> ex
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    if (accessDeniedException instanceof org.springframework.security.web.csrf.CsrfException) {
+                        response.sendError(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN, "Invalid or missing CSRF token");
+                        return;
+                    }
+                    String accept = request.getHeader("Accept");
+                    String xrw = request.getHeader("X-Requested-With");
+                    if (!"GET".equalsIgnoreCase(request.getMethod())
+                            || "XMLHttpRequest".equalsIgnoreCase(xrw)
+                            || (accept != null && accept.contains("application/json"))) {
+                        response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"success\":false,\"message\":\"Bạn không có quyền truy cập vào phân hệ này (403).\"}");
+                        return;
+                    }
+                    response.sendRedirect(request.getContextPath() + "/access-denied");
+                })
             )
             .logout(logout -> logout
                 .logoutUrl("/auth/logout")

@@ -143,9 +143,11 @@ public class CartController {
                         || coupon.getUsedCount() < coupon.getUsageLimit());
 
                 if (validDate && validMin && validQuota) {
-                    discount = com.utecoffe.service.impl.OrderServiceImpl.computeCouponDiscount(coupon, subtotal);
                     if (code.startsWith("FREESHIP")) {
                         cart.setShippingFee(BigDecimal.ZERO);
+                        discount = BigDecimal.ZERO;
+                    } else {
+                        discount = com.utecoffe.service.impl.OrderServiceImpl.computeCouponDiscount(coupon, subtotal);
                     }
                 }
             } else if ("UTE2026".equals(code)) {
@@ -157,6 +159,7 @@ public class CartController {
                 discount = discount.min(subtotal);
             } else if ("FREESHIP".equals(code) && subtotal.compareTo(BigDecimal.valueOf(50000)) >= 0) {
                 cart.setShippingFee(BigDecimal.ZERO);
+                discount = BigDecimal.ZERO;
             }
         }
         BigDecimal cappedDiscount = discount.min(subtotal).max(BigDecimal.ZERO);
@@ -242,10 +245,14 @@ public class CartController {
 
     @GetMapping("/cart")
     public String cart(
+            @RequestParam(name = "applyVoucher", required = false) String applyVoucherParam,
             @AuthenticationPrincipal UserDetails userDetails,
             HttpSession session,
             Model model) {
         CartViewDto cart = getOrCreateCart(session);
+        if (applyVoucherParam != null && !applyVoucherParam.isBlank()) {
+            cart.setCouponCode(applyVoucherParam.trim().toUpperCase());
+        }
         recalculateCart(cart);
         session.setAttribute(CART_SESSION_KEY, cart);
         model.addAttribute("cart", cart);
@@ -255,15 +262,34 @@ public class CartController {
         if (userDetails != null) {
             User user = authService.getByEmail(userDetails.getUsername());
             if (user != null) {
-                userCoupons = userCouponRepository.findByUserIdAndIsUsedFalse(user.getId());
                 if (hasCompletedOrActiveOrders(user.getId())) {
                     isNewUser = false;
                 }
+                final boolean eligibleForWelcome = isNewUser;
+                userCoupons = userCouponRepository.findByUserIdAndIsUsedFalse(user.getId()).stream()
+                        .filter(uc -> uc != null && uc.getCoupon() != null
+                                && (eligibleForWelcome || !"UTE2026".equalsIgnoreCase(uc.getCoupon().getCode())))
+                        .toList();
             }
         }
+        boolean hasFreeshipInWallet = userCoupons.stream()
+                .anyMatch(uc -> uc.getCoupon() != null && "FREESHIP".equalsIgnoreCase(uc.getCoupon().getCode()));
         model.addAttribute("isNewUser", isNewUser);
+        model.addAttribute("hasFreeshipInWallet", hasFreeshipInWallet);
         model.addAttribute("userCoupons", userCoupons);
         return "customer/cart";
+    }
+
+    public ResponseEntity<Map<String, Object>> addToCart(
+            Long productId,
+            String size,
+            Object sugarParam,
+            Object iceParam,
+            Integer quantity,
+            List<Long> toppingIds,
+            String note,
+            HttpSession session) {
+        return addToCart(productId, size, sugarParam, iceParam, quantity, toppingIds, null, null, null, note, session);
     }
 
     @PostMapping("/cart/add")
@@ -275,6 +301,9 @@ public class CartController {
             @RequestParam(name = "ice", defaultValue = "100") Object iceParam,
             @RequestParam(name = "quantity", defaultValue = "1") Integer quantity,
             @RequestParam(name = "toppingIds", required = false) List<Long> toppingIds,
+            @RequestParam(name = "milk", required = false) String milk,
+            @RequestParam(name = "pastryServe", required = false) String pastryServe,
+            @RequestParam(name = "customToppings", required = false) String customToppings,
             @RequestParam(name = "note", required = false) String note,
             HttpSession session) {
 
@@ -314,37 +343,121 @@ public class CartController {
 
         int finalQty = (quantity != null && quantity > 0) ? Math.min(quantity, 50) : 1;
 
-        String normalizedSizeKey = (size != null && !size.isBlank()) ? size.trim().toUpperCase() : "M";
+        String normalizedSizeKey = (size != null && !size.isBlank()) ? size.trim().toUpperCase() : "S";
+        boolean isTeaCategory = product.getCategory() != null
+                && ("tra-thuong-hang".equalsIgnoreCase(product.getCategory().getSlug())
+                || Long.valueOf(2L).equals(product.getCategory().getId()));
+        boolean isPastryCategory = product.getCategory() != null
+                && ("banh-ngot-thu-cong".equalsIgnoreCase(product.getCategory().getSlug())
+                || Long.valueOf(3L).equals(product.getCategory().getId()));
+
         ProductSize matchedDbSize = null;
         if (productSizeRepository != null) {
             List<ProductSize> dbSizes = productSizeRepository.findByProductId(productId);
             if (dbSizes != null) {
                 for (ProductSize ps : dbSizes) {
-                    if (ps.getSizeName() != null && ps.getSizeName().trim().toUpperCase().startsWith(normalizedSizeKey)) {
+                    if (ps.getSizeName() != null && ps.getSizeName().trim().equalsIgnoreCase(normalizedSizeKey)) {
                         matchedDbSize = ps;
                         break;
+                    }
+                }
+                if (matchedDbSize == null) {
+                    for (ProductSize ps : dbSizes) {
+                        String sn = ps.getSizeName() != null ? ps.getSizeName().trim().toUpperCase() : "";
+                        if (!sn.isEmpty() && !sn.contains("REGULAR") && sn.startsWith(normalizedSizeKey)) {
+                            matchedDbSize = ps;
+                            break;
+                        }
                     }
                 }
             }
         }
 
+        BigDecimal defaultExtra;
+        if (isPastryCategory) {
+            defaultExtra = "4".equals(normalizedSizeKey) ? BigDecimal.valueOf(90000)
+                    : "2".equals(normalizedSizeKey) ? BigDecimal.valueOf(35000) : BigDecimal.ZERO;
+        } else if (isTeaCategory) {
+            defaultExtra = "L".equals(normalizedSizeKey) ? BigDecimal.valueOf(10000) : BigDecimal.ZERO;
+        } else {
+            defaultExtra = "L".equals(normalizedSizeKey) ? BigDecimal.valueOf(18000)
+                    : "M".equals(normalizedSizeKey) ? BigDecimal.valueOf(10000) : BigDecimal.ZERO;
+        }
+
         BigDecimal extraSize = matchedDbSize != null && matchedDbSize.getExtraPrice() != null
                 ? matchedDbSize.getExtraPrice()
-                : ("L".equalsIgnoreCase(normalizedSizeKey) ? BigDecimal.valueOf(18000)
-                : "M".equalsIgnoreCase(normalizedSizeKey) ? BigDecimal.valueOf(10000) : BigDecimal.ZERO);
+                : defaultExtra;
 
-        ProductSize productSize = matchedDbSize != null ? matchedDbSize : ProductSize.builder()
-                .product(product)
-                .sizeName("Size " + normalizedSizeKey)
-                .extraPrice(extraSize)
-                .build();
+        ProductSize productSize = matchedDbSize != null ? matchedDbSize
+                : (productSizeRepository != null
+                        ? productSizeRepository.save(ProductSize.builder()
+                                .product(product)
+                                .sizeName(normalizedSizeKey)
+                                .extraPrice(extraSize)
+                                .build())
+                        : ProductSize.builder()
+                                .product(product)
+                                .sizeName(normalizedSizeKey)
+                                .extraPrice(extraSize)
+                                .build());
 
         BigDecimal unitPrice = product.getBasePrice().add(extraSize);
+        List<Long> resolvedToppingIds = new ArrayList<>();
+        if (toppingIds != null) {
+            resolvedToppingIds.addAll(toppingIds);
+        }
+
+        Map<String, String> customCodeToToppingName = Map.ofEntries(
+                Map.entry("oat", "Sữa Yến Mạch Oatly"),
+                Map.entry("almond", "Sữa Hạnh Nhân"),
+                Map.entry("cheese", "Kem Cheese Macchiato"),
+                Map.entry("jelly", "Thạch Cà Phê"),
+                Map.entry("pearl", "Trân Châu Trắng"),
+                Map.entry("shot", "Extra Double Shot"),
+                Map.entry("golden-pearl", "Trân Châu Oolong"),
+                Map.entry("aloe", "Thạch Nha Đam"),
+                Map.entry("lotus-seed", "Hạt Sen Tây Hồ"),
+                Map.entry("jasmine-jelly", "Thạch Hoa Nhài"),
+                Map.entry("choco-sauce", "Sốt Socola Bỉ"),
+                Map.entry("berry-jam", "Mứt Dâu Rừng"),
+                Map.entry("whipping-cream", "Kem Tươi Whipping"),
+                Map.entry("gelato-scoop", "Viên Gelato Vani")
+        );
+        List<String> optionKeys = new ArrayList<>();
+        if (milk != null && !milk.isBlank()) {
+            String mKey = milk.trim().toLowerCase();
+            if (customCodeToToppingName.containsKey(mKey)) optionKeys.add(mKey);
+        }
+        if (customToppings != null && !customToppings.isBlank()) {
+            for (String rawKey : customToppings.split(",")) {
+                String k = rawKey != null ? rawKey.trim().toLowerCase() : "";
+                if (customCodeToToppingName.containsKey(k)) optionKeys.add(k);
+            }
+        }
+        for (String ok : optionKeys) {
+            String tName = customCodeToToppingName.get(ok);
+            if (tName != null && toppingRepository != null) {
+                toppingRepository.findFirstByNameIgnoreCase(tName).ifPresent(t -> {
+                    if (t.getId() != null) resolvedToppingIds.add(t.getId());
+                });
+            }
+        }
+
+        StringBuilder noteParts = new StringBuilder();
+        if (note != null && !note.isBlank()) noteParts.append(note.trim());
+        if (pastryServe != null && !pastryServe.isBlank()) {
+            String serveLabel = "hot".equalsIgnoreCase(pastryServe) ? "Làm nóng giòn"
+                    : "cold".equalsIgnoreCase(pastryServe) ? "Dùng lạnh tủ mát" : "Nhiệt độ phòng";
+            if (!noteParts.isEmpty()) noteParts.append(" • ");
+            noteParts.append(serveLabel);
+        }
+        note = noteParts.toString();
+
         List<Long> cleanToppingIds = new ArrayList<>();
         List<String> toppingNames = new ArrayList<>();
-        if (toppingIds != null && !toppingIds.isEmpty()) {
+        if (!resolvedToppingIds.isEmpty()) {
             Set<Long> uniqueIds = new LinkedHashSet<>();
-            for (Long tid : toppingIds) {
+            for (Long tid : resolvedToppingIds) {
                 if (tid != null) uniqueIds.add(tid);
             }
             if (!uniqueIds.isEmpty()) {
@@ -417,6 +530,7 @@ public class CartController {
         Map<String, Object> resp = new HashMap<>();
         resp.put("success", true);
         resp.put("cartCount", cart.getItems().size());
+        resp.put("cartItemCount", cart.getItems().stream().mapToInt(it -> it.getQuantity() != null ? it.getQuantity() : 0).sum());
         resp.put("totalAmount", cart.getTotalAmount());
         resp.put("finalAmount", cart.getFinalAmount());
         resp.put("message", "Đã thêm " + product.getName() + " vào giỏ hàng");
@@ -450,6 +564,8 @@ public class CartController {
         Map<String, Object> resp = new HashMap<>();
         resp.put("success", true);
         resp.put("totalAmount", cart.getTotalAmount());
+        resp.put("shippingFee", cart.getShippingFee());
+        resp.put("discountAmount", cart.getDiscountAmount());
         resp.put("finalAmount", cart.getFinalAmount());
         return ResponseEntity.ok(resp);
     }
@@ -465,20 +581,35 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    @PostMapping("/cart/clear-voucher")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> clearVoucher(HttpSession session) {
+        CartViewDto cart = getOrCreateCart(session);
+        cart.setCouponCode(null);
+        cart.setDiscountAmount(BigDecimal.ZERO);
+        recalculateCart(cart);
+        session.setAttribute(CART_SESSION_KEY, cart);
+
+        Map<String, Object> resp = new HashMap<>();
+        resp.put("success", true);
+        resp.put("discountAmount", cart.getDiscountAmount());
+        resp.put("finalAmount", cart.getFinalAmount());
+        resp.put("shippingFee", cart.getShippingFee());
+        resp.put("message", "Đã bỏ mã ưu đãi.");
+        return ResponseEntity.ok(resp);
+    }
+
     @PostMapping("/cart/apply-voucher")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> applyVoucher(
-            @RequestParam("code") String code,
+            @RequestParam(name = "code", required = false, defaultValue = "") String code,
             @AuthenticationPrincipal UserDetails userDetails,
             HttpSession session) {
         CartViewDto cart = getOrCreateCart(session);
         String cleanCode = code != null ? code.trim().toUpperCase() : "";
 
         if (cleanCode.isEmpty()) {
-            Map<String, Object> err = new HashMap<>();
-            err.put("success", false);
-            err.put("message", "Vui lòng nhập mã ưu đãi.");
-            return ResponseEntity.ok(err);
+            return clearVoucher(session);
         }
 
         // Validate UTE2026: only for new customers (0 non-cancelled past orders)
@@ -527,6 +658,13 @@ public class CartController {
             return ResponseEntity.ok(Map.of("success", false, "message", "Đơn hàng tối thiểu từ 50.000đ để áp dụng mã FREESHIP."));
         }
 
+        if (cleanCode.startsWith("FREESHIP") && currentSubtotal.compareTo(BigDecimal.valueOf(150000)) >= 0) {
+            return ResponseEntity.ok(Map.of(
+                    "success", false,
+                    "message", "Đơn hàng từ 150.000₫ đã được miễn phí vận chuyển tự động! Bạn có thể chọn mã giảm giá trực tiếp như UTE2026 hoặc DIAMOND15."
+            ));
+        }
+
         cart.setCouponCode(cleanCode);
         recalculateCart(cart);
         session.setAttribute(CART_SESSION_KEY, cart);
@@ -536,7 +674,9 @@ public class CartController {
         resp.put("discountAmount", cart.getDiscountAmount());
         resp.put("finalAmount", cart.getFinalAmount());
         resp.put("shippingFee", cart.getShippingFee());
-        resp.put("message", "Đã áp dụng thành công mã " + cleanCode);
+        resp.put("message", cleanCode.startsWith("FREESHIP")
+                ? "Đã áp dụng mã FREESHIP (Miễn phí vận chuyển 15.000đ cho đơn Giao Tận Nơi)"
+                : "Đã áp dụng thành công mã " + cleanCode);
         return ResponseEntity.ok(resp);
     }
 
@@ -551,16 +691,22 @@ public class CartController {
 
         boolean isNewUser = true;
         List<UserCoupon> userCoupons = Collections.emptyList();
+        User currentUser = null;
         if (userDetails != null) {
-            User user = authService.getByEmail(userDetails.getUsername());
-            if (user != null) {
-                userCoupons = userCouponRepository.findByUserIdAndIsUsedFalse(user.getId());
-                if (hasCompletedOrActiveOrders(user.getId())) {
+            currentUser = authService.getByEmail(userDetails.getUsername());
+            if (currentUser != null) {
+                if (hasCompletedOrActiveOrders(currentUser.getId())) {
                     isNewUser = false;
                 }
+                final boolean eligibleForWelcome = isNewUser;
+                userCoupons = userCouponRepository.findByUserIdAndIsUsedFalse(currentUser.getId()).stream()
+                        .filter(uc -> uc != null && uc.getCoupon() != null
+                                && (eligibleForWelcome || !"UTE2026".equalsIgnoreCase(uc.getCoupon().getCode())))
+                        .toList();
             }
         }
 
+        model.addAttribute("currentUser", currentUser);
         model.addAttribute("isNewUser", isNewUser);
         model.addAttribute("userCoupons", userCoupons);
         model.addAttribute("cart", cart);
@@ -673,5 +819,35 @@ public class CartController {
         model.addAttribute("paymentParam", paymentParam != null ? paymentParam : (order.getPaymentMethod() != null ? order.getPaymentMethod().toLowerCase() : "vietqr"));
 
         return "customer/order-tracking";
+    }
+
+    @PostMapping("/orders/cancel/{orderCode}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> cancelOrderFromTracking(
+            @PathVariable("orderCode") String orderCode,
+            @RequestParam(name = "reason", required = false, defaultValue = "Khách hàng yêu cầu hủy đơn") String reason,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails == null) {
+            return ResponseEntity.status(401).body(Map.of(
+                    "success", false,
+                    "message", "Vui lòng đăng nhập tài khoản để hủy đơn hàng"));
+        }
+        try {
+            Order order = orderService.getOrderByCode(orderCode.trim());
+            User user = authService.getByEmail(userDetails.getUsername());
+            Long userId = user != null ? user.getId() : null;
+            Order cancelled = orderService.cancelOrder(order.getId(), userId, reason);
+            if (notificationService != null) {
+                notificationService.notifyOrderStatusChanged(cancelled, "Đơn hàng #" + cancelled.getOrderCode() + " đã bị hủy.");
+            }
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "status", cancelled.getStatus().name(),
+                    "message", "Đã hủy đơn hàng #" + cancelled.getOrderCode() + " thành công."));
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.status(404).body(Map.of("success", false, "message", "Không tìm thấy đơn hàng hoặc không thể hủy lúc này."));
+        }
     }
 }

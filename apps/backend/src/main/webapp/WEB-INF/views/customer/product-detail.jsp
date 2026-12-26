@@ -483,13 +483,13 @@
                                 <div class="mb-4">
                                     <div class="customizer-section-title">
                                         <span><span class="section-step-num">1.</span> <span data-i18n="customizer.step1">Chọn Kích Cỡ Ly:</span></span>
-                                        <span class="current-selection-badge" id="selectedSizeLabel">Size M (Grande) +10.000 VNĐ</span>
+                                        <span class="current-selection-badge" id="selectedSizeLabel">Size S (Tiêu Chuẩn)</span>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2" role="group">
-                                        <button type="button" class="btn-option-pill" data-type="size" data-value="S" data-extra="0" onclick="selectOption('size', this)">
+                                        <button type="button" class="btn-option-pill active" data-type="size" data-value="S" data-extra="0" onclick="selectOption('size', this)">
                                             Size S (Regular)
                                         </button>
-                                        <button type="button" class="btn-option-pill active" data-type="size" data-value="M" data-extra="10000" onclick="selectOption('size', this)">
+                                        <button type="button" class="btn-option-pill" data-type="size" data-value="M" data-extra="10000" onclick="selectOption('size', this)">
                                             <span data-i18n="customizer.size_m_coffee">Size M (Grande) +10k</span>
                                         </button>
                                         <button type="button" class="btn-option-pill" data-type="size" data-value="L" data-extra="18000" onclick="selectOption('size', this)">
@@ -937,6 +937,12 @@
                                         </div>
                                     </div>
                                     <p class="text-secondary small mb-0">${rev.comment}</p>
+                                    <c:if test="${not empty rev.adminReply}">
+                                        <div class="mt-2 p-2 rounded-2 bg-dark-roast border-start border-2 border-gold small">
+                                            <span class="text-gold fw-bold"><i class="fa-solid fa-reply me-1"></i> Phản hồi từ UTECoffe CSKH:</span>
+                                            <span class="text-primary ms-1">${rev.adminReply}</span>
+                                        </div>
+                                    </c:if>
                                 </div>
                             </c:forEach>
                         </div>
@@ -981,7 +987,7 @@
     <!-- Live Customizer Calculation Engine -->
     <script>
         const BASE_PRICE = parseFloat('${product.basePrice}') || 55000;
-        let selectedSizeExtra = parseFloat('${product.category.id == 1 ? 10000 : 0}') || 0;
+        let selectedSizeExtra = 0;
         let selectedMilkExtra = 0;
         let quantity = 1;
 
@@ -1105,27 +1111,51 @@
         }
 
         function handleAddToCart() {
-            // Get active size
-            let selectedSize = 'M';
+            const defaultSize = '${product.category.id == 1 ? "S" : (product.category.id == 2 ? "M" : "1")}';
+            let selectedSize = defaultSize;
             const sizeActive = document.querySelector('.btn-option-pill[data-type="size"].active');
-            if (sizeActive) selectedSize = sizeActive.getAttribute('data-value') || 'M';
+            const pastryPackActive = document.querySelector('.btn-option-pill[data-type="pastry-pack"].active');
+            if (sizeActive) {
+                selectedSize = sizeActive.getAttribute('data-value') || defaultSize;
+            } else if (pastryPackActive) {
+                selectedSize = pastryPackActive.getAttribute('data-value') || '1';
+            }
 
-            // Get active sugar & ice
             let selectedSugar = 100;
             const sugarActive = document.querySelector('.btn-option-pill[data-type="sugar"].active');
-            if (sugarActive) selectedSugar = parseInt(sugarActive.getAttribute('data-value')) || 100;
+            if (sugarActive) selectedSugar = parseInt(sugarActive.getAttribute('data-value'), 10);
+            if (Number.isNaN(selectedSugar)) selectedSugar = 100;
 
             let selectedIce = 100;
             const iceActive = document.querySelector('.btn-option-pill[data-type="ice"].active');
-            if (iceActive) selectedIce = iceActive.getAttribute('data-value') === 'HOT' ? 0 : (parseInt(iceActive.getAttribute('data-value')) || 100);
+            if (iceActive) {
+                selectedIce = iceActive.getAttribute('data-value') === 'HOT'
+                    ? 0
+                    : parseInt(iceActive.getAttribute('data-value'), 10);
+            }
+            if (Number.isNaN(selectedIce)) selectedIce = 100;
 
-            // Send to backend
+            const milkActive = document.querySelector('.btn-option-pill[data-type="milk"].active');
+            const selectedMilk = milkActive ? (milkActive.getAttribute('data-value') || '') : '';
+
+            const pastryServeActive = document.querySelector('.btn-option-pill[data-type="pastry-serve"].active');
+            const pastryServe = pastryServeActive ? (pastryServeActive.getAttribute('data-value') || '') : '';
+
+            const selectedToppings = Array.from(document.querySelectorAll('.topping-check:checked'))
+                .map(cb => cb.value)
+                .filter(Boolean);
+
             const formData = new URLSearchParams();
             formData.append('productId', '${product.id}');
             formData.append('size', selectedSize);
             formData.append('sugar', selectedSugar);
             formData.append('ice', selectedIce);
             formData.append('quantity', quantity);
+            if (selectedMilk) formData.append('milk', selectedMilk);
+            if (pastryServe) formData.append('pastryServe', pastryServe);
+            if (selectedToppings.length > 0) {
+                formData.append('customToppings', selectedToppings.join(','));
+            }
 
             fetch('${pageContext.request.contextPath}/cart/add', {
                 method: 'POST',
@@ -1137,18 +1167,26 @@
                 },
                 body: formData.toString()
             })
-            .then(res => res.json())
-            .then(data => {
+            .then(res => res.json().then(data => ({ ok: res.ok, data })))
+            .then(({ ok, data }) => {
                 const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
+                if (!ok || !data || data.success === false) {
+                    throw new Error((data && data.message) ? data.message : (isEn ? 'Could not add to cart.' : 'Không thể thêm món vào giỏ hàng.'));
+                }
                 const toastTitle = isEn ? 'Added to cart!' : 'Đã thêm vào giỏ hàng!';
                 const prodTitleEl = document.querySelector('h1.product-title-text');
                 const prodDisplay = prodTitleEl ? prodTitleEl.textContent.trim() : '${product.name}';
+                const badgeEl = document.getElementById('cartBadgeCount');
+                if (badgeEl && data.cartItemCount != null) {
+                    badgeEl.textContent = data.cartItemCount;
+                }
                 const toast = document.createElement('div');
                 toast.className = 'position-fixed p-3 bg-espresso border border-gold rounded-3 shadow-lg text-gold d-flex align-items-center gap-3';
                 toast.style.zIndex = '9999';
                 toast.style.bottom = '24px';
                 toast.style.right = '24px';
-                toast.innerHTML = '<i class="fa-solid fa-circle-check fs-4"></i> <div><strong>' + toastTitle + '</strong><div class="small text-secondary">' + prodDisplay + ' (x' + quantity + ')</div></div>';
+                toast.innerHTML = '<i class="fa-solid fa-circle-check fs-4"></i> <div><strong>' + toastTitle + '</strong><div class="small text-secondary"></div></div>';
+                toast.querySelector('.small').textContent = prodDisplay + ' (x' + quantity + ')';
                 document.body.appendChild(toast);
 
                 setTimeout(() => {
@@ -1161,13 +1199,14 @@
                 console.warn('Cart sync note:', e);
                 const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
                 const toast = document.createElement('div');
-                toast.className = 'position-fixed p-3 bg-espresso border border-gold rounded-3 shadow-lg text-gold d-flex align-items-center gap-3';
+                toast.className = 'position-fixed p-3 bg-espresso border border-danger rounded-3 shadow-lg text-danger d-flex align-items-center gap-3';
                 toast.style.zIndex = '9999';
                 toast.style.bottom = '24px';
                 toast.style.right = '24px';
-                toast.innerHTML = '<i class="fa-solid fa-circle-check fs-4"></i> <div><strong>' + (isEn ? 'Added to cart!' : 'Đã thêm vào giỏ hàng!') + '</strong><div class="small text-secondary">${product.name} (x' + quantity + ')</div></div>';
+                toast.innerHTML = '<i class="fa-solid fa-circle-exclamation fs-4"></i> <div><strong>' + (isEn ? 'Error' : 'Không thể thêm món') + '</strong><div class="small text-secondary"></div></div>';
+                toast.querySelector('.small').textContent = (e && e.message) ? e.message : (isEn ? 'Please try again.' : 'Vui lòng thử lại.');
                 document.body.appendChild(toast);
-                setTimeout(() => toast.remove(), 3000);
+                setTimeout(() => toast.remove(), 3500);
             });
         }
 

@@ -302,6 +302,10 @@ public class AdminDashboardController {
         model.addAttribute("dineInCount", dineInCount);
         model.addAttribute("takeAwayCount", takeAwayCount);
         model.addAttribute("deliveryCount", deliveryCount);
+        long activeCategoriesCount = categoryRepository != null
+                ? categoryRepository.findAll().stream().filter(c -> Boolean.TRUE.equals(c.getIsActive())).count()
+                : 5;
+        model.addAttribute("activeCategoriesCount", activeCategoriesCount);
         model.addAttribute("totalProducts", productRepository.count());
         model.addAttribute("totalStores", stores.size());
         model.addAttribute("activeStoreCount", activeStoresCount);
@@ -656,9 +660,14 @@ public class AdminDashboardController {
 
     @GetMapping("/coupons")
     public String coupons(Model model) {
-        model.addAttribute("coupons", couponRepository.findAll().stream()
+        List<Coupon> allCoupons = couponRepository.findAll().stream()
                 .sorted(Comparator.comparing(Coupon::getId).reversed())
-                .toList());
+                .toList();
+        long activeCouponCount = allCoupons.stream()
+                .filter(c -> Boolean.TRUE.equals(c.getIsActive()))
+                .count();
+        model.addAttribute("coupons", allCoupons);
+        model.addAttribute("activeCouponCount", activeCouponCount);
         return "admin/coupons";
     }
 
@@ -983,28 +992,76 @@ public class AdminDashboardController {
 
     @GetMapping("/users")
     public String users(Model model) {
-        model.addAttribute("users", userRepository.findAll());
+        model.addAttribute("users", userRepository.findAll().stream()
+                .sorted(Comparator.comparing(User::getId).reversed())
+                .toList());
         return "admin/users";
+    }
+
+    @PostMapping("/users/{id}/toggle-status")
+    @ResponseBody
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<Map<String, Object>> toggleUserStatus(
+            @PathVariable Long id,
+            org.springframework.security.core.Authentication auth) {
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("success", false, "message", "Không tìm thấy người dùng #" + id));
+        }
+        User target = opt.get();
+        if (auth != null && target.getEmail() != null && target.getEmail().equalsIgnoreCase(auth.getName())) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Không thể tự khóa tài khoản quản trị đang đăng nhập!"));
+        }
+        target.setStatus(!Boolean.TRUE.equals(target.getStatus()));
+        userRepository.save(target);
+        return ResponseEntity.ok(Map.of("success", true, "status", Boolean.TRUE.equals(target.getStatus())));
     }
 
     @GetMapping("/reviews")
     public String reviews(Model model) {
-        model.addAttribute("reviews", reviewRepository.findAll().stream()
+        List<Review> allReviews = reviewRepository.findAll().stream()
                 .sorted(Comparator.comparing(Review::getId).reversed())
-                .toList());
+                .toList();
+        double avg = allReviews.stream()
+                .filter(r -> r.getRating() != null)
+                .mapToInt(Review::getRating)
+                .average()
+                .orElse(0.0);
+        long positiveCount = allReviews.stream()
+                .filter(r -> r.getRating() != null && r.getRating() >= 4)
+                .count();
+        long repliedCount = allReviews.stream()
+                .filter(r -> r.getAdminReply() != null && !r.getAdminReply().isBlank())
+                .count();
+        long totalRev = allReviews.size();
+        double positivePct = totalRev > 0 ? (positiveCount * 100.0 / totalRev) : 100.0;
+        model.addAttribute("reviews", allReviews);
+        model.addAttribute("avgRatingDisplay", String.format(Locale.US, "%.1f", avg));
+        model.addAttribute("positiveRateDisplay", String.format(Locale.US, "%.1f", positivePct));
+        model.addAttribute("repliedCount", repliedCount);
         return "admin/reviews";
     }
 
     @PostMapping("/reviews/{id}/reply")
     @ResponseBody
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String, Object>> replyReview(@PathVariable Long id, @RequestParam String reply) {
         if (reply == null || reply.isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Nội dung phản hồi không được để trống"));
         }
-        if (reviewRepository != null && reviewRepository.findById(id).isEmpty()) {
+        if (reviewRepository == null) {
+            return ResponseEntity.status(503).body(Map.of("success", false, "message", "Dịch vụ đánh giá chưa sẵn sàng"));
+        }
+        Optional<Review> opt = reviewRepository.findById(id);
+        if (opt.isEmpty()) {
             return ResponseEntity.status(404).body(Map.of("success", false, "message", "Không tìm thấy đánh giá #" + id));
         }
-        return ResponseEntity.ok(Map.of("success", true, "message", "Đã gửi phản hồi CSKH tới khách hàng"));
+        Review rev = opt.get();
+        String trimmed = reply.trim();
+        rev.setAdminReply(trimmed.length() > 1000 ? trimmed.substring(0, 1000) : trimmed);
+        rev.setRepliedAt(LocalDateTime.now());
+        reviewRepository.save(rev);
+        return ResponseEntity.ok(Map.of("success", true, "adminReply", rev.getAdminReply(), "message", "Đã lưu & gửi phản hồi CSKH tới khách hàng"));
     }
 
     @GetMapping("/suppliers")
@@ -1132,6 +1189,37 @@ public class AdminDashboardController {
         model.addAttribute("products", productRepository.findAll());
         model.addAttribute("ingredients", ingredientRepository.findAll());
         return "admin/recipes";
+    }
+
+    @PostMapping("/recipes/create")
+    @org.springframework.transaction.annotation.Transactional
+    public String createRecipe(
+            @RequestParam Long productId,
+            @RequestParam Long ingredientId,
+            @RequestParam BigDecimal quantityRequired) {
+        if (quantityRequired == null || quantityRequired.signum() <= 0) {
+            return "redirect:/admin/recipes?error=invalid_qty";
+        }
+        Product p = productRepository.findById(productId).orElse(null);
+        Ingredient ing = ingredientRepository.findById(ingredientId).orElse(null);
+        if (p == null || ing == null) {
+            return "redirect:/admin/recipes?error=not_found";
+        }
+        recipeRepository.save(Recipe.builder()
+                .product(p)
+                .ingredient(ing)
+                .quantityRequired(quantityRequired)
+                .build());
+        return "redirect:/admin/recipes?success=create";
+    }
+
+    @PostMapping("/recipes/{id}/delete")
+    @org.springframework.transaction.annotation.Transactional
+    public String deleteRecipe(@PathVariable Long id) {
+        if (recipeRepository.existsById(id)) {
+            recipeRepository.deleteById(id);
+        }
+        return "redirect:/admin/recipes?success=delete";
     }
 
     @GetMapping("/refunds")

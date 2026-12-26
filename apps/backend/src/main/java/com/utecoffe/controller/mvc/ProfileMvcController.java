@@ -50,14 +50,28 @@ public class ProfileMvcController {
 
         LoyaltyCard card = loyaltyService.getOrCreateCardForUser(user.getId());
 
+        java.util.List<com.utecoffe.entity.Order> userOrders = orderService.getUserOrders(user.getId());
+        boolean isNewUser = userOrders == null || userOrders.stream()
+                .noneMatch(o -> o != null && o.getStatus() != com.utecoffe.enums.OrderStatus.CANCELLED
+                        && o.getSubtotal() != null && o.getSubtotal().signum() > 0);
+        var coupons = userCouponRepository.findByUserIdAndIsUsedFalse(user.getId()).stream()
+                .filter(uc -> uc != null && uc.getCoupon() != null
+                        && (isNewUser || !"UTE2026".equalsIgnoreCase(uc.getCoupon().getCode())))
+                .toList();
+
         model.addAttribute("user", user);
         model.addAttribute("loyaltyCard", card);
         if (card != null) {
             model.addAttribute("pointsHistory", loyaltyTransactionRepository.findByLoyaltyCardIdOrderByCreatedAtDesc(card.getId()));
         }
-        model.addAttribute("userCoupons", userCouponRepository.findByUserIdAndIsUsedFalse(user.getId()));
-        model.addAttribute("orders", orderService.getUserOrders(user.getId()));
+        model.addAttribute("userCoupons", coupons);
+        model.addAttribute("orders", userOrders);
         return "customer/profile";
+    }
+
+    @GetMapping("/profile/update")
+    public String redirectProfileUpdate() {
+        return "redirect:/profile";
     }
 
     @org.springframework.web.bind.annotation.PostMapping("/profile/update")

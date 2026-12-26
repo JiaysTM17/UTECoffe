@@ -13,8 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Component
 @Profile("!test")
@@ -129,7 +128,111 @@ public class DatabaseSeeder implements CommandLineRunner {
         }
         seedEnterpriseModules();
         reconcileOrphanLoyaltyCards();
+        reconcileCatalogSizesAndReviews();
         log.info("UTECoffe Database status verified. Products in DB: {}", productRepository.count());
+    }
+
+    private void reconcileCatalogSizesAndReviews() {
+        ensureDefaultToppingsPresent();
+        List<Product> allProducts = productRepository.findAll();
+        for (Product p : allProducts) {
+            if (p == null || p.getId() == null) continue;
+            ensureCanonicalSizesForProduct(p);
+        }
+        List<Review> allReviews = reviewRepository.findAll();
+        if (!allReviews.isEmpty()) {
+            Product teaTarget = productRepository.findBySlug("tra-oolong-kem-phomai-vang").orElse(null);
+            Product pastryTarget = productRepository.findBySlug("croissant-bo-phap-thu-cong").orElse(null);
+            for (Review rev : allReviews) {
+                if (rev == null || rev.getComment() == null || rev.getProduct() == null) continue;
+                String comment = rev.getComment();
+                if (comment.startsWith("Trà Oolong nướng thơm đậm đà") && teaTarget != null
+                        && !teaTarget.getId().equals(rev.getProduct().getId())) {
+                    rev.setProduct(teaTarget);
+                    reviewRepository.save(rev);
+                } else if (comment.startsWith("Bánh sừng bò nướng giòn") && pastryTarget != null
+                        && !pastryTarget.getId().equals(rev.getProduct().getId())) {
+                    rev.setProduct(pastryTarget);
+                    reviewRepository.save(rev);
+                }
+            }
+        }
+    }
+
+    private void ensureDefaultToppingsPresent() {
+        Map<String, Integer> requiredToppings = new LinkedHashMap<>();
+        requiredToppings.put("Trân Châu Oolong Hoàng Kim", 10000);
+        requiredToppings.put("Kem Cheese Kem Mặn Signature", 15000);
+        requiredToppings.put("Thạch Nha Đam Mật Ong", 10000);
+        requiredToppings.put("Thạch Cà Phê", 8000);
+        requiredToppings.put("Kem Cheese Macchiato", 12000);
+        requiredToppings.put("Trân Châu Trắng", 8000);
+        requiredToppings.put("Extra Double Shot", 15000);
+        requiredToppings.put("Sữa Yến Mạch Oatly", 12000);
+        requiredToppings.put("Sữa Hạnh Nhân", 12000);
+        requiredToppings.put("Trân Châu Oolong", 8000);
+        requiredToppings.put("Thạch Nha Đam", 8000);
+        requiredToppings.put("Hạt Sen Tây Hồ", 10000);
+        requiredToppings.put("Thạch Hoa Nhài", 8000);
+        requiredToppings.put("Sốt Socola Bỉ", 10000);
+        requiredToppings.put("Mứt Dâu Rừng", 10000);
+        requiredToppings.put("Kem Tươi Whipping", 10000);
+        requiredToppings.put("Viên Gelato Vani", 15000);
+
+        List<Topping> existing = toppingRepository.findAll();
+        Set<String> existingLower = new HashSet<>();
+        for (Topping t : existing) {
+            if (t.getName() != null) existingLower.add(t.getName().trim().toLowerCase());
+        }
+        for (Map.Entry<String, Integer> e : requiredToppings.entrySet()) {
+            if (!existingLower.contains(e.getKey().toLowerCase())) {
+                toppingRepository.save(Topping.builder()
+                        .name(e.getKey())
+                        .price(BigDecimal.valueOf(e.getValue()))
+                        .isAvailable(true)
+                        .build());
+            }
+        }
+    }
+
+    private void ensureCanonicalSizesForProduct(Product p) {
+        String catSlug = (p.getCategory() != null && p.getCategory().getSlug() != null)
+                ? p.getCategory().getSlug().trim().toLowerCase()
+                : "";
+        List<ProductSize> existing = productSizeRepository.findByProductId(p.getId());
+        Map<String, ProductSize> byNameUpper = new LinkedHashMap<>();
+        for (ProductSize ps : existing) {
+            if (ps.getSizeName() != null) {
+                byNameUpper.put(ps.getSizeName().trim().toUpperCase(), ps);
+            }
+        }
+
+        if ("tra-thuong-hang".equals(catSlug) || (p.getCategory() != null && Long.valueOf(2L).equals(p.getCategory().getId()))) {
+            ensureSizeRow(p, byNameUpper, "M", BigDecimal.ZERO);
+            ensureSizeRow(p, byNameUpper, "L", BigDecimal.valueOf(10000));
+        } else if ("banh-ngot-thu-cong".equals(catSlug) || (p.getCategory() != null && Long.valueOf(3L).equals(p.getCategory().getId()))) {
+            ensureSizeRow(p, byNameUpper, "1", BigDecimal.ZERO);
+            ensureSizeRow(p, byNameUpper, "2", BigDecimal.valueOf(35000));
+            ensureSizeRow(p, byNameUpper, "4", BigDecimal.valueOf(90000));
+        } else {
+            ensureSizeRow(p, byNameUpper, "S", BigDecimal.ZERO);
+            ensureSizeRow(p, byNameUpper, "M", BigDecimal.valueOf(10000));
+            ensureSizeRow(p, byNameUpper, "L", BigDecimal.valueOf(18000));
+        }
+    }
+
+    private void ensureSizeRow(Product p, Map<String, ProductSize> byNameUpper, String code, BigDecimal extraPrice) {
+        ProductSize ps = byNameUpper.get(code.toUpperCase());
+        if (ps == null) {
+            productSizeRepository.save(ProductSize.builder()
+                    .product(p)
+                    .sizeName(code)
+                    .extraPrice(extraPrice)
+                    .build());
+        } else if (ps.getExtraPrice() == null || ps.getExtraPrice().compareTo(extraPrice) != 0) {
+            ps.setExtraPrice(extraPrice);
+            productSizeRepository.save(ps);
+        }
     }
 
     private void reconcileOrphanLoyaltyCards() {
@@ -431,8 +534,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .isFeatured(featured)
                 .build());
 
-        productSizeRepository.save(ProductSize.builder().product(p).sizeName("Regular (M)").extraPrice(BigDecimal.ZERO).build());
-        productSizeRepository.save(ProductSize.builder().product(p).sizeName("Large (L)").extraPrice(BigDecimal.valueOf(10000)).build());
+        ensureCanonicalSizesForProduct(p);
     }
 
     private void seedCoupons() {
@@ -852,23 +954,27 @@ public class DatabaseSeeder implements CommandLineRunner {
             User uBao = users.stream().filter(u -> "bao.silver@utecoffe.vn".equals(u.getEmail())).findFirst().orElse(users.get(0));
             User uPhuong = users.stream().filter(u -> "phuong.bronze@utecoffe.vn".equals(u.getEmail())).findFirst().orElse(users.get(0));
 
+            Product coldBrewOrange = productRepository.findBySlug("cold-brew-cam-vang").orElse(products.get(0));
+            Product oolongCheese = productRepository.findBySlug("tra-oolong-kem-phomai-vang").orElse(products.get(0));
+            Product croissant = productRepository.findBySlug("croissant-bo-phap-thu-cong").orElse(products.get(0));
+
             reviewRepository.save(Review.builder()
                     .user(uVy)
-                    .product(products.get(0))
+                    .product(coldBrewOrange)
                     .rating(5)
                     .comment("Cold Brew Cam Vàng ở chi nhánh Thủ Đức hương vị đỉnh cao! Vị cam vàng Sunkist thanh mát kết hợp cà phê ủ lạnh 18h thơm bùi rất tuyệt vời.")
                     .build());
 
             reviewRepository.save(Review.builder()
                     .user(uBao)
-                    .product(products.size() > 2 ? products.get(2) : products.get(0))
+                    .product(oolongCheese)
                     .rating(5)
                     .comment("Trà Oolong nướng thơm đậm đà, lớp macchiato kem cheese béo ngậy vừa vặn, không gian chi nhánh Quận 1 yên tĩnh lịch sự.")
                     .build());
 
             reviewRepository.save(Review.builder()
                     .user(uPhuong)
-                    .product(products.size() > 3 ? products.get(3) : products.get(0))
+                    .product(croissant)
                     .rating(4)
                     .comment("Bánh sừng bò nướng giòn rụm thơm nức mùi bơ Pháp Elle & Vire, chấm cùng cà phê rất hợp. Sẽ ghé lại thường xuyên.")
                     .build());

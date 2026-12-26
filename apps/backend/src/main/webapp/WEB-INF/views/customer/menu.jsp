@@ -342,6 +342,24 @@
             // 2. Smart Fuzzy Search API Hook with AbortController
             let debounceTimer = null;
             let fuzzyAbortCtrl = null;
+            const urlSearch = new URLSearchParams(window.location.search).get('search');
+            if (urlSearch && searchInput) {
+                searchInput.value = urlSearch;
+            }
+            filterAndSort();
+
+            searchInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(debounceTimer);
+                    if (fuzzyBox) fuzzyBox.classList.add('d-none');
+                    filterAndSort();
+                    if (productGrid) {
+                        productGrid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
+            });
+
             searchInput.addEventListener('input', function () {
                 filterAndSort();
 
@@ -424,6 +442,16 @@
                     searchInput.value = '';
                     if (fuzzyBox) fuzzyBox.classList.add('d-none');
                     filterAndSort();
+                });
+            }
+
+            const tasteToggleBtn = document.querySelector('[data-bs-target="#tasteMatcherCollapse"]');
+            const tasteCollapseEl = document.getElementById('tasteMatcherCollapse');
+            if (tasteToggleBtn && tasteCollapseEl && typeof bootstrap !== 'undefined') {
+                tasteToggleBtn.removeAttribute('data-bs-toggle');
+                const bsCollapse = bootstrap.Collapse.getOrCreateInstance(tasteCollapseEl, { toggle: false });
+                tasteToggleBtn.addEventListener('click', function () {
+                    bsCollapse.toggle();
                 });
             }
 

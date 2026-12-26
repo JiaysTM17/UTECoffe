@@ -34,7 +34,7 @@
             <div class="card-luxury p-3 border-gold shadow-sm d-flex align-items-center justify-content-between">
                 <div>
                     <span class="text-secondary fw-semibold small" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em;">Đang áp dụng</span>
-                    <div class="fw-bold text-success mb-0" style="font-family: var(--font-sans); font-size: 1.35rem; font-variant-numeric: tabular-nums;">100% Hoạt Động</div>
+                    <div class="fw-bold text-success mb-0" style="font-family: var(--font-sans); font-size: 1.35rem; font-variant-numeric: tabular-nums;">${activeCouponCount != null ? activeCouponCount : coupons.size()} / ${coupons.size()} Đang Chạy</div>
                 </div>
                 <div class="d-flex align-items-center justify-content-center rounded-2" style="width: 32px; height: 32px; background: rgba(25, 135, 84, 0.12); color: #198754;">
                     <i class="fa-solid fa-circle-check" style="font-size: 0.88rem;"></i>
@@ -103,9 +103,10 @@
                                 <fmt:formatNumber value="${c.minOrderValue}" pattern="#,##0"/> VNĐ
                             </td>
                             <td>
-                                <div class="small text-secondary mb-1">${c.usedCount} / ${c.usageLimit} lượt</div>
+                                <div class="small text-secondary mb-1">${c.usedCount != null ? c.usedCount : 0} / ${c.usageLimit != null ? c.usageLimit : '∞'} lượt</div>
+                                <c:set var="couponPct" value="${(c.usageLimit != null && c.usageLimit > 0 && c.usedCount != null) ? ((c.usedCount * 100) / c.usageLimit) : 0}"/>
                                 <div class="progress bg-dark" style="height: 5px; width: 90px;">
-                                    <div class="progress-bar bg-warning" style="width: ${(c.usedCount / c.usageLimit) * 100}%;"></div>
+                                    <div class="progress-bar bg-warning" style="width: ${couponPct > 100 ? 100 : couponPct}%;"></div>
                                 </div>
                             </td>
                             <td>

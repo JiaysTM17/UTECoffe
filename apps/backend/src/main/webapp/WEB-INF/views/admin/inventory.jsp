@@ -175,7 +175,7 @@
                 <div class="modal-body p-4">
                     <div class="alert alert-dark border border-gold mb-3 small" style="background: rgba(222, 183, 106, 0.08);">
                         <i class="fa-solid fa-info-circle text-gold me-2"></i>
-                        <strong>Mô hình toán học:</strong> EOQ (Economic Order Quantity) $\sqrt{\frac{2DS}{H}}$ tính toán kích thước lô đặt hàng tối thiểu hóa tổng chi phí đặt và lưu kho. ROP (Reorder Point) $(d \cdot L) + SS$ bảo vệ 95% không bị gián đoạn nguyên liệu.
+                        <strong>Mô hình toán học:</strong> EOQ (Economic Order Quantity) <code>EOQ = &radic;(2DS / H)</code> tính toán kích thước lô đặt hàng tối thiểu hóa tổng chi phí đặt và lưu kho. ROP (Reorder Point) <code>ROP = (d &times; L) + SS</code> bảo vệ 95% không bị gián đoạn nguyên liệu.
                     </div>
                     <div class="table-responsive">
                         <table class="table table-luxury align-middle">

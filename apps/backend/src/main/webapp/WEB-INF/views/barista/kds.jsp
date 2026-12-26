@@ -370,7 +370,7 @@
         // Mark as preparing
         function markPreparing(orderId) {
             if (!currentKdsStoreId) {
-                alert('Vui lòng chọn đúng chi nhánh của quầy trước khi nhận pha chế!');
+                showKdsToast('Vui lòng chọn đúng chi nhánh của quầy ở danh sách Chi nhánh phía trên trước khi nhận pha chế.', 'warning');
                 return;
             }
             fetch('${pageContext.request.contextPath}/barista/orders/' + orderId + '/status?status=PREPARING&storeId=' + encodeURIComponent(currentKdsStoreId), {
@@ -402,10 +402,25 @@
             });
         }
 
+        function showKdsToast(message, type) {
+            const existing = document.getElementById('kdsToastNotice');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.id = 'kdsToastNotice';
+            toast.className = 'position-fixed bottom-0 end-0 m-3 p-3 rounded-3 shadow-lg border bg-espresso '
+                + (type === 'warning' ? 'border-warning text-warning' : 'border-gold text-gold');
+            toast.style.zIndex = '9999';
+            toast.style.maxWidth = '380px';
+            toast.innerHTML = '<div class="d-flex align-items-center gap-2 small fw-semibold"><i class="fa-solid fa-circle-info"></i><span></span></div>';
+            toast.querySelector('span').textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3800);
+        }
+
         // Mark as completed
         function markCompleted(orderId) {
             if (!currentKdsStoreId) {
-                alert('Vui lòng chọn đúng chi nhánh của quầy trước khi hoàn tất đơn!');
+                showKdsToast('Vui lòng chọn đúng chi nhánh của quầy ở danh sách Chi nhánh phía trên trước khi hoàn tất đơn.', 'warning');
                 return;
             }
             fetch('${pageContext.request.contextPath}/barista/orders/' + orderId + '/status?status=COMPLETED&storeId=' + encodeURIComponent(currentKdsStoreId), {
@@ -440,7 +455,13 @@
         let isWfqActive = false;
         function toggleWfqPriorityQueue() {
             if (!currentKdsStoreId) {
-                alert('Vui lòng chọn một chi nhánh cụ thể ở trên trước khi bật sắp xếp ưu tiên WFQ.');
+                showKdsToast('Hãy chọn một chi nhánh cụ thể ở mục Chi nhánh phía trên để bật sắp xếp ưu tiên WFQ cho quầy của bạn.', 'warning');
+                const storeBtn = document.querySelector('.dropdown > button[data-bs-toggle="dropdown"]');
+                if (storeBtn) {
+                    storeBtn.focus();
+                    storeBtn.classList.add('shadow-gold');
+                    setTimeout(() => storeBtn.classList.remove('shadow-gold'), 2200);
+                }
                 return;
             }
             const btn = document.getElementById('wfqToggleBtn');

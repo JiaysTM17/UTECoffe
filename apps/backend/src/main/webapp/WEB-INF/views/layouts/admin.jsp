@@ -17,7 +17,7 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261225q4">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q2">
     
     <!-- Instant Theme Detection Script -->
     <script>
@@ -161,9 +161,11 @@
                     <i class="fa-solid fa-shield-halved text-gold"></i> Nhật ký kiểm toán AOP
                 </a>
                 <div class="border-top border-secondary border-opacity-25 my-2"></div>
-                <a href="${pageContext.request.contextPath}/swagger-ui.html" target="_blank" class="admin-nav-link text-info">
-                    <i class="fa-solid fa-code text-info"></i> OpenAPI Swagger UI
-                </a>
+                <c:if test="${swaggerUiEnabled}">
+                    <a href="${pageContext.request.contextPath}/swagger-ui.html" target="_blank" class="admin-nav-link text-info">
+                        <i class="fa-solid fa-code text-info"></i> OpenAPI Swagger UI
+                    </a>
+                </c:if>
                 <a href="${pageContext.request.contextPath}/actuator/health" target="_blank" class="admin-nav-link text-success">
                     <i class="fa-solid fa-heart-pulse text-success"></i> Health Probes
                 </a>
@@ -186,7 +188,7 @@
         </aside>
 
         <!-- Main Workspace -->
-        <div class="flex-grow-1 d-flex flex-column min-vh-100" style="min-width: 0; max-width: 100%; overflow-x: hidden;">
+        <div class="flex-grow-1 d-flex flex-column min-vh-100" style="min-width: 0; max-width: 100%; overflow-x: clip;">
             <!-- Top Sticky Header -->
             <header class="py-2.5 px-3 px-lg-4 border-bottom border-gold d-flex justify-content-between align-items-center bg-espresso sticky-top" style="z-index: 1020;">
                 <div>
@@ -214,6 +216,12 @@
     <script>
         // Dynamic Active Navigation Link Highlighter & Scroll Position Retainer
         document.addEventListener('DOMContentLoaded', function() {
+            // Hoist all Bootstrap modals out of overflow-clipped containers to document.body
+            document.querySelectorAll('main .modal').forEach(function(modalEl) {
+                if (modalEl.parentElement !== document.body) {
+                    document.body.appendChild(modalEl);
+                }
+            });
             const sidebarNav = document.getElementById('adminSidebarNav');
             const currentPath = window.location.pathname.replace(/\/$/, '');
             const links = document.querySelectorAll('#adminSidebarNav .admin-nav-link');

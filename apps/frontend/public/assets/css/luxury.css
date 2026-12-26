@@ -1942,4 +1942,50 @@ body {
     border-color: #b91c1c;
 }
 
+/* ============================================================
+ * QA Pass 3: Mobile Horizontal Overflow Shield, Dark Select & Cart Compact Polish
+ * ============================================================ */
+html, body, .hero-luxury, main, footer {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.form-select.form-control-luxury,
+.form-select.form-select-luxury {
+    background-color: var(--bg-card, #1a1510);
+    color: var(--text-primary, #f7f3eb);
+    border-color: var(--border-gold, rgba(222, 183, 106, 0.35));
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23deb76a' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 14px 10px;
+    padding-right: 2.2rem;
+}
+
+[data-theme="light"] .form-select.form-control-luxury,
+[data-theme="light"] .form-select.form-select-luxury {
+    background-color: #ffffff;
+    color: #181513;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%238a6400' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+@media (max-width: 575.98px) {
+    .cart-container-compact {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+    .table-cart-compact th,
+    .table-cart-compact td {
+        padding: 0.55rem 0.35rem !important;
+        font-size: 0.82rem;
+    }
+    .table-cart-compact .input-group {
+        width: 82px !important;
+    }
+    .table-cart-compact .cart-product-title {
+        font-size: 0.86rem;
+    }
+}
+
+
 

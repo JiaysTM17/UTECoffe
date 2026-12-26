@@ -96,6 +96,16 @@
                                                                 <span class="text-gold opacity-50">•</span>
                                                                 <span class="text-secondary small font-monospace">${item.iceLevel}% <span data-i18n="cart.ice_unit">Đá</span></span>
                                                             </div>
+                                                            <c:if test="${not empty item.toppingNames or not empty item.note}">
+                                                                <div class="text-secondary small mt-1" style="font-size: 0.72rem;">
+                                                                    <c:if test="${not empty item.toppingNames}">
+                                                                        <span class="text-gold"><i class="fa-solid fa-plus-circle me-1"></i><c:forEach var="tName" items="${item.toppingNames}" varStatus="tLoop">${tName}${!tLoop.last ? ', ' : ''}</c:forEach></span>
+                                                                    </c:if>
+                                                                    <c:if test="${not empty item.note}">
+                                                                        <span class="${not empty item.toppingNames ? 'ms-2' : ''}"><i class="fa-regular fa-note-sticky text-gold me-1"></i>${item.note}</span>
+                                                                    </c:if>
+                                                                </div>
+                                                            </c:if>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -189,9 +199,11 @@
                                             <i class="fa-solid fa-gift me-1"></i> UTE2026 (-20%)
                                         </button>
                                     </c:if>
-                                    <button type="button" class="badge bg-espresso border border-gold-subtle text-gold py-1 px-2 cursor-pointer voucher-quick-pill" style="font-size: 0.7rem;" onclick="quickApplyVoucher('FREESHIP')">
-                                        <i class="fa-solid fa-truck-fast me-1"></i> FREESHIP
-                                    </button>
+                                    <c:if test="${not hasFreeshipInWallet}">
+                                        <button type="button" class="badge bg-espresso border border-gold-subtle text-gold py-1 px-2 cursor-pointer voucher-quick-pill" style="font-size: 0.7rem;" onclick="quickApplyVoucher('FREESHIP')">
+                                            <i class="fa-solid fa-truck-fast me-1"></i> FREESHIP
+                                        </button>
+                                    </c:if>
                                     <c:forEach var="uc" items="${userCoupons}">
                                         <button type="button" class="badge bg-espresso border border-gold-subtle text-gold py-1 px-2 cursor-pointer voucher-quick-pill" style="font-size: 0.7rem;" onclick="quickApplyVoucher('${uc.coupon.code}')" title="${uc.coupon.title}">
                                             <i class="fa-solid fa-gem me-1"></i> ${uc.coupon.code} <c:if test="${uc.coupon.discountType == 'PERCENTAGE'}">(-${uc.coupon.discountValue}%)</c:if>
@@ -210,8 +222,9 @@
                                     <span class="text-gold" style="font-size: 0.74rem;"><span data-i18n="cart.voucher_pick">Chọn mã</span> <i class="fa-solid fa-chevron-right ms-1"></i></span>
                                 </button>
 
-                                <div id="voucherFeedback" class="small mt-2 text-success ${not empty cart.couponCode ? '' : 'd-none'}" style="font-size: 0.78rem;">
-                                    <i class="fa-solid fa-circle-check me-1"></i> <span id="voucherFeedbackText">${not empty cart.couponCode ? 'Đã áp dụng mã: '.concat(cart.couponCode) : ''}</span>
+                                <div id="voucherFeedback" class="small mt-2 d-flex justify-content-between align-items-center gap-2 text-success ${not empty cart.couponCode ? '' : 'd-none'}" style="font-size: 0.78rem;">
+                                    <span><i class="fa-solid fa-circle-check me-1"></i> <span id="voucherFeedbackText">${not empty cart.couponCode ? 'Đã áp dụng mã: '.concat(cart.couponCode) : ''}</span></span>
+                                    <button type="button" id="clearVoucherBtn" class="btn btn-link btn-sm text-danger p-0 text-decoration-none ${not empty cart.couponCode ? '' : 'd-none'}" style="font-size: 0.74rem;">Bỏ mã</button>
                                 </div>
                             </div>
 
@@ -224,18 +237,27 @@
                             </div>
                             <div class="d-flex justify-content-between mb-2 small text-secondary" style="font-size: 0.84rem;">
                                 <span data-i18n="cart.shipping_label">Phí vận chuyển:</span>
-                                <span class="text-success fw-bold" id="cartShippingText" data-i18n="cart.free_text">Miễn Phí</span>
+                                <c:choose>
+                                    <c:when test="${cart.shippingFee == 0}">
+                                        <span class="text-success fw-bold" id="cartShippingText" data-raw-shipping="0" data-i18n="cart.free_text">Miễn Phí</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="text-primary fw-bold font-monospace product-price-val" id="cartShippingText" data-raw-shipping="${cart.shippingFee}" data-raw-price="${cart.shippingFee}" data-vnd="${cart.shippingFee}">
+                                            <fmt:formatNumber value="${cart.shippingFee}" pattern="#,##0"/>₫
+                                        </span>
+                                    </c:otherwise>
+                                </c:choose>
                             </div>
                             <div class="d-flex justify-content-between mb-2 small text-secondary" style="font-size: 0.84rem;">
                                 <span data-i18n="cart.discount_label">Giảm giá voucher:</span>
-                                <span class="text-gold fw-bold font-monospace" id="cartDiscountText" data-raw-discount="0">-0₫</span>
+                                <span class="text-gold fw-bold font-monospace" id="cartDiscountText" data-raw-discount="${not empty cart.discountAmount ? cart.discountAmount : 0}">-<fmt:formatNumber value="${not empty cart.discountAmount ? cart.discountAmount : 0}" pattern="#,##0"/>₫</span>
                             </div>
 
                             <hr class="border-gold-subtle my-2">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="fw-bold" style="font-size: 0.94rem;" data-i18n="cart.final_total_label">Thành Tiền:</span>
-                                <span class="price-gold fs-4 fw-bold product-price-val" id="cartFinalTotalText" data-raw-price="${cart.totalAmount}" data-vnd="${cart.totalAmount}">
-                                    <fmt:formatNumber value="${cart.totalAmount}" pattern="#,##0"/>₫
+                                <span class="price-gold fs-4 fw-bold product-price-val" id="cartFinalTotalText" data-raw-price="${cart.finalAmount}" data-vnd="${cart.finalAmount}">
+                                    <fmt:formatNumber value="${cart.finalAmount}" pattern="#,##0"/>₫
                                 </span>
                             </div>
 
@@ -298,7 +320,22 @@
                 return Math.round(v).toLocaleString('vi-VN') + '₫';
             }
 
-            function updateFreeShippingProgress(subtotal) {
+            function syncShippingText(shippingFee) {
+                if (!shippingText) return;
+                const ship = Number(shippingFee || 0);
+                const isEn = isEnLang();
+                if (ship <= 0) {
+                    shippingText.className = 'text-success fw-bold';
+                    shippingText.textContent = isEn ? 'Free' : 'Miễn Phí';
+                } else {
+                    shippingText.className = 'text-primary fw-bold font-monospace product-price-val';
+                    shippingText.setAttribute('data-vnd', ship);
+                    shippingText.setAttribute('data-raw-price', ship);
+                    shippingText.textContent = formatCurrency(ship);
+                }
+            }
+
+            function updateFreeShippingProgress(subtotal, shippingFeeOverride) {
                 const threshold = 150000;
                 const percent = Math.min(100, Math.round((subtotal / threshold) * 100));
                 const isEn = isEnLang();
@@ -315,7 +352,7 @@
                             shippingStatusBadge.className = 'badge bg-success text-white fw-bold font-monospace px-3 py-1 rounded-2';
                             shippingStatusBadge.textContent = isEn ? 'FREESHIP UNLOCKED' : 'FREESHIP ĐẠT';
                         }
-                        if (shippingText) shippingText.textContent = isEn ? 'Free' : 'Miễn Phí';
+                        syncShippingText(0);
                     } else {
                         const remaining = threshold - subtotal;
                         freeShippingNotice.innerHTML = isEn
@@ -325,13 +362,17 @@
                             shippingStatusBadge.className = 'badge bg-gold text-obsidian fw-bold font-monospace px-3 py-1 rounded-2';
                             shippingStatusBadge.textContent = percent + '%';
                         }
+                        if (shippingFeeOverride !== undefined) {
+                            syncShippingText(shippingFeeOverride);
+                        }
                     }
                 }
             }
 
             // Initial calculation
             let latestSubtotal = parseFloat(subtotalText ? subtotalText.getAttribute('data-vnd') : 0) || 0;
-            updateFreeShippingProgress(latestSubtotal);
+            const initialShipAttr = shippingText ? parseFloat(shippingText.getAttribute('data-raw-shipping') || '0') : 0;
+            updateFreeShippingProgress(latestSubtotal, initialShipAttr);
 
             window.addEventListener('utecoffe:langchange', function () {
                 const sub = parseFloat(subtotalText ? subtotalText.getAttribute('data-vnd') : 0) || latestSubtotal;
@@ -389,12 +430,16 @@
                                 subtotalText.setAttribute('data-raw-price', data.totalAmount);
                                 subtotalText.textContent = formatCurrency(data.totalAmount);
                             }
+                            if (discountText && data.discountAmount !== undefined) {
+                                discountText.setAttribute('data-raw-discount', data.discountAmount || 0);
+                                discountText.textContent = '-' + formatCurrency(data.discountAmount);
+                            }
                             if (finalTotalText) {
                                 finalTotalText.setAttribute('data-vnd', data.finalAmount);
                                 finalTotalText.setAttribute('data-raw-price', data.finalAmount);
                                 finalTotalText.textContent = formatCurrency(data.finalAmount);
                             }
-                            updateFreeShippingProgress(data.totalAmount);
+                            updateFreeShippingProgress(data.totalAmount, data.shippingFee);
                         }
                     })
                     .catch(e => console.warn('Quantity update error:', e));
@@ -420,6 +465,34 @@
             });
 
             // Voucher Application with Knapsack Optimization Feedback
+            const clearVoucherBtn = document.getElementById('clearVoucherBtn');
+            if (clearVoucherBtn) {
+                clearVoucherBtn.addEventListener('click', function () {
+                    fetch('${pageContext.request.contextPath}/cart/clear-voucher', {
+                        method: 'POST',
+                        headers: { 'X-CSRF-TOKEN': '${_csrf.token}' }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (voucherInput) voucherInput.value = '';
+                        if (voucherFeedback) voucherFeedback.classList.add('d-none');
+                        clearVoucherBtn.classList.add('d-none');
+                        if (discountText) {
+                            discountText.setAttribute('data-raw-discount', 0);
+                            discountText.textContent = '-' + formatCurrency(0);
+                        }
+                        if (finalTotalText && data.finalAmount !== undefined) {
+                            finalTotalText.setAttribute('data-vnd', data.finalAmount);
+                            finalTotalText.setAttribute('data-raw-price', data.finalAmount);
+                            finalTotalText.textContent = formatCurrency(data.finalAmount);
+                        }
+                        if (data.shippingFee !== undefined) {
+                            syncShippingText(data.shippingFee);
+                        }
+                    });
+                });
+            }
+
             if (applyVoucherBtn && voucherInput) {
                 applyVoucherBtn.addEventListener('click', function () {
                     const code = voucherInput.value.trim().toUpperCase();
@@ -439,7 +512,7 @@
                     .then(res => res.json())
                     .then(data => {
                         if (data.success) {
-                            voucherFeedback.className = 'small mt-2 text-success';
+                            voucherFeedback.className = 'small mt-2 d-flex justify-content-between align-items-center gap-2 text-success';
                             const isEn = isEnLang();
                             if (code === 'UTE2026') {
                                 voucherFeedbackText.textContent = isEn
@@ -453,6 +526,7 @@
                                 voucherFeedbackText.textContent = data.message || (isEn ? 'Applied code ' + code : 'Đã áp dụng mã ' + code);
                             }
                             voucherFeedback.classList.remove('d-none');
+                            if (clearVoucherBtn) clearVoucherBtn.classList.remove('d-none');
 
                             if (discountText) {
                                 discountText.setAttribute('data-raw-discount', data.discountAmount || 0);
@@ -463,9 +537,9 @@
                                 finalTotalText.setAttribute('data-raw-price', data.finalAmount);
                                 finalTotalText.textContent = formatCurrency(data.finalAmount);
                             }
-                            if (data.shippingFee === 0 && shippingText) shippingText.textContent = isEn ? 'Free' : 'Miễn Phí';
+                            syncShippingText(data.shippingFee);
                         } else {
-                            voucherFeedback.className = 'small mt-2 text-danger';
+                            voucherFeedback.className = 'small mt-2 d-flex justify-content-between align-items-center gap-2 text-danger';
                             voucherFeedbackText.textContent = data.message || (isEnLang() ? 'Invalid or ineligible voucher code.' : 'Mã ưu đãi không hợp lệ.');
                             voucherFeedback.classList.remove('d-none');
                         }

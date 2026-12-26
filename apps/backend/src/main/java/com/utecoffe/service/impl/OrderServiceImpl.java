@@ -322,9 +322,13 @@ public class OrderServiceImpl implements OrderService {
                     .orElse(null);
             if (isCouponEligible(coupon, subtotal, LocalDateTime.now(), user != null ? user.getId() : null)) {
                 if (cleanCode.startsWith("FREESHIP")) {
-                    savedOrder.setShippingFee(BigDecimal.ZERO);
+                    if (resolvedOrderType == com.utecoffe.enums.OrderType.DELIVERY) {
+                        savedOrder.setShippingFee(BigDecimal.ZERO);
+                    }
+                    discount = BigDecimal.ZERO;
+                } else {
+                    discount = computeCouponDiscount(coupon, subtotal);
                 }
-                discount = computeCouponDiscount(coupon, subtotal);
                 coupon.setUsedCount((coupon.getUsedCount() != null ? coupon.getUsedCount() : 0) + 1);
                 couponRepository.save(coupon);
                 savedOrder.setAppliedCouponCode(coupon.getCode());

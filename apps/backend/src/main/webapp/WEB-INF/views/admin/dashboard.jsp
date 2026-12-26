@@ -58,7 +58,7 @@
                     ${totalProducts} sản phẩm
                 </div>
                 <div class="text-secondary small" style="font-size: 0.75rem;">
-                    5 danh mục đang phục vụ
+                    ${activeCategoriesCount != null ? activeCategoriesCount : 5} danh mục đang phục vụ
                 </div>
             </div>
         </div>

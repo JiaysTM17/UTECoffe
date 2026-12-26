@@ -36,11 +36,18 @@
                         <span id="currentStatusText">${order.status}</span>
                     </h5>
                 </div>
-                <div class="text-md-end">
-                    <span class="text-secondary d-block" style="font-size: 0.75rem;" data-i18n="track.eta_label">Dự kiến hoàn tất trong:</span>
-                    <span class="badge bg-espresso border border-gold text-gold px-3 py-1 rounded-pill font-monospace" style="font-size: 0.82rem;" id="estimatedTimeBadge">
-                        <i class="fa-regular fa-clock me-1"></i> <span data-i18n="track.eta_val">~15 - 25 Phút</span>
-                    </span>
+                <div class="text-md-end d-flex flex-column align-items-md-end gap-2">
+                    <div>
+                        <span class="text-secondary d-block" style="font-size: 0.75rem;" data-i18n="track.eta_label">Dự kiến hoàn tất trong:</span>
+                        <span class="badge bg-espresso border border-gold text-gold px-3 py-1 rounded-pill font-monospace" style="font-size: 0.82rem;" id="estimatedTimeBadge">
+                            <i class="fa-regular fa-clock me-1"></i> <span data-i18n="track.eta_val">${order.orderType == 'TAKE_AWAY' ? '~10 - 15 Phút' : '~15 - 25 Phút'}</span>
+                        </span>
+                    </div>
+                    <c:if test="${order.status == 'PENDING'}">
+                        <button type="button" id="cancelOrderBtn" class="btn btn-outline-danger btn-sm rounded-pill px-3 font-accent" style="font-size: 0.76rem;" onclick="cancelTrackingOrder('${order.orderCode}')">
+                            <i class="fa-solid fa-ban me-1"></i> Hủy Đơn Hàng
+                        </button>
+                    </c:if>
                 </div>
             </div>
 
@@ -71,19 +78,25 @@
                     <!-- Step 3: Shipping / Ready -->
                     <div class="col-3 stepper-step" id="step-SHIPPING">
                         <div class="step-circle mx-auto mb-2">
-                            <i class="fa-solid fa-motorcycle"></i>
+                            <i class="fa-solid ${order.orderType == 'DELIVERY' ? 'fa-motorcycle' : 'fa-bell-concierge'}"></i>
                         </div>
-                        <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="track.step3">Giao Hàng</div>
-                        <div class="step-sub text-secondary d-none d-md-block" style="font-size: 0.72rem;" data-i18n="track.step3_sub">Đang trên đường tới</div>
+                        <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="track.step3">
+                            ${order.orderType == 'DELIVERY' ? 'Giao Hàng' : 'Sẵn Sàng'}
+                        </div>
+                        <div class="step-sub text-secondary d-none d-md-block" style="font-size: 0.72rem;" data-i18n="track.step3_sub">
+                            ${order.orderType == 'DELIVERY' ? 'Đang trên đường tới' : 'Chờ nhận tại quầy'}
+                        </div>
                     </div>
 
-                    <!-- Step 4: Delivered -->
+                    <!-- Step 4: Delivered / Completed -->
                     <div class="col-3 stepper-step" id="step-COMPLETED">
                         <div class="step-circle mx-auto mb-2">
                             <i class="fa-solid fa-champagne-glasses"></i>
                         </div>
                         <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="track.step4">Thưởng Thức</div>
-                        <div class="step-sub text-secondary d-none d-md-block" style="font-size: 0.72rem;" data-i18n="track.step4_sub">Giao thành công</div>
+                        <div class="step-sub text-secondary d-none d-md-block" style="font-size: 0.72rem;" data-i18n="track.step4_sub">
+                            ${order.orderType == 'DELIVERY' ? 'Giao thành công' : 'Hoàn tất tại quán'}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -411,12 +424,24 @@
                     <c:otherwise>
                         <div class="card-luxury p-4 bg-espresso border-gold-subtle text-center h-100 d-flex flex-column justify-content-center">
                             <div class="mb-3">
-                                <i class="fa-solid fa-circle-check text-success display-4"></i>
+                                <i class="fa-solid ${order.status == 'CANCELLED' ? 'fa-ban text-danger' : 'fa-circle-check text-success'} display-4"></i>
                             </div>
-                            <h5 class="font-serif fw-bold text-gold mb-2">Đơn Hàng Đang Được Xử Lý</h5>
-                            <p class="text-secondary small mb-3">Phương thức thanh toán: <strong class="text-primary">${order.paymentMethod}</strong></p>
+                            <h5 class="font-serif fw-bold text-gold mb-2">
+                                <c:choose>
+                                    <c:when test="${order.status == 'CANCELLED'}">Đơn Hàng Đã Được Hủy</c:when>
+                                    <c:when test="${order.orderType != 'DELIVERY'}">Đơn Hàng Nhận Tại Quầy Đang Được Xử Lý</c:when>
+                                    <c:otherwise>Đơn Hàng Đang Được Xử Lý</c:otherwise>
+                                </c:choose>
+                            </h5>
+                            <p class="text-secondary small mb-3">
+                                Hình thức: <strong class="text-primary">${order.orderType == 'TAKE_AWAY' ? 'Lấy Tại Quán' : (order.orderType == 'DINE_IN' ? 'Dùng Tại Quán' : 'Giao Tận Nơi')}</strong> • Thanh toán: <strong class="text-primary">${order.paymentMethod}</strong>
+                            </p>
                             <p class="text-primary small mx-auto" style="max-width: 420px;">
-                                Nhân viên sẽ gọi điện xác nhận và giao hàng tận tay cho quý khách trong thời gian sớm nhất.
+                                <c:choose>
+                                    <c:when test="${order.status == 'CANCELLED'}">Đơn hàng này đã bị hủy. Nếu bạn đã thanh toán trước, vui lòng liên hệ hotline 1900 2026 để được hỗ trợ đối soát.</c:when>
+                                    <c:when test="${order.orderType != 'DELIVERY'}">Quầy Barista tại <strong>${order.store.name}</strong> đang chuẩn bị thức uống. Quý khách vui lòng xuất trình mã <strong>#${order.orderCode}</strong> khi đến nhận món.</c:when>
+                                    <c:otherwise>Nhân viên sẽ gọi điện xác nhận và giao hàng tận tay cho quý khách trong thời gian sớm nhất.</c:otherwise>
+                                </c:choose>
                             </p>
                         </div>
                     </c:otherwise>
@@ -548,8 +573,52 @@
                     setStepState(stepPreparing, 'completed');
                     setStepState(stepShipping, 'completed');
                     setStepState(stepCompleted, 'completed');
+                } else if (status === 'CANCELLED') {
+                    if (progressBar) progressBar.style.width = '0%';
+                    [stepPending, stepPreparing, stepShipping, stepCompleted].forEach(s => setStepState(s, 'inactive'));
+                    const cBtn = document.getElementById('cancelOrderBtn');
+                    if (cBtn) cBtn.classList.add('d-none');
                 }
             }
+
+            window.cancelTrackingOrder = function (code) {
+                const reason = window.prompt('Vui lòng nhập lý do hủy đơn (tùy chọn):', 'Thay đổi món / đặt nhầm');
+                if (reason === null) return;
+                const btn = document.getElementById('cancelOrderBtn');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Đang hủy...';
+                }
+                const form = new URLSearchParams();
+                form.append('reason', reason || 'Khách hàng yêu cầu hủy đơn');
+                fetch('${pageContext.request.contextPath}/orders/cancel/' + encodeURIComponent(code), {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': '${_csrf.token}'
+                    },
+                    body: form.toString()
+                })
+                .then(res => res.json().then(body => ({ status: res.status, ok: res.ok, body })))
+                .then(({ status, ok, body }) => {
+                    if (status === 401) {
+                        window.location.href = '${pageContext.request.contextPath}/auth/login';
+                        return;
+                    }
+                    if (!ok || !body || !body.success) {
+                        throw new Error((body && body.message) ? body.message : 'Không thể hủy đơn hàng');
+                    }
+                    window.location.reload();
+                })
+                .catch(err => {
+                    alert((err && err.message) ? err.message : 'Lỗi hủy đơn hàng');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fa-solid fa-ban me-1"></i> Hủy Đơn Hàng';
+                    }
+                });
+            };
 
             updateStepperUI(initialStatus);
 

@@ -77,11 +77,11 @@
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.name_label">Họ và Tên Quý Khách:</label>
-                                <input type="text" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientName" placeholder="Ví dụ: Nguyễn Văn An" data-i18n-placeholder="checkout.placeholder_name" required>
+                                <input type="text" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientName" value="${not empty currentUser ? currentUser.fullName : ''}" placeholder="Ví dụ: Nguyễn Văn An" data-i18n-placeholder="checkout.placeholder_name" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.phone_label">Số Điện Thoại Nhận Hàng:</label>
-                                <input type="tel" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientPhone" placeholder="Ví dụ: 0901234567" data-i18n-placeholder="checkout.placeholder_phone" required>
+                                <input type="tel" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientPhone" value="${not empty currentUser ? currentUser.phoneNumber : ''}" placeholder="Ví dụ: 0901234567" data-i18n-placeholder="checkout.placeholder_phone" required>
                             </div>
                         </div>
 
@@ -238,10 +238,10 @@
                                 <span data-i18n="cart.shipping_label">Phí vận chuyển:</span>
                                 <c:choose>
                                     <c:when test="${not empty cart and cart.shippingFee == 0}">
-                                        <span class="text-success fw-bold" data-i18n="cart.free_text">Miễn Phí</span>
+                                        <span class="text-success fw-bold" id="checkoutShippingVal" data-raw-shipping="0" data-i18n="cart.free_text">Miễn Phí</span>
                                     </c:when>
                                     <c:otherwise>
-                                        <span class="text-primary fw-bold font-monospace product-price-val" data-raw-price="${not empty cart ? cart.shippingFee : 15000}" data-vnd="${not empty cart ? cart.shippingFee : 15000}">
+                                        <span class="text-primary fw-bold font-monospace product-price-val" id="checkoutShippingVal" data-raw-shipping="${not empty cart ? cart.shippingFee : 15000}" data-raw-price="${not empty cart ? cart.shippingFee : 15000}" data-vnd="${not empty cart ? cart.shippingFee : 15000}">
                                             <fmt:formatNumber value="${not empty cart ? cart.shippingFee : 15000}" pattern="#,##0"/>₫
                                         </span>
                                     </c:otherwise>
@@ -259,7 +259,11 @@
 
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <span class="fw-bold" style="font-size: 0.94rem;" data-i18n="cart.final_total_label">Thành Tiền:</span>
-                            <span class="price-gold fs-4 fw-bold product-price-val" data-raw-price="${not empty cart ? cart.finalAmount : 125000}" data-vnd="${not empty cart ? cart.finalAmount : 125000}">
+                            <span class="price-gold fs-4 fw-bold product-price-val" id="checkoutFinalVal"
+                                  data-base-subtotal="${not empty cart ? cart.totalAmount : 0}"
+                                  data-base-discount="${not empty cart ? cart.discountAmount : 0}"
+                                  data-base-shipping="${not empty cart ? cart.shippingFee : 0}"
+                                  data-raw-price="${not empty cart ? cart.finalAmount : 125000}" data-vnd="${not empty cart ? cart.finalAmount : 125000}">
                                 <fmt:formatNumber value="${not empty cart ? cart.finalAmount : 125000}" pattern="#,##0"/>₫
                             </span>
                         </div>
@@ -377,10 +381,47 @@
             const submitBtn = document.getElementById('submitOrderBtn');
 
             function toggleAddress() {
+                const shipEl = document.getElementById('checkoutShippingVal');
+                const finalEl = document.getElementById('checkoutFinalVal');
+                const isEn = (localStorage.getItem('utecoffe_lang') === 'en');
+                const fmtMoney = (v) => isEn ? '$' + (Number(v || 0) / 24500).toFixed(2) : Math.round(Number(v || 0)).toLocaleString('vi-VN') + '₫';
+
                 if (typeTakeaway && typeTakeaway.checked) {
                     if (addressGroup) addressGroup.classList.add('d-none');
+                    if (shipEl) {
+                        shipEl.className = 'text-success fw-bold';
+                        shipEl.textContent = isEn ? 'Free (Pickup)' : 'Miễn Phí (Tại Quán)';
+                    }
+                    if (finalEl) {
+                        const sub = parseFloat(finalEl.getAttribute('data-base-subtotal')) || 0;
+                        const disc = parseFloat(finalEl.getAttribute('data-base-discount')) || 0;
+                        const net = Math.max(0, sub - disc);
+                        finalEl.setAttribute('data-raw-price', net);
+                        finalEl.setAttribute('data-vnd', net);
+                        finalEl.textContent = fmtMoney(net);
+                    }
                 } else {
                     if (addressGroup) addressGroup.classList.remove('d-none');
+                    if (finalEl) {
+                        const sub = parseFloat(finalEl.getAttribute('data-base-subtotal')) || 0;
+                        const disc = parseFloat(finalEl.getAttribute('data-base-discount')) || 0;
+                        const ship = parseFloat(finalEl.getAttribute('data-base-shipping')) || 0;
+                        const net = Math.max(0, sub - disc + ship);
+                        finalEl.setAttribute('data-raw-price', net);
+                        finalEl.setAttribute('data-vnd', net);
+                        finalEl.textContent = fmtMoney(net);
+                        if (shipEl) {
+                            if (ship <= 0) {
+                                shipEl.className = 'text-success fw-bold';
+                                shipEl.textContent = isEn ? 'Free' : 'Miễn Phí';
+                            } else {
+                                shipEl.className = 'text-primary fw-bold font-monospace product-price-val';
+                                shipEl.setAttribute('data-raw-price', ship);
+                                shipEl.setAttribute('data-vnd', ship);
+                                shipEl.textContent = fmtMoney(ship);
+                            }
+                        }
+                    }
                 }
             }
 

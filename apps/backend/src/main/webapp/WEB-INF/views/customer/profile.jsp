@@ -78,8 +78,25 @@
                             <i class="fa-solid fa-circle-user text-gold display-3"></i>
                         </div>
                         <h4 class="font-serif fw-bold text-primary mb-1">${user.fullName != null ? user.fullName : 'Thành Viên Danh Dự'}</h4>
-                        <p class="text-secondary small mb-0 font-monospace">${user.email}</p>
+                        <p class="text-secondary small mb-1 font-monospace">${user.email}</p>
+                        <c:if test="${not empty user.phoneNumber}">
+                            <p class="text-gold small mb-2 font-monospace"><i class="fa-solid fa-phone me-1"></i>${user.phoneNumber}</p>
+                        </c:if>
+                        <button type="button" class="btn btn-outline-gold btn-xs rounded-pill px-3 py-1 font-accent mt-1" style="font-size: 0.74rem;" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                            <i class="fa-solid fa-pen me-1"></i> Chỉnh Sửa Hồ Sơ
+                        </button>
                     </div>
+
+                    <c:if test="${param.updated == 'true'}">
+                        <div class="alert alert-success border-0 bg-success-subtle text-success small py-2 px-3 rounded-3 mb-3 text-start">
+                            <i class="fa-solid fa-circle-check me-1"></i> Cập nhật hồ sơ thành công!
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty errorMessage}">
+                        <div class="alert alert-danger border-0 bg-danger-subtle text-danger small py-2 px-3 rounded-3 mb-3 text-start">
+                            <i class="fa-solid fa-circle-exclamation me-1"></i> ${errorMessage}
+                        </div>
+                    </c:if>
 
                     <!-- Points Meter -->
                     <div class="p-3 rounded-3 bg-espresso border border-gold-subtle mb-3 text-start">
@@ -165,7 +182,7 @@
                                                 <small class="text-secondary d-block" style="font-size: 0.75rem;">${uc.coupon.description}</small>
                                                 <small class="text-muted d-block mt-1" style="font-size: 0.7rem;">HSD: 31/12/2026</small>
                                             </div>
-                                            <a href="${pageContext.request.contextPath}/menu" class="btn btn-outline-gold btn-sm rounded-pill px-3 flex-shrink-0">
+                                            <a href="${pageContext.request.contextPath}/cart?applyVoucher=${uc.coupon.code}" class="btn btn-outline-gold btn-sm rounded-pill px-3 flex-shrink-0">
                                                 Dùng
                                             </a>
                                         </div>
@@ -230,10 +247,17 @@
                                                         <td>
                                                             <span class="badge bg-gold-subtle text-gold border border-gold-subtle small">${ord.status}</span>
                                                         </td>
-                                                        <td class="text-end">
-                                                            <a href="${pageContext.request.contextPath}/orders/tracking/${ord.orderCode}" class="btn btn-outline-gold btn-sm py-1 px-2 rounded-pill small" title="Theo dõi đơn">
-                                                                <i class="fa-solid fa-eye"></i>
-                                                            </a>
+                                                        <td class="text-end text-nowrap">
+                                                            <div class="d-inline-flex gap-1">
+                                                                <a href="${pageContext.request.contextPath}/orders/tracking/${ord.orderCode}" class="btn btn-outline-gold btn-sm py-1 px-2 rounded-pill small" title="Theo dõi đơn">
+                                                                    <i class="fa-solid fa-eye"></i>
+                                                                </a>
+                                                                <c:if test="${ord.status == 'PENDING'}">
+                                                                    <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2 rounded-pill small" title="Hủy đơn hàng" onclick="cancelProfileOrder('${ord.orderCode}')">
+                                                                        <i class="fa-solid fa-ban"></i>
+                                                                    </button>
+                                                                </c:if>
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 </c:forEach>
@@ -303,4 +327,64 @@
             </div>
         </div>
     </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content card-luxury border-gold bg-espresso text-primary shadow-lg">
+                <div class="modal-header border-bottom border-gold">
+                    <h5 class="modal-title font-serif fw-bold text-gold">
+                        <i class="fa-solid fa-user-pen me-2"></i>Cập Nhật Hồ Sơ Thành Viên
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="${pageContext.request.contextPath}/profile/update" method="post">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label text-gold small fw-bold">Họ và Tên:</label>
+                            <input type="text" name="fullName" class="form-control form-control-luxury" value="<c:out value='${user.fullName}'/>" required maxlength="120">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-gold small fw-bold">Số Điện Thoại:</label>
+                            <input type="tel" name="phoneNumber" class="form-control form-control-luxury" value="<c:out value='${user.phoneNumber}'/>" placeholder="VD: 0901234567" maxlength="20">
+                        </div>
+                        <small class="text-secondary" style="font-size: 0.74rem;">Email tài khoản (<strong>${user.email}</strong>) được bảo mật cố định.</small>
+                    </div>
+                    <div class="modal-footer border-top border-gold-subtle">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-gold btn-sm rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-check me-1"></i> Lưu Thay Đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function cancelProfileOrder(orderCode) {
+            const reason = window.prompt('Vui lòng nhập lý do hủy đơn #' + orderCode + ' (tùy chọn):', 'Thay đổi kế hoạch / đặt lại đơn khác');
+            if (reason === null) return;
+            const form = new URLSearchParams();
+            form.append('reason', reason || 'Khách hàng yêu cầu hủy đơn');
+            fetch('${pageContext.request.contextPath}/orders/cancel/' + encodeURIComponent(orderCode), {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': '${_csrf.token}'
+                },
+                body: form.toString()
+            })
+            .then(res => res.json().then(body => ({ ok: res.ok, body })))
+            .then(({ ok, body }) => {
+                if (!ok || !body || !body.success) {
+                    throw new Error((body && body.message) ? body.message : 'Không thể hủy đơn hàng');
+                }
+                window.location.reload();
+            })
+            .catch(err => alert((err && err.message) ? err.message : 'Có lỗi xảy ra khi hủy đơn'));
+        }
+    </script>
 </body>

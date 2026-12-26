@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     
     <!-- UTECoffe Luxury Design System -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q1">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q2">
     
     <!-- Instant Theme Detection Script (Prevents Flickering) -->
     <script>
@@ -212,9 +212,9 @@
                 <div class="col-lg-2 col-md-6 col-6">
                     <h6 class="text-gold font-serif fw-bold mb-3" data-i18n="footer.explore">Khám Phá</h6>
                     <ul class="list-unstyled">
-                        <li><a href="${pageContext.request.contextPath}/menu" class="footer-link" data-i18n="footer.link_coffee">Cà Phê Đặc Sản</a></li>
-                        <li><a href="${pageContext.request.contextPath}/menu" class="footer-link" data-i18n="footer.link_tea">Trà Thủ Công</a></li>
-                        <li><a href="${pageContext.request.contextPath}/menu" class="footer-link" data-i18n="footer.link_coldbrew">Cold Brew Ủ Lạnh</a></li>
+                        <li><a href="${pageContext.request.contextPath}/menu?categoryId=1" class="footer-link" data-i18n="footer.link_coffee">Cà Phê Đặc Sản</a></li>
+                        <li><a href="${pageContext.request.contextPath}/menu?categoryId=2" class="footer-link" data-i18n="footer.link_tea">Trà Thủ Công</a></li>
+                        <li><a href="${pageContext.request.contextPath}/menu?search=Cold+Brew" class="footer-link" data-i18n="footer.link_coldbrew">Cold Brew Ủ Lạnh</a></li>
                         <li><a href="${pageContext.request.contextPath}/story" class="footer-link" data-i18n="footer.link_roast">Nghệ Thuật Rang Mộc</a></li>
                         <li><a href="${pageContext.request.contextPath}/reservation" class="footer-link" data-i18n="footer.link_reserve">Đặt Bàn Thưởng Thức</a></li>
                     </ul>

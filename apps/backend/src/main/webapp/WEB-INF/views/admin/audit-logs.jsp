@@ -21,7 +21,6 @@
             <table class="table table-luxury table-sm align-middle">
                 <thead>
                     <tr style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-secondary);">
-                    <tr>
                         <th>Thời Gian</th>
                         <th>Hành Động</th>
                         <th>Đối Tượng</th>
@@ -35,7 +34,7 @@
                         <tr>
                             <td class="small text-secondary font-monospace">${l.timestamp}</td>
                             <td><span class="badge bg-espresso border border-gold text-gold font-accent">${l.action}</span></td>
-                            <td class="text-primary">${l.entityName} #${l.entityId}</td>
+                            <td class="text-primary">${l.entityName}<c:if test="${not empty l.entityId}"> #${l.entityId}</c:if></td>
                             <td class="fw-bold text-primary">${l.user != null ? l.user.fullName : 'Hệ thống tự động'}</td>
                             <td><code class="text-warning">${l.ipAddress}</code></td>
                             <td class="small text-secondary">${l.details}</td>

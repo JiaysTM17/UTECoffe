@@ -17,7 +17,13 @@ public class UtecoffeApplication extends SpringBootServletInitializer {
         return builder.sources(UtecoffeApplication.class);
     }
 
+    @jakarta.annotation.PostConstruct
+    public void initTimezone() {
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+    }
+
     public static void main(String[] args) {
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         SpringApplication.run(UtecoffeApplication.class, args);
     }
 }
