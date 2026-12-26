@@ -178,21 +178,22 @@
                         <strong>Mô hình toán học:</strong> EOQ (Economic Order Quantity) <code>EOQ = &radic;(2DS / H)</code> tính toán kích thước lô đặt hàng tối thiểu hóa tổng chi phí đặt và lưu kho. ROP (Reorder Point) <code>ROP = (d &times; L) + SS</code> bảo vệ 95% không bị gián đoạn nguyên liệu.
                     </div>
                     <div class="table-responsive">
-                        <table class="table table-luxury align-middle">
+                        <table class="table table-luxury table-sm align-middle">
                             <thead>
                                 <tr>
+                                    <th>Chi Nhánh</th>
                                     <th>Nguyên Liệu</th>
                                     <th>Tồn Hiện Tại</th>
-                                    <th>Lô Đặt Tối Ưu (EOQ)</th>
-                                    <th>Điểm Đặt Lại (ROP)</th>
-                                    <th>Tồn An Toàn (SS)</th>
-                                    <th>Dự Trữ Còn Lại</th>
-                                    <th>Khuyến Nghị Chuỗi Cung Ứng</th>
+                                    <th>Lô Tối Ưu (EOQ)</th>
+                                    <th>Điểm Đặt (ROP)</th>
+                                    <th>An Toàn (SS)</th>
+                                    <th>Dự Trữ</th>
+                                    <th>Khuyến Nghị</th>
                                 </tr>
                             </thead>
                             <tbody id="eoqTableBody">
                                 <tr>
-                                    <td colspan="7" class="text-center py-4 text-gold">
+                                    <td colspan="8" class="text-center py-4 text-gold">
                                         <i class="fa-solid fa-spinner fa-spin me-2"></i> Đang tải dữ liệu mô hình EOQ &amp; ROP...
                                     </td>
                                 </tr>
@@ -230,7 +231,7 @@
         function loadEoqData() {
             const tbody = document.getElementById('eoqTableBody');
             if (!tbody) return;
-            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-gold"><i class="fa-solid fa-spinner fa-spin me-2"></i> Đang tính toán định mức dự trữ tối ưu...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-gold"><i class="fa-solid fa-spinner fa-spin me-2"></i> Đang tính toán định mức dự trữ tối ưu...</td></tr>';
 
             fetch('${pageContext.request.contextPath}/admin/inventory/optimization', { credentials: 'include' })
                 .then(res => {
@@ -248,25 +249,26 @@
                             const tr = document.createElement('tr');
                             const unit = escInvHtml(item.unit);
                             tr.innerHTML =
+                                '<td><span class="badge bg-dark-roast border border-gold-subtle text-gold small">' + escInvHtml(item.storeName || 'Hệ thống') + '</span></td>' +
                                 '<td>' +
-                                    '<strong class="text-primary">' + escInvHtml(item.ingredientName) + '</strong>' +
+                                    '<strong class="text-primary d-block">' + escInvHtml(item.ingredientName) + '</strong>' +
                                     '<small class="text-secondary d-block font-monospace">' + escInvHtml(item.sku) + '</small>' +
                                 '</td>' +
-                                '<td><span class="fw-bold text-primary">' + escInvHtml(item.currentStock) + ' ' + unit + '</span></td>' +
-                                '<td><span class="badge bg-gold text-dark font-accent fw-bold fs-6">' + escInvHtml(item.eoqOptimalBatch) + ' ' + unit + '</span></td>' +
-                                '<td><span class="text-gold fw-bold">' + escInvHtml(item.reorderPoint) + ' ' + unit + '</span></td>' +
-                                '<td><span class="text-secondary">' + escInvHtml(item.safetyStock) + ' ' + unit + '</span></td>' +
-                                '<td><span class="badge ' + badgeClass + ' font-accent">' + escInvHtml(item.daysOfInventoryLeft) + ' ngày</span></td>' +
-                                '<td><small class="text-secondary d-block" style="font-size:0.8rem; line-height:1.4;">' + escInvHtml(item.actionRecommendation) + '</small></td>';
+                                '<td class="text-nowrap"><span class="fw-bold text-primary">' + escInvHtml(item.currentStock) + ' ' + unit + '</span></td>' +
+                                '<td class="text-nowrap"><span class="badge bg-gold text-dark font-accent fw-bold">' + escInvHtml(item.eoqOptimalBatch) + ' ' + unit + '</span></td>' +
+                                '<td class="text-nowrap"><span class="text-gold fw-bold">' + escInvHtml(item.reorderPoint) + ' ' + unit + '</span></td>' +
+                                '<td class="text-nowrap"><span class="text-secondary">' + escInvHtml(item.safetyStock) + ' ' + unit + '</span></td>' +
+                                '<td class="text-nowrap"><span class="badge ' + badgeClass + ' font-accent">' + escInvHtml(item.daysOfInventoryLeft) + ' ngày</span></td>' +
+                                '<td><small class="text-secondary d-block" style="font-size:0.78rem; line-height:1.4; min-width: 180px;">' + escInvHtml(item.actionRecommendation) + '</small></td>';
                             tbody.appendChild(tr);
                         });
                     } else {
-                        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-3">Chưa có dữ liệu tồn kho để phân tích</td></tr>';
+                        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-secondary py-3">Chưa có dữ liệu tồn kho để phân tích</td></tr>';
                     }
                 })
                 .catch(err => {
                     console.error('Lỗi tải dữ liệu EOQ:', err);
-                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-3">Không thể kết nối đến API phân tích tồn kho</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Không thể kết nối đến API phân tích tồn kho</td></tr>';
                 });
         }
 

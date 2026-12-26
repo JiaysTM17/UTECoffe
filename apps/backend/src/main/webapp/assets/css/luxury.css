@@ -1970,20 +1970,39 @@ html, body, .hero-luxury, main, footer {
 }
 
 @media (max-width: 575.98px) {
+    .hero-luxury .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        overflow-x: clip;
+    }
+    .hero-luxury .row {
+        --bs-gutter-x: 1rem;
+        margin-left: 0;
+        margin-right: 0;
+    }
+    .hero-luxury .d-inline-flex {
+        max-width: 100%;
+        flex-wrap: wrap;
+        white-space: normal;
+    }
     .cart-container-compact {
         padding-left: 0.75rem;
         padding-right: 0.75rem;
     }
+    .table-cart-compact {
+        width: 100%;
+        table-layout: auto;
+    }
     .table-cart-compact th,
     .table-cart-compact td {
-        padding: 0.55rem 0.35rem !important;
-        font-size: 0.82rem;
+        padding: 0.45rem 0.25rem !important;
+        font-size: 0.78rem;
     }
     .table-cart-compact .input-group {
-        width: 82px !important;
+        width: 74px !important;
     }
     .table-cart-compact .cart-product-title {
-        font-size: 0.86rem;
+        font-size: 0.84rem;
     }
 }
 

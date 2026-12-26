@@ -28,15 +28,18 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    @org.springframework.cache.annotation.Cacheable(value = "catalog_products", key = "'available'")
+    @org.springframework.cache.annotation.Cacheable(value = "catalog_products", key = "'available'", unless = "#result == null || #result.isEmpty()")
     public List<Product> getAllAvailable() {
-        List<Product> list = productRepository.findByIsAvailableTrue();
+        List<Product> list = productRepository.findAvailableWithCategory();
+        if (list == null || list.isEmpty()) {
+            list = productRepository.findByIsAvailableTrue();
+        }
         return list != null ? list : Collections.emptyList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    @org.springframework.cache.annotation.Cacheable(value = "catalog_featured", key = "'featured'")
+    @org.springframework.cache.annotation.Cacheable(value = "catalog_featured", key = "'featured'", unless = "#result == null || #result.isEmpty()")
     public List<Product> getFeaturedProducts() {
         List<Product> list = productRepository.findByIsFeaturedTrueAndIsAvailableTrue();
         return list != null ? list : Collections.emptyList();
@@ -44,13 +47,40 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    @org.springframework.cache.annotation.Cacheable(value = "catalog_products_by_cat", key = "#categoryId", condition = "#categoryId != null && #categoryId > 0")
+    @org.springframework.cache.annotation.Cacheable(value = "catalog_products_by_cat", key = "#categoryId", condition = "#categoryId != null && #categoryId > 0", unless = "#result == null || #result.isEmpty()")
     public List<Product> getProductsByCategory(Long categoryId) {
         if (categoryId == null || categoryId <= 0) {
             return Collections.emptyList();
         }
         List<Product> list = productRepository.findByCategoryIdAndIsAvailableTrue(categoryId);
-        return list != null ? list : Collections.emptyList();
+        if (list == null || list.isEmpty()) {
+            List<Product> all = getAllAvailable();
+            if (all != null) {
+                return all.stream()
+                        .filter(p -> p != null && p.getCategory() != null && categoryId.equals(p.getCategory().getId()))
+                        .toList();
+            }
+            return Collections.emptyList();
+        }
+        return list;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Product findBySlugStrict(String slug) {
+        if (slug == null || slug.trim().isEmpty()) {
+            return null;
+        }
+        String clean = slug.trim().toLowerCase(Locale.ROOT);
+        Optional<Product> opt = productRepository.findBySlug(clean);
+        if (opt.isPresent()) return opt.get();
+
+        String hyphenated = clean.replaceAll("\\s+", "-");
+        opt = productRepository.findBySlug(hyphenated);
+        if (opt.isPresent()) return opt.get();
+
+        String unacc = removeAccents(hyphenated);
+        return productRepository.findBySlug(unacc).orElse(null);
     }
 
     @Override
@@ -100,7 +130,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    @org.springframework.cache.annotation.Cacheable(value = "catalog_categories", key = "'active'")
+    @org.springframework.cache.annotation.Cacheable(value = "catalog_categories", key = "'active'", unless = "#result == null || #result.isEmpty()")
     public List<Category> getAllCategories() {
         List<Category> list = categoryRepository.findByIsActiveTrueOrderByDisplayOrderAsc();
         return list != null ? list : Collections.emptyList();

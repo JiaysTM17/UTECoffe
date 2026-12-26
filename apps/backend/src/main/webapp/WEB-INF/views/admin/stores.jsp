@@ -119,7 +119,7 @@
                         <tbody>
                             <c:forEach var="res" items="${reservations}">
                                 <tr id="res-row-${res.id}">
-                                    <td class="font-accent fw-bold text-gold">#RES-${res.id}</td>
+                                    <td class="font-monospace fw-bold text-gold">#${res.reservationCode}</td>
                                     <td>
                                         <div class="fw-bold text-primary">${res.user != null ? res.user.fullName : 'Khách vãng lai'}</div>
                                         <small class="text-secondary">${res.user != null ? res.user.phoneNumber : ''}</small>
@@ -127,10 +127,13 @@
                                     <td><span class="badge bg-dark-roast border border-secondary text-primary">${res.store.name}</span></td>
                                     <td><span class="fw-bold text-gold">${res.guestCount} Khách</span></td>
                                     <td>
-                                        <div class="small text-primary">${res.reservationTime}</div>
+                                        <div class="small text-primary font-monospace">${not empty res.formattedReservationTime ? res.formattedReservationTime : res.reservationTime}</div>
                                     </td>
                                     <td>
-                                        <small class="text-secondary">${not empty res.note ? res.note : 'Tiêu chuẩn quầy'}</small>
+                                        <span class="badge bg-espresso border border-gold-subtle text-gold small">${res.assignedZoneName}</span>
+                                        <c:if test="${not empty res.note}">
+                                            <small class="text-secondary d-block mt-1">${res.note}</small>
+                                        </c:if>
                                     </td>
                                     <td>
                                         <span class="badge ${res.status == 'CONFIRMED' ? 'bg-success' : (res.status == 'COMPLETED' ? 'bg-primary' : (res.status == 'CANCELLED' ? 'bg-danger' : 'bg-warning text-dark'))} px-2 py-1" id="res-status-badge-${res.id}">

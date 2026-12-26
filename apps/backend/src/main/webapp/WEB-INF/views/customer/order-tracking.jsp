@@ -39,9 +39,18 @@
                 <div class="text-md-end d-flex flex-column align-items-md-end gap-2">
                     <div>
                         <span class="text-secondary d-block" style="font-size: 0.75rem;" data-i18n="track.eta_label">Dự kiến hoàn tất trong:</span>
-                        <span class="badge bg-espresso border border-gold text-gold px-3 py-1 rounded-pill font-monospace" style="font-size: 0.82rem;" id="estimatedTimeBadge">
-                            <i class="fa-regular fa-clock me-1"></i> <span data-i18n="track.eta_val">${order.orderType == 'TAKE_AWAY' ? '~10 - 15 Phút' : '~15 - 25 Phút'}</span>
-                        </span>
+                        <c:choose>
+                            <c:when test="${order.status == 'CANCELLED'}">
+                                <span class="badge bg-danger-subtle border border-danger text-danger px-3 py-1 rounded-pill font-monospace" style="font-size: 0.82rem;" id="estimatedTimeBadge">
+                                    <i class="fa-solid fa-ban me-1"></i> Đơn Đã Hủy
+                                </span>
+                            </c:when>
+                            <c:otherwise>
+                                <span class="badge bg-espresso border border-gold text-gold px-3 py-1 rounded-pill font-monospace" style="font-size: 0.82rem;" id="estimatedTimeBadge">
+                                    <i class="fa-regular fa-clock me-1"></i> <span data-i18n="track.eta_val">${order.orderType == 'TAKE_AWAY' ? '~10 - 15 Phút' : '~15 - 25 Phút'}</span>
+                                </span>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                     <c:if test="${order.status == 'PENDING'}">
                         <button type="button" id="cancelOrderBtn" class="btn btn-outline-danger btn-sm rounded-pill px-3 font-accent" style="font-size: 0.76rem;" onclick="cancelTrackingOrder('${order.orderCode}')">
@@ -80,10 +89,10 @@
                         <div class="step-circle mx-auto mb-2">
                             <i class="fa-solid ${order.orderType == 'DELIVERY' ? 'fa-motorcycle' : 'fa-bell-concierge'}"></i>
                         </div>
-                        <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="track.step3">
+                        <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="${order.orderType == 'DELIVERY' ? 'track.step3' : 'track.step3_pickup'}">
                             ${order.orderType == 'DELIVERY' ? 'Giao Hàng' : 'Sẵn Sàng'}
                         </div>
-                        <div class="step-sub text-secondary d-none d-md-block" style="font-size: 0.72rem;" data-i18n="track.step3_sub">
+                        <div class="step-sub text-secondary d-none d-md-block" style="font-size: 0.72rem;" data-i18n="${order.orderType == 'DELIVERY' ? 'track.step3_sub' : 'track.step3_pickup_sub'}">
                             ${order.orderType == 'DELIVERY' ? 'Đang trên đường tới' : 'Chờ nhận tại quầy'}
                         </div>
                     </div>
@@ -94,7 +103,7 @@
                             <i class="fa-solid fa-champagne-glasses"></i>
                         </div>
                         <div class="step-label fw-bold font-accent text-secondary" style="font-size: 0.82rem;" data-i18n="track.step4">Thưởng Thức</div>
-                        <div class="step-sub text-secondary d-none d-md-block" style="font-size: 0.72rem;" data-i18n="track.step4_sub">
+                        <div class="step-sub text-secondary d-none d-md-block" style="font-size: 0.72rem;" data-i18n="${order.orderType == 'DELIVERY' ? 'track.step4_sub' : 'track.step4_pickup_sub'}">
                             ${order.orderType == 'DELIVERY' ? 'Giao thành công' : 'Hoàn tất tại quán'}
                         </div>
                     </div>
@@ -109,7 +118,14 @@
                 <div class="flex-grow-1">
                     <div class="fw-bold text-primary" style="font-size: 0.82rem;" id="statusMessageHeader" data-i18n="track.barista_note">Thông điệp từ quầy Barista:</div>
                     <div class="text-secondary" style="font-size: 0.78rem;" id="statusDescText">
-                        Đơn hàng #${order.orderCode} đã được chuyển tới máy in hóa đơn quầy Barista chi nhánh ${order.store.name}.
+                        <c:choose>
+                            <c:when test="${order.status == 'CANCELLED'}">
+                                Đơn hàng #${order.orderCode} đã được hủy thành công.
+                            </c:when>
+                            <c:otherwise>
+                                Đơn hàng #${order.orderCode} đã được chuyển tới máy in hóa đơn quầy Barista chi nhánh ${order.store.name}.
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                 </div>
             </div>
@@ -142,6 +158,20 @@
                                             <small class="text-gold d-block" style="font-size: 0.72rem;">
                                                 Size: ${not empty item.productSize ? item.productSize.name : 'M'} • ${not empty item.sugarLevel ? item.sugarLevel : 100}% Đường • ${not empty item.iceLevel ? item.iceLevel : 100}% Đá
                                             </small>
+                                            <c:if test="${not empty item.toppings}">
+                                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                                    <c:forEach var="oit" items="${item.toppings}">
+                                                        <span class="badge bg-espresso border border-gold-subtle text-gold" style="font-size: 0.68rem;">
+                                                            + ${oit.topping != null ? oit.topping.name : 'Topping'}
+                                                        </span>
+                                                    </c:forEach>
+                                                </div>
+                                            </c:if>
+                                            <c:if test="${not empty item.note}">
+                                                <small class="text-secondary d-block mt-1" style="font-size: 0.7rem;">
+                                                    <i class="fa-regular fa-note-sticky text-gold me-1"></i>${item.note}
+                                                </small>
+                                            </c:if>
                                         </td>
                                         <td class="text-center font-monospace fw-bold" style="font-size: 0.85rem;">${item.quantity}</td>
                                         <td class="text-end fw-bold text-gold font-monospace" style="font-size: 0.85rem;">

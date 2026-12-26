@@ -277,17 +277,26 @@
 
             const cards = Array.from(productGrid.querySelectorAll('.product-card-col'));
 
-            // 1. Standard Live Filter & Sort
+            // 1. Standard Live Filter & Sort (Vietnamese Accent-Insensitive)
+            function foldVi(str) {
+                return String(str || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/đ/g, 'd')
+                    .replace(/Đ/g, 'D')
+                    .toLowerCase();
+            }
+
             function filterAndSort() {
-                const query = searchInput.value.trim().toLowerCase();
+                const query = foldVi(searchInput.value.trim());
                 if (clearSearchBtn) {
                     clearSearchBtn.style.display = query ? 'block' : 'none';
                 }
 
                 let visibleCount = 0;
                 cards.forEach(card => {
-                    const name = card.getAttribute('data-name') || '';
-                    const desc = card.getAttribute('data-desc') || '';
+                    const name = foldVi(card.getAttribute('data-name') || '');
+                    const desc = foldVi(card.getAttribute('data-desc') || '');
                     const matchesQuery = !query || name.includes(query) || desc.includes(query);
 
                     if (matchesQuery) {
@@ -352,9 +361,8 @@
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     clearTimeout(debounceTimer);
-                    if (fuzzyBox) fuzzyBox.classList.add('d-none');
                     filterAndSort();
-                    if (productGrid) {
+                    if (productGrid && !productGrid.classList.contains('d-none')) {
                         productGrid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     }
                 }

@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     
     <!-- UTECoffe Luxury Design System -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q2">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q3">
     
     <!-- Instant Theme Detection Script (Prevents Flickering) -->
     <script>
@@ -63,12 +63,12 @@
                 <i class="fa-solid fa-location-dot text-gold"></i>
                 <span data-i18n="topbar.location">Flagship: 01 Võ Văn Ngân, TP. Thủ Đức, TP.HCM</span>
             </div>
-            <div class="mx-auto text-center top-bar-promo text-nowrap px-2">
+            <div class="mx-auto text-center top-bar-promo px-2">
                 <i class="fa-solid fa-gem text-gold me-1"></i>
                 <span class="top-bar-promo-text" data-i18n="topbar.promo">Ưu đãi 20% đơn đầu tiên • Freeship toàn quốc từ 150.000₫</span>
             </div>
             <div class="d-none d-md-flex align-items-center gap-3 top-bar-right flex-shrink-0 text-nowrap">
-                <span class="text-secondary"><i class="fa-regular fa-clock text-gold me-1"></i><span data-i18n="topbar.hours">07:00 - 22:30</span></span>
+                <span class="text-secondary"><i class="fa-regular fa-clock text-gold me-1"></i><span data-i18n="topbar.hours">06:30 - 23:00</span></span>
                 <span class="opacity-50">|</span>
                 <a href="tel:19002026" class="top-bar-hotline"><i class="fa-solid fa-phone text-gold me-1"></i>1900 2026</a>
             </div>
@@ -76,21 +76,21 @@
     </div>
 
     <!-- Glassmorphism Sticky Navbar -->
-    <nav class="navbar navbar-expand-xl navbar-luxury sticky-top">
-        <div class="container-fluid px-3 px-xl-5 d-flex align-items-center justify-content-between flex-nowrap" style="max-width: 1720px; margin: 0 auto;">
+    <nav class="navbar navbar-expand-lg navbar-luxury sticky-top">
+        <div class="container-fluid px-3 px-xl-5 d-flex flex-wrap flex-lg-nowrap align-items-center justify-content-between" style="max-width: 1720px; margin: 0 auto;">
             <!-- Brand Logo (Official Vector SVG Transparent) -->
             <a class="navbar-brand py-0 me-3 me-xxl-4 flex-shrink-0" href="${pageContext.request.contextPath}/">
                 <img id="navbarLogo" src="${pageContext.request.contextPath}/assets/images/logo_dark.svg" alt="UTECOFFE Specialty Roastery" height="48" class="brand-logo-img d-inline-block align-text-top">
             </a>
 
             <!-- Mobile Toggle -->
-            <button class="navbar-toggler border-gold text-gold p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-label="Toggle navigation">
+            <button class="navbar-toggler border-gold text-gold p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
                 <i class="fa-solid fa-bars-staggered fa-lg"></i>
             </button>
 
             <!-- Nav Items -->
             <div class="collapse navbar-collapse" id="navbarContent">
-                <ul class="navbar-nav me-auto mb-2 mb-xl-0 flex-row flex-nowrap align-items-center gap-1 gap-xxl-2">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 flex-column flex-lg-row flex-lg-nowrap align-items-lg-center gap-1 gap-xxl-2">
                     <li class="nav-item">
                         <a class="nav-link nav-link-luxury text-nowrap" data-i18n="nav.home" href="${pageContext.request.contextPath}/">Trang Chủ</a>
                     </li>
@@ -201,10 +201,10 @@
                         UTECOFFE là thương hiệu chuỗi cà phê &amp; trà đặc sản thượng hạng. Chúng tôi tận tâm tuyển chọn từng mẻ quả chín mọng từ độ cao 1.600m Cầu Đất, kết hợp kỹ thuật rang mộc thủ công để mang đến trải nghiệm hương vị đỉnh cao.
                     </p>
                     <div class="d-flex gap-2 mt-3">
-                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh Facebook Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Facebook UTECoffe"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh Instagram Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Instagram UTECoffe"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh TikTok Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="TikTok UTECoffe"><i class="fa-brands fa-tiktok"></i></a>
-                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh YouTube Roastery')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="YouTube UTECoffe"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh Facebook Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Facebook UTECoffe" aria-label="Facebook UTECoffe"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh Instagram Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Instagram UTECoffe" aria-label="Instagram UTECoffe"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh TikTok Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="TikTok UTECoffe" aria-label="TikTok UTECoffe"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh YouTube Roastery')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="YouTube UTECoffe" aria-label="YouTube UTECoffe"><i class="fa-brands fa-youtube"></i></a>
                     </div>
                 </div>
 
@@ -212,8 +212,8 @@
                 <div class="col-lg-2 col-md-6 col-6">
                     <h6 class="text-gold font-serif fw-bold mb-3" data-i18n="footer.explore">Khám Phá</h6>
                     <ul class="list-unstyled">
-                        <li><a href="${pageContext.request.contextPath}/menu?categoryId=1" class="footer-link" data-i18n="footer.link_coffee">Cà Phê Đặc Sản</a></li>
-                        <li><a href="${pageContext.request.contextPath}/menu?categoryId=2" class="footer-link" data-i18n="footer.link_tea">Trà Thủ Công</a></li>
+                        <li><a href="${pageContext.request.contextPath}/menu?category=ca-phe-dac-san" class="footer-link" data-i18n="footer.link_coffee">Cà Phê Đặc Sản</a></li>
+                        <li><a href="${pageContext.request.contextPath}/menu?category=tra-thuong-hang" class="footer-link" data-i18n="footer.link_tea">Trà Thủ Công</a></li>
                         <li><a href="${pageContext.request.contextPath}/menu?search=Cold+Brew" class="footer-link" data-i18n="footer.link_coldbrew">Cold Brew Ủ Lạnh</a></li>
                         <li><a href="${pageContext.request.contextPath}/story" class="footer-link" data-i18n="footer.link_roast">Nghệ Thuật Rang Mộc</a></li>
                         <li><a href="${pageContext.request.contextPath}/reservation" class="footer-link" data-i18n="footer.link_reserve">Đặt Bàn Thưởng Thức</a></li>
@@ -298,7 +298,7 @@
 
     <!-- Bootstrap 5 JS Bundle & UTECoffe Luxury Interaction Engine -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="${pageContext.request.contextPath}/assets/js/luxury.js?v=20261226q1"></script>
+    <script src="${pageContext.request.contextPath}/assets/js/luxury.js?v=20261226q2"></script>
     <script>
         function showUnderDevelopment(featureName, customMessage) {
             const isEn = (localStorage.getItem('utecoffe_lang') === 'en');

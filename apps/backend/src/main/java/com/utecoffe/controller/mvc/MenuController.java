@@ -47,11 +47,24 @@ public class MenuController {
     }
 
     @GetMapping
-    public String menu(@RequestParam(name = "categoryId", required = false) Long categoryId, Model model) {
-        model.addAttribute("categories", productService.getAllCategories());
-        if (categoryId != null) {
-            model.addAttribute("products", productService.getProductsByCategory(categoryId));
-            model.addAttribute("selectedCategoryId", categoryId);
+    public String menu(
+            @RequestParam(name = "categoryId", required = false) Long categoryId,
+            @RequestParam(name = "category", required = false) String categorySlug,
+            Model model) {
+        var categories = productService.getAllCategories();
+        model.addAttribute("categories", categories);
+        Long resolvedCatId = categoryId;
+        if (resolvedCatId == null && categorySlug != null && !categorySlug.isBlank() && categories != null) {
+            String cleanSlug = categorySlug.trim().toLowerCase();
+            resolvedCatId = categories.stream()
+                    .filter(c -> c != null && c.getSlug() != null && c.getSlug().trim().toLowerCase().equals(cleanSlug))
+                    .map(com.utecoffe.entity.Category::getId)
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (resolvedCatId != null) {
+            model.addAttribute("products", productService.getProductsByCategory(resolvedCatId));
+            model.addAttribute("selectedCategoryId", resolvedCatId);
         } else {
             model.addAttribute("products", productService.getAllAvailable());
         }
@@ -59,11 +72,17 @@ public class MenuController {
     }
 
     @GetMapping("/{slug}")
-    public String productDetail(@PathVariable("slug") String slug, Model model) {
+    public String productDetail(
+            @PathVariable("slug") String slug,
+            jakarta.servlet.http.HttpServletResponse response,
+            Model model) {
         try {
-            Product product = productService.getProductBySlug(slug);
+            Product product = productService.findBySlugStrict(slug);
             if (product == null) {
-                return "redirect:/menu";
+                response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
+                model.addAttribute("errorCode", 404);
+                model.addAttribute("errorMessage", "Thức uống bạn tìm kiếm không tồn tại hoặc đã ngừng phục vụ.");
+                return "error/404";
             }
             model.addAttribute("product", product);
             try {

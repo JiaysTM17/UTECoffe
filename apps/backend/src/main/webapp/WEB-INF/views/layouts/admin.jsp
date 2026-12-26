@@ -17,7 +17,7 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q2">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q3">
     
     <!-- Instant Theme Detection Script -->
     <script>
@@ -39,6 +39,28 @@
             position: sticky;
             top: 0;
             z-index: 1030;
+            transition: transform 0.25s ease;
+        }
+        .admin-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 1025;
+        }
+        @media (max-width: 991.98px) {
+            .admin-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                transform: translateX(-100%);
+            }
+            body.admin-sidebar-open .admin-sidebar {
+                transform: translateX(0);
+            }
+            body.admin-sidebar-open .admin-sidebar-backdrop {
+                display: block;
+            }
         }
         .admin-nav-link {
             position: relative;
@@ -169,9 +191,6 @@
                 <a href="${pageContext.request.contextPath}/actuator/health" target="_blank" class="admin-nav-link text-success">
                     <i class="fa-solid fa-heart-pulse text-success"></i> Health Probes
                 </a>
-                <a href="${pageContext.request.contextPath}/barista/kds" target="_blank" class="admin-nav-link text-warning">
-                    <i class="fa-solid fa-display text-warning"></i> Chuyển sang KDS
-                </a>
             </nav>
 
             <div class="p-2.5 border-top border-secondary border-opacity-25">
@@ -186,14 +205,20 @@
                 </form>
             </div>
         </aside>
+        <div class="admin-sidebar-backdrop" onclick="document.body.classList.remove('admin-sidebar-open')"></div>
 
         <!-- Main Workspace -->
         <div class="flex-grow-1 d-flex flex-column min-vh-100" style="min-width: 0; max-width: 100%; overflow-x: clip;">
             <!-- Top Sticky Header -->
-            <header class="py-2.5 px-3 px-lg-4 border-bottom border-gold d-flex justify-content-between align-items-center bg-espresso sticky-top" style="z-index: 1020;">
-                <div>
-                    <h5 class="mb-0 fw-semibold text-primary" style="font-family: var(--font-sans); font-size: 1.05rem; letter-spacing: -0.01em;"><sitemesh:write property='title'/></h5>
-                    <small class="text-secondary" style="font-size: 0.75rem;">Hệ thống quản trị chuỗi cà phê đặc sản UTECoffe</small>
+            <header class="py-2.5 px-3 px-lg-4 border-bottom border-gold d-flex justify-content-between align-items-center bg-espresso sticky-top gap-2" style="z-index: 1020;">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <button type="button" class="btn btn-outline-gold btn-sm d-lg-none flex-shrink-0" aria-label="Mở menu quản trị" onclick="document.body.classList.toggle('admin-sidebar-open')">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h5 class="mb-0 fw-semibold text-primary text-truncate" style="font-family: var(--font-sans); font-size: 1.05rem; letter-spacing: -0.01em;"><sitemesh:write property='title'/></h5>
+                        <small class="text-secondary d-none d-sm-block" style="font-size: 0.75rem;">Hệ thống quản trị chuỗi cà phê đặc sản UTECoffe</small>
+                    </div>
                 </div>
                 <div class="d-flex align-items-center gap-2.5 flex-shrink-0">
                     <span class="badge bg-dark-roast border border-gold-subtle text-gold py-1.5 px-2.5 text-nowrap font-sans" style="font-size: 0.75rem; border-radius: 9999px;">

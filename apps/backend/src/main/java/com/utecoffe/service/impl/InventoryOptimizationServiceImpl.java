@@ -51,7 +51,7 @@ public class InventoryOptimizationServiceImpl implements InventoryOptimizationSe
             for (Ingredient ing : ingredients) {
                 if (ing == null) continue;
                 BigDecimal minTh = ing.getMinThreshold() != null ? ing.getMinThreshold() : BigDecimal.valueOf(1000);
-                dtoList.add(calculateForIngredient(ing, minTh, minTh.multiply(BigDecimal.valueOf(1.5))));
+                dtoList.add(calculateForIngredient("Toàn hệ thống", ing, minTh, minTh.multiply(BigDecimal.valueOf(1.5))));
             }
             return dtoList;
         }
@@ -60,13 +60,16 @@ public class InventoryOptimizationServiceImpl implements InventoryOptimizationSe
         for (StoreInventory inv : inventories) {
             if (inv == null || inv.getIngredient() == null) continue;
             Ingredient ing = inv.getIngredient();
-            results.add(calculateForIngredient(ing, inv.getSafetyStock(), inv.getCurrentStock()));
+            String branchName = inv.getStore() != null && inv.getStore().getName() != null
+                    ? inv.getStore().getName()
+                    : "Chi nhánh #" + (storeId != null ? storeId : 1);
+            results.add(calculateForIngredient(branchName, ing, inv.getSafetyStock(), inv.getCurrentStock()));
         }
 
         return results;
     }
 
-    private InventoryOptimizationDto calculateForIngredient(Ingredient ing, BigDecimal configuredSafetyStock, BigDecimal currentStock) {
+    private InventoryOptimizationDto calculateForIngredient(String storeName, Ingredient ing, BigDecimal configuredSafetyStock, BigDecimal currentStock) {
         double cost = ing.getCurrentCostPrice() != null ? ing.getCurrentCostPrice().doubleValue() : 50000.0;
         if (cost <= 0) cost = 50000.0;
 
@@ -109,6 +112,7 @@ public class InventoryOptimizationServiceImpl implements InventoryOptimizationSe
         }
 
         return InventoryOptimizationDto.builder()
+                .storeName(storeName)
                 .ingredientId(ing.getId())
                 .ingredientName(ing.getName())
                 .sku(ing.getSku())

@@ -3,6 +3,7 @@ package com.utecoffe;
 import com.utecoffe.controller.mvc.AdminDashboardController;
 import com.utecoffe.controller.mvc.CartController;
 import com.utecoffe.controller.mvc.CustomErrorController;
+import com.utecoffe.controller.mvc.MenuController;
 import com.utecoffe.controller.mvc.ProfileMvcController;
 import com.utecoffe.controller.mvc.StoreMvcController;
 import com.utecoffe.dto.cart.CartViewDto;
@@ -192,6 +193,7 @@ class QaPassRegressionTest {
                 .storeTable(tb)
                 .reservationTime(LocalDateTime.of(2026, 12, 30, 19, 30))
                 .guestCount(4)
+                .note("Khách: Nguyen An | SĐT: 0901234567 | Khu vực: VIP")
                 .status(ReservationStatus.CONFIRMED)
                 .createdAt(LocalDateTime.of(2026, 12, 26, 10, 0))
                 .build();
@@ -211,6 +213,7 @@ class QaPassRegressionTest {
         assertSame(res, model.getAttribute("confirmedReservation"));
         assertEquals("VIP-03", model.getAttribute("tableNumber"));
         assertEquals("UTECoffe Flagship Thu Duc", model.getAttribute("storeName"));
+        assertEquals("Nguyen An", model.getAttribute("customerName"));
     }
 
     @Test
@@ -274,5 +277,55 @@ class QaPassRegressionTest {
 
         ProfileMvcController profile = new ProfileMvcController();
         assertEquals("redirect:/profile", profile.redirectProfileUpdate());
+    }
+
+    @Test
+    @DisplayName("Order tracking and KDS hydrate item toppings and Menu returns 404 for unknown slug")
+    void testOrderToppingsHydratedAndStrictMenu404() {
+        OrderServiceImpl orderService = new OrderServiceImpl();
+        OrderRepository orderRepo = mock(OrderRepository.class);
+        OrderItemRepository itemRepo = mock(OrderItemRepository.class);
+        OrderItemToppingRepository oitRepo = mock(OrderItemToppingRepository.class);
+        PaymentRepository paymentRepo = mock(PaymentRepository.class);
+
+        ReflectionTestUtils.setField(orderService, "orderRepository", orderRepo);
+        ReflectionTestUtils.setField(orderService, "orderItemRepository", itemRepo);
+        ReflectionTestUtils.setField(orderService, "orderItemToppingRepository", oitRepo);
+        ReflectionTestUtils.setField(orderService, "paymentRepository", paymentRepo);
+
+        Order ord = Order.builder().id(10L).orderCode("UTE-HYD-10").status(OrderStatus.PENDING).build();
+        OrderItem oi = OrderItem.builder().id(20L).order(ord).quantity(1).build();
+        Topping oat = Topping.builder().id(30L).name("Sữa Yến Mạch Oatly").price(BigDecimal.valueOf(12000)).build();
+        OrderItemTopping oit = OrderItemTopping.builder().id(40L).orderItem(oi).topping(oat).quantity(1).build();
+
+        when(orderRepo.findByOrderCode("UTE-HYD-10")).thenReturn(Optional.of(ord));
+        when(itemRepo.findByOrderId(10L)).thenReturn(List.of(oi));
+        when(oitRepo.findByOrderItemIdInWithTopping(List.of(20L))).thenReturn(List.of(oit));
+        when(paymentRepo.findByOrderId(10L)).thenReturn(Optional.empty());
+
+        Order fetched = orderService.getOrderByCode("UTE-HYD-10");
+        assertNotNull(fetched.getItems());
+        assertEquals(1, fetched.getItems().size());
+        assertEquals(1, fetched.getItems().get(0).getToppings().size());
+        assertEquals("Sữa Yến Mạch Oatly", fetched.getItems().get(0).getToppings().get(0).getTopping().getName());
+
+        MenuController menuCtrl = new MenuController();
+        ProductService prodSvc = mock(ProductService.class);
+        ReflectionTestUtils.setField(menuCtrl, "productService", prodSvc);
+        when(prodSvc.findBySlugStrict("non-existent-slug-999")).thenReturn(null);
+
+        MockHttpServletResponse resp = new MockHttpServletResponse();
+        ExtendedModelMap model = new ExtendedModelMap();
+        String view = menuCtrl.productDetail("non-existent-slug-999", resp, model);
+        assertEquals("error/404", view);
+        assertEquals(404, resp.getStatus());
+
+        Category catCoffee = Category.builder().id(1L).name("Ca Phe").slug("ca-phe-dac-san").isActive(true).build();
+        when(prodSvc.getAllCategories()).thenReturn(List.of(catCoffee));
+        when(prodSvc.getProductsByCategory(1L)).thenReturn(List.of(Product.builder().id(9L).name("Espresso").category(catCoffee).build()));
+        ExtendedModelMap menuModel = new ExtendedModelMap();
+        String menuView = menuCtrl.menu(null, "ca-phe-dac-san", menuModel);
+        assertEquals("customer/menu", menuView);
+        assertEquals(1L, menuModel.getAttribute("selectedCategoryId"));
     }
 }

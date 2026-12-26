@@ -50,6 +50,10 @@ public class OrderItem {
     @Builder.Default
     private Integer iceLevel = 100;
 
+    @Transient
+    @Builder.Default
+    private java.util.List<OrderItemTopping> toppings = new java.util.ArrayList<>();
+
     public Integer getSugarLevel() {
         return sugarLevel != null ? sugarLevel : 100;
     }

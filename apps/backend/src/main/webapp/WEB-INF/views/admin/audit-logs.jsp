@@ -32,7 +32,7 @@
                 <tbody>
                     <c:forEach var="l" items="${logs}">
                         <tr>
-                            <td class="small text-secondary font-monospace">${l.timestamp}</td>
+                            <td class="small text-secondary font-monospace text-nowrap">${not empty l.formattedTimestamp ? l.formattedTimestamp : l.timestamp}</td>
                             <td><span class="badge bg-espresso border border-gold text-gold font-accent">${l.action}</span></td>
                             <td class="text-primary">${l.entityName}<c:if test="${not empty l.entityId}"> #${l.entityId}</c:if></td>
                             <td class="fw-bold text-primary">${l.user != null ? l.user.fullName : 'Hệ thống tự động'}</td>

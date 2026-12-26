@@ -33,7 +33,7 @@
 
                 <div class="mb-3">
                     <label class="form-label text-gold small fw-bold" data-i18n="reg.phone_label">Số Điện Thoại:</label>
-                    <input type="tel" name="phoneNumber" value="<c:out value='${registerForm.phoneNumber}'/>" class="form-control form-control-luxury" placeholder="0901234567" data-i18n-placeholder="res.placeholder_phone" required>
+                    <input type="tel" name="phoneNumber" value="<c:out value='${registerForm.phoneNumber}'/>" class="form-control form-control-luxury" placeholder="0901234567" data-i18n-placeholder="res.placeholder_phone" pattern="[0-9+\-\s()]{8,15}" minlength="8" maxlength="15" title="Số điện thoại hợp lệ từ 8 đến 15 chữ số" required>
                 </div>
 
                 <div class="mb-4">

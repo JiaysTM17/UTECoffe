@@ -394,8 +394,11 @@
             'track.step2_sub': 'Barista chiết xuất',
             'track.step3': 'Giao Hàng',
             'track.step3_sub': 'Đang trên đường tới',
+            'track.step3_pickup': 'Sẵn Sàng',
+            'track.step3_pickup_sub': 'Chờ nhận tại quầy',
             'track.step4': 'Thưởng Thức',
             'track.step4_sub': 'Giao thành công',
+            'track.step4_pickup_sub': 'Hoàn tất tại quán',
             'track.barista_note': 'Thông điệp từ quầy Barista:',
             'track.items_title': 'Chi Tiết Thức Uống Đã Đặt',
             'track.col_item': 'Thức Uống',
@@ -1026,8 +1029,11 @@
             'track.step2_sub': 'Barista extracting',
             'track.step3': 'Delivery',
             'track.step3_sub': 'En route to you',
+            'track.step3_pickup': 'Ready for Pickup',
+            'track.step3_pickup_sub': 'Waiting at counter',
             'track.step4': 'Enjoy',
             'track.step4_sub': 'Delivered successfully',
+            'track.step4_pickup_sub': 'Completed at counter',
             'track.barista_note': 'Message from Barista Counter:',
             'track.items_title': 'Ordered Drinks & Pastries',
             'track.col_item': 'Item',
@@ -1910,12 +1916,12 @@
         }
 
         function updateCounter(currentTime) {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
+            const elapsed = Math.max(0, currentTime - startTime);
+            const progress = Math.max(0, Math.min(elapsed / duration, 1));
 
             // Ease Out Cubic function: 1 - pow(1 - x, 3)
             const easeProgress = 1 - Math.pow(1 - progress, 3);
-            const currentValue = targetValue * easeProgress;
+            const currentValue = Math.max(0, targetValue * easeProgress);
 
             el.textContent = prefix + formatCounterVal(currentValue, false) + suffix;
 

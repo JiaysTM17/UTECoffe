@@ -182,7 +182,7 @@
                             </div>
                         </div>
                         <div class="row g-2">
-                            <div class="col-md-8">
+                            <div class="col-md-6">
                                 <label class="form-label small text-gold fw-bold">Món Thức Uống / Bánh *</label>
                                 <select name="productId" class="form-select form-control-luxury" required>
                                     <c:forEach var="p" items="${products}">
@@ -190,7 +190,15 @@
                                     </c:forEach>
                                 </select>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
+                                <label class="form-label small text-gold fw-bold">Kích Cỡ</label>
+                                <select name="size" class="form-select form-control-luxury">
+                                    <option value="S">Size S (Chuẩn)</option>
+                                    <option value="M">Size M</option>
+                                    <option value="L">Size L</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
                                 <label class="form-label small text-gold fw-bold">Số Lượng *</label>
                                 <input type="number" name="quantity" class="form-control form-control-luxury" min="1" max="50" value="1" required>
                             </div>

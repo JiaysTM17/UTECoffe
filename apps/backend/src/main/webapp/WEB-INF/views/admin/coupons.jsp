@@ -104,9 +104,10 @@
                             </td>
                             <td>
                                 <div class="small text-secondary mb-1">${c.usedCount != null ? c.usedCount : 0} / ${c.usageLimit != null ? c.usageLimit : '∞'} lượt</div>
-                                <c:set var="couponPct" value="${(c.usageLimit != null && c.usageLimit > 0 && c.usedCount != null) ? ((c.usedCount * 100) / c.usageLimit) : 0}"/>
-                                <div class="progress bg-dark" style="height: 5px; width: 90px;">
-                                    <div class="progress-bar bg-warning" style="width: ${couponPct > 100 ? 100 : couponPct}%;"></div>
+                                <c:set var="couponPct" value="${(c.usageLimit != null && c.usageLimit > 0 && c.usedCount != null) ? ((c.usedCount * 100.0) / c.usageLimit) : 0}"/>
+                                <fmt:formatNumber var="couponPctNum" value="${couponPct > 100 ? 100 : couponPct}" maxFractionDigits="1"/>
+                                <div class="progress" style="height: 6px; width: 92px; background: rgba(255,255,255,0.12); border-radius: 999px;">
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: ${couponPctNum}%; border-radius: 999px;"></div>
                                 </div>
                             </td>
                             <td>

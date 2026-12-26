@@ -44,4 +44,9 @@ public class LoyaltyTransaction {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
     }
+
+    public String getFormattedCreatedAt() {
+        if (this.createdAt == null) return "";
+        return this.createdAt.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy"));
+    }
 }

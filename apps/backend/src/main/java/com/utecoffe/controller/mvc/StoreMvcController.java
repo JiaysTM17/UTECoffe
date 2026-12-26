@@ -50,6 +50,17 @@ public class StoreMvcController {
                     model.addAttribute("assignedZoneName", res.getAssignedZoneName());
                     model.addAttribute("storeName", res.getStore() != null ? res.getStore().getName() : "UTECoffe Flagship");
                     model.addAttribute("formattedTime", res.getFormattedReservationTime());
+                    String parsedCustomerName = res.getUser() != null && res.getUser().getFullName() != null
+                            ? res.getUser().getFullName() : null;
+                    if ((parsedCustomerName == null || parsedCustomerName.isBlank()) && res.getNote() != null) {
+                        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Khách:\\s*([^|]+)").matcher(res.getNote());
+                        if (m.find()) {
+                            parsedCustomerName = m.group(1).trim();
+                        }
+                    }
+                    if (parsedCustomerName != null && !parsedCustomerName.isBlank()) {
+                        model.addAttribute("customerName", parsedCustomerName);
+                    }
                 }
             } catch (Exception ignored) {}
         }

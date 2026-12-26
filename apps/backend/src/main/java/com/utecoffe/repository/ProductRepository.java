@@ -12,7 +12,8 @@ import java.util.Optional;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findBySlug(String slug);
-    List<Product> findByCategoryIdAndIsAvailableTrue(Long categoryId);
+    @Query("SELECT p FROM Product p LEFT JOIN FETCH p.category WHERE p.category.id = :categoryId AND p.isAvailable = true")
+    List<Product> findByCategoryIdAndIsAvailableTrue(@Param("categoryId") Long categoryId);
     List<Product> findByIsFeaturedTrueAndIsAvailableTrue();
     List<Product> findByIsAvailableTrue();
 

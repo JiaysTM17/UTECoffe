@@ -41,7 +41,7 @@
             </sec:authorize>
             <form action="${pageContext.request.contextPath}/auth/logout" method="post" class="m-0">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-right-from-bracket me-1"></i> <span class="d-none d-sm-inline">Đăng xuất</span></button>
+                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket me-1"></i> <span class="d-none d-sm-inline">Đăng xuất</span></button>
             </form>
         </div>
     </header>

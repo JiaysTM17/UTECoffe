@@ -28,12 +28,12 @@
     <c:set var="nextTierText" value="Tích thêm 380 điểm để lên Hạng Bạc"/>
     <c:set var="badgeStyle" value="background: #cd7f32; color: #ffffff;"/>
     <c:set var="badgeIcon" value="fa-award"/>
-    <c:set var="badgeLabel" value="HẠNG ĐỒNG (BRONZE)"/>
+    <c:set var="badgeLabel" value="Hạng Đồng • Bronze"/>
 
     <c:if test="${tierName == 'SILVER'}">
         <c:set var="badgeStyle" value="background: #c0c0c0; color: #12100E;"/>
         <c:set var="badgeIcon" value="fa-medal"/>
-        <c:set var="badgeLabel" value="HẠNG BẠC (SILVER)"/>
+        <c:set var="badgeLabel" value="Hạng Bạc • Silver"/>
         <c:set var="progressPct" value="${((pts - 500) * 100) / 1000}"/>
         <c:set var="nextTierText" value="Tích thêm ${1500 - pts > 0 ? 1500 - pts : 0} điểm để lên Hạng Vàng VIP"/>
     </c:if>
@@ -41,7 +41,7 @@
     <c:if test="${tierName == 'GOLD'}">
         <c:set var="badgeStyle" value="background: #ffd700; color: #12100E;"/>
         <c:set var="badgeIcon" value="fa-gem"/>
-        <c:set var="badgeLabel" value="HẠNG VÀNG (GOLD VIP)"/>
+        <c:set var="badgeLabel" value="Hạng Vàng • Gold VIP"/>
         <c:set var="progressPct" value="${((pts - 1500) * 100) / 1500}"/>
         <c:set var="nextTierText" value="Tích thêm ${3000 - pts > 0 ? 3000 - pts : 0} điểm để lên Kim Cương"/>
     </c:if>
@@ -49,7 +49,7 @@
     <c:if test="${tierName == 'DIAMOND'}">
         <c:set var="badgeStyle" value="background: #b9f2ff; color: #12100E;"/>
         <c:set var="badgeIcon" value="fa-crown"/>
-        <c:set var="badgeLabel" value="KIM CƯƠNG (DIAMOND ELITE)"/>
+        <c:set var="badgeLabel" value="Kim Cương • Diamond Elite"/>
         <c:set var="progressPct" value="100"/>
         <c:set var="nextTierText" value="Đẳng Cấp Tối Cao - Thượng Khách Danh Dự Trọn Đời"/>
     </c:if>
@@ -240,12 +240,24 @@
                                                             </a>
                                                         </td>
                                                         <td class="small text-primary">${ord.store.name}</td>
-                                                        <td><span class="badge bg-espresso border border-secondary text-primary small">${ord.orderType}</span></td>
+                                                        <td>
+                                                            <span class="badge bg-espresso border border-secondary text-primary small">
+                                                                ${ord.orderType == 'TAKE_AWAY' ? 'Lấy Tại Quán' : (ord.orderType == 'DINE_IN' ? 'Tại Quán' : 'Giao Tận Nơi')}
+                                                            </span>
+                                                        </td>
                                                         <td class="text-gold fw-bold font-monospace">
                                                             <fmt:formatNumber value="${ord.finalAmount}" pattern="#,##0"/> VNĐ
                                                         </td>
                                                         <td>
-                                                            <span class="badge bg-gold-subtle text-gold border border-gold-subtle small">${ord.status}</span>
+                                                            <span class="badge ${ord.status == 'COMPLETED' ? 'bg-success-subtle text-success border border-success-subtle' : (ord.status == 'CANCELLED' ? 'bg-danger-subtle text-danger border border-danger-subtle' : (ord.status == 'PREPARING' ? 'bg-warning-subtle text-warning border border-warning-subtle' : 'bg-gold-subtle text-gold border border-gold-subtle'))} small">
+                                                                <c:choose>
+                                                                    <c:when test="${ord.status == 'COMPLETED'}">Hoàn Tất</c:when>
+                                                                    <c:when test="${ord.status == 'PREPARING'}">Đang Pha</c:when>
+                                                                    <c:when test="${ord.status == 'PENDING'}">Chờ Xử Lý</c:when>
+                                                                    <c:when test="${ord.status == 'CANCELLED'}">Đã Hủy</c:when>
+                                                                    <c:otherwise>${ord.status}</c:otherwise>
+                                                                </c:choose>
+                                                            </span>
                                                         </td>
                                                         <td class="text-end text-nowrap">
                                                             <div class="d-inline-flex gap-1">
@@ -298,7 +310,7 @@
                                             <c:when test="${not empty pointsHistory}">
                                                 <c:forEach var="tx" items="${pointsHistory}">
                                                     <tr>
-                                                        <td class="small text-muted font-monospace">${tx.createdAt}</td>
+                                                        <td class="small text-muted font-monospace">${not empty tx.formattedCreatedAt ? tx.formattedCreatedAt : tx.createdAt}</td>
                                                         <td class="small text-primary">${tx.description}</td>
                                                         <td>
                                                             <span class="badge bg-espresso border border-gold-subtle text-gold small">${tx.transactionType}</span>

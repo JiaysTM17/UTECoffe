@@ -46,4 +46,9 @@ public class AuditLog {
     protected void onCreate() {
         this.timestamp = LocalDateTime.now();
     }
+
+    public String getFormattedTimestamp() {
+        if (this.timestamp == null) return "";
+        return this.timestamp.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+    }
 }

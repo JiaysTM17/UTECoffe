@@ -86,7 +86,11 @@
                             <td><span class="text-secondary">${rec.ingredient.unit}</span></td>
                             <td>
                                 <small class="text-secondary">
-                                    <i class="fa-solid fa-circle-check text-success me-1"></i> Đong chuẩn xác bằng cân điện tử 0.1g, trừ kho tự động khi Barista hoàn tất ly.
+                                    <i class="fa-solid fa-circle-check text-success me-1"></i>
+                                    <c:choose>
+                                        <c:when test="${rec.ingredient != null && rec.ingredient.unit == 'ml'}">Đong chuẩn bằng ca định lượng / jigger ml chuyên dụng, trừ kho tự động khi Barista hoàn tất ly.</c:when>
+                                        <c:otherwise>Đong chuẩn xác bằng cân điện tử 0.1g, trừ kho tự động khi Barista hoàn tất ly.</c:otherwise>
+                                    </c:choose>
                                 </small>
                             </td>
                             <td class="text-end">

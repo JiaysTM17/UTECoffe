@@ -2,8 +2,13 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <head>
-    <title>Màn Hình Pha Chế KDS - ${isAllStoresMode ? 'Tất Cả Chi Nhánh' : store.name} - UTECoffe</title>
+    <title>Màn Hình Pha Chế KDS - ${isAllStoresMode ? 'Tất Cả Chi Nhánh' : store.name}</title>
     <style>
+        .filter-btn.btn-gold.active,
+        .filter-btn.btn-gold:hover {
+            color: #12100E !important;
+            font-weight: 700 !important;
+        }
         .kds-card {
             transition: all 0.3s ease;
             border-left: 4px solid var(--gold-300) !important;
@@ -214,7 +219,7 @@
                                             <span class="text-secondary">(${ord.recipientPhone})</span>
                                         </div>
                                         <span class="badge bg-dark text-warning border border-secondary font-monospace kds-timer" data-timestamp="${ord.createdAt}">
-                                            ⏱️ <span class="time-elapsed">02:15</span>
+                                            ⏱️ <span class="time-elapsed">00:00</span>
                                         </span>
                                     </div>
 
@@ -237,7 +242,15 @@
                                                 <div class="text-secondary small mt-1 d-flex flex-wrap gap-1">
                                                     <span class="badge bg-dark text-gold-subtle border border-dark-subtle font-monospace">${item.sugarLevel != null ? item.sugarLevel : 100}% Đường</span>
                                                     <span class="badge bg-dark text-info-subtle border border-dark-subtle font-monospace">${item.iceLevel != null ? item.iceLevel : 100}% Đá</span>
+                                                    <c:forEach var="oit" items="${item.toppings}">
+                                                        <span class="badge bg-gold-subtle border border-gold text-gold font-accent">
+                                                            + ${oit.topping != null ? oit.topping.name : 'Topping'}
+                                                        </span>
+                                                    </c:forEach>
                                                 </div>
+                                                <c:if test="${not empty item.note}">
+                                                    <small class="text-warning d-block mt-1"><i class="fa-regular fa-note-sticky me-1"></i>${item.note}</small>
+                                                </c:if>
                                             </li>
                                         </c:forEach>
                                     </ul>
@@ -516,25 +529,31 @@
                 });
         }
 
-        // Realtime Elapsed Timer
-        const kdsElapsedTimer = setInterval(() => {
+        // Realtime Elapsed Timer computed accurately from order createdAt (+07:00 VN time)
+        function syncKdsElapsedTimers() {
+            const nowMs = Date.now();
             document.querySelectorAll('.kds-timer').forEach(el => {
+                const rawTs = (el.getAttribute('data-timestamp') || '').trim();
                 const txt = el.querySelector('.time-elapsed');
-                if (txt) {
-                    const parts = txt.textContent.split(':');
-                    let mins = parseInt(parts[0], 10);
-                    let secs = parseInt(parts[1], 10) + 1;
-                    if (secs >= 60) {
-                        mins += 1;
-                        secs = 0;
-                    }
-                    txt.textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
-                    if (mins >= 10) {
-                        el.classList.add('delayed');
+                if (!txt) return;
+                let diffSec = 0;
+                if (rawTs) {
+                    const normalizedTs = rawTs.includes('Z') || rawTs.includes('+') ? rawTs : (rawTs + '+07:00');
+                    const parsedMs = Date.parse(normalizedTs);
+                    if (!Number.isNaN(parsedMs)) {
+                        diffSec = Math.max(0, Math.floor((nowMs - parsedMs) / 1000));
                     }
                 }
+                const mins = Math.floor(diffSec / 60);
+                const secs = diffSec % 60;
+                txt.textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+                if (mins >= 10) {
+                    el.classList.add('delayed');
+                }
             });
-        }, 1000);
+        }
+        syncKdsElapsedTimers();
+        const kdsElapsedTimer = setInterval(syncKdsElapsedTimers, 1000);
         window.addEventListener('beforeunload', () => clearInterval(kdsElapsedTimer));
 
         // Live KDS STOMP WebSocket subscription for incoming tickets & status sync

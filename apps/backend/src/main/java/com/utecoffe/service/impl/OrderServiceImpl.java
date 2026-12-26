@@ -405,6 +405,7 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findByOrderCode(orderCode)
                 .orElseThrow(() -> new java.util.NoSuchElementException("Không tìm thấy đơn hàng: " + orderCode));
         List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
+        hydrateOrderItemToppings(items);
         order.setItems(items);
         paymentRepository.findByOrderId(order.getId()).ifPresent(p -> {
             if (p.getPaymentMethod() != null) {
@@ -458,6 +459,7 @@ public class OrderServiceImpl implements OrderService {
         if (allItems == null || allItems.isEmpty()) {
             return orders;
         }
+        hydrateOrderItemToppings(allItems);
         Map<Long, List<OrderItem>> itemsByOrder = new HashMap<>();
         for (OrderItem oi : allItems) {
             if (oi != null && oi.getOrder() != null && oi.getOrder().getId() != null) {
@@ -470,6 +472,35 @@ public class OrderServiceImpl implements OrderService {
             }
         }
         return orders;
+    }
+
+    private void hydrateOrderItemToppings(List<OrderItem> items) {
+        if (items == null || items.isEmpty() || orderItemToppingRepository == null) {
+            return;
+        }
+        List<Long> itemIds = items.stream()
+                .filter(Objects::nonNull)
+                .map(OrderItem::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (itemIds.isEmpty()) {
+            return;
+        }
+        List<OrderItemTopping> allToppings = orderItemToppingRepository.findByOrderItemIdInWithTopping(itemIds);
+        if (allToppings == null || allToppings.isEmpty()) {
+            return;
+        }
+        Map<Long, List<OrderItemTopping>> byItemId = new HashMap<>();
+        for (OrderItemTopping oit : allToppings) {
+            if (oit != null && oit.getOrderItem() != null && oit.getOrderItem().getId() != null) {
+                byItemId.computeIfAbsent(oit.getOrderItem().getId(), k -> new ArrayList<>()).add(oit);
+            }
+        }
+        for (OrderItem oi : items) {
+            if (oi != null && oi.getId() != null) {
+                oi.setToppings(byItemId.getOrDefault(oi.getId(), Collections.emptyList()));
+            }
+        }
     }
 
     private boolean isCouponEligible(Coupon coupon, BigDecimal subtotal, LocalDateTime now, Long userId) {

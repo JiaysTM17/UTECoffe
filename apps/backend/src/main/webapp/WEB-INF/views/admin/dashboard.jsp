@@ -142,9 +142,9 @@
                         <div class="col-md-4">
                             <div class="p-2.5 rounded-2 h-100 d-flex flex-column justify-content-between" style="background: var(--bg-secondary); border: 1px solid var(--border-gold-subtle);">
                                 <div>
-                                    <div class="d-flex justify-content-between align-items-start mb-1">
-                                        <div class="fw-semibold text-primary text-truncate" style="font-size: 0.85rem;" title="${st.name}">${st.name}</div>
-                                        <span class="badge bg-success-subtle text-success" style="font-size: 0.68rem; padding: 2px 6px;">Hoạt động</span>
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                        <div class="fw-semibold text-primary text-truncate min-w-0" style="font-size: 0.85rem;" title="${st.name}">${st.name}</div>
+                                        <span class="badge bg-success-subtle text-success flex-shrink-0" style="font-size: 0.68rem; padding: 3px 7px;">Hoạt động</span>
                                     </div>
                                     <div class="text-secondary small mb-2 text-truncate" style="font-size: 0.75rem;" title="${st.address}">
                                         <i class="fa-solid fa-location-dot me-1 text-gold"></i> ${st.address}
@@ -181,8 +181,8 @@
                             <span class="text-primary"><i class="fa-solid fa-utensils text-gold me-2"></i>Tại quán (Dine-in)</span>
                             <span class="text-gold fw-bold" style="font-variant-numeric: tabular-nums;">${dineInCount} đơn</span>
                         </div>
-                        <div class="progress" style="height: 6px; background: rgba(0,0,0,0.08); border-radius: 9999px;">
-                            <div class="progress-bar bg-warning" style="width: ${totalOrders > 0 ? (dineInCount * 100 / totalOrders) : 0}%; border-radius: 9999px;"></div>
+                        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.08); border-radius: 9999px;">
+                            <div class="progress-bar bg-gold" style="width: ${totalOrders > 0 ? (dineInCount * 100.0 / totalOrders) : 0}%; border-radius: 9999px;"></div>
                         </div>
                     </div>
                     <div>
@@ -190,8 +190,8 @@
                             <span class="text-primary"><i class="fa-solid fa-cup-straw text-warning me-2"></i>Mang đi (Take-away)</span>
                             <span class="text-warning fw-bold" style="font-variant-numeric: tabular-nums;">${takeAwayCount} đơn</span>
                         </div>
-                        <div class="progress" style="height: 6px; background: rgba(0,0,0,0.08); border-radius: 9999px;">
-                            <div class="progress-bar bg-warning" style="width: ${totalOrders > 0 ? (takeAwayCount * 100 / totalOrders) : 0}%; border-radius: 9999px;"></div>
+                        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.08); border-radius: 9999px;">
+                            <div class="progress-bar bg-warning" style="width: ${totalOrders > 0 ? (takeAwayCount * 100.0 / totalOrders) : 0}%; border-radius: 9999px;"></div>
                         </div>
                     </div>
                     <div>
@@ -199,8 +199,8 @@
                             <span class="text-primary"><i class="fa-solid fa-motorcycle text-info me-2"></i>Giao hàng (Delivery)</span>
                             <span class="text-info fw-bold" style="font-variant-numeric: tabular-nums;">${deliveryCount} đơn</span>
                         </div>
-                        <div class="progress" style="height: 6px; background: rgba(0,0,0,0.08); border-radius: 9999px;">
-                            <div class="progress-bar bg-info" style="width: ${totalOrders > 0 ? (deliveryCount * 100 / totalOrders) : 0}%; border-radius: 9999px;"></div>
+                        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.08); border-radius: 9999px;">
+                            <div class="progress-bar bg-info" style="width: ${totalOrders > 0 ? (deliveryCount * 100.0 / totalOrders) : 0}%; border-radius: 9999px;"></div>
                         </div>
                     </div>
                 </div>

@@ -3,6 +3,7 @@ package com.utecoffe.dto.response;
 import java.math.BigDecimal;
 
 public class InventoryOptimizationDto {
+    private String storeName;
     private Long ingredientId;
     private String ingredientName;
     private String sku;
@@ -33,6 +34,7 @@ public class InventoryOptimizationDto {
     public static class InventoryOptimizationDtoBuilder {
         private final InventoryOptimizationDto dto = new InventoryOptimizationDto();
 
+        public InventoryOptimizationDtoBuilder storeName(String storeName) { dto.storeName = storeName; return this; }
         public InventoryOptimizationDtoBuilder ingredientId(Long ingredientId) { dto.ingredientId = ingredientId; return this; }
         public InventoryOptimizationDtoBuilder ingredientName(String ingredientName) { dto.ingredientName = ingredientName; return this; }
         public InventoryOptimizationDtoBuilder sku(String sku) { dto.sku = sku; return this; }
@@ -55,6 +57,8 @@ public class InventoryOptimizationDto {
         public InventoryOptimizationDto build() { return dto; }
     }
 
+    public String getStoreName() { return storeName; }
+    public void setStoreName(String storeName) { this.storeName = storeName; }
     public Long getIngredientId() { return ingredientId; }
     public void setIngredientId(Long ingredientId) { this.ingredientId = ingredientId; }
     public String getIngredientName() { return ingredientName; }

@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <head>
     <title>Hệ Thống Cửa Hàng - UTECoffe Flagship Roasteries</title>
 </head>
@@ -62,8 +63,8 @@
                             <span class="badge bg-espresso border border-gold text-gold position-absolute top-0 end-0 m-3 px-2 py-1 rounded-2 small">
                                 <i class="fa-solid fa-star text-gold me-1"></i>
                                 <c:choose>
-                                    <c:when test="${districtKey == 'quan1'}"><span>4.8 (350+ <span data-i18n="stores.reviews_label">Đánh giá</span>)</span></c:when>
-                                    <c:when test="${districtKey == 'binhthanh'}"><span>4.9 (290+ <span data-i18n="stores.reviews_label">Đánh giá</span>)</span></c:when>
+                                    <c:when test="${fn:contains(st.name, 'Quận 1')}"><span>4.8 (350+ <span data-i18n="stores.reviews_label">Đánh giá</span>)</span></c:when>
+                                    <c:when test="${fn:contains(st.name, 'Bình Thạnh')}"><span>4.9 (290+ <span data-i18n="stores.reviews_label">Đánh giá</span>)</span></c:when>
                                     <c:otherwise><span data-i18n="stores.rating">4.9 (420+ Đánh giá)</span></c:otherwise>
                                 </c:choose>
                             </span>

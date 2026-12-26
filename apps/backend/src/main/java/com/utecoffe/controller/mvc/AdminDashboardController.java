@@ -458,11 +458,26 @@ public class AdminDashboardController {
         return "admin/orders";
     }
 
+    public String createInStoreOrder(
+            Long storeId,
+            Long productId,
+            Integer quantity,
+            OrderType orderType,
+            String customerIdentifier,
+            String recipientName,
+            String recipientPhone,
+            String note,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        return createInStoreOrder(storeId, productId, "S", quantity, orderType,
+                customerIdentifier, recipientName, recipientPhone, note, redirectAttributes);
+    }
+
     @PostMapping("/orders/in-store/create")
     @org.springframework.transaction.annotation.Transactional
     public String createInStoreOrder(
             @RequestParam Long storeId,
             @RequestParam Long productId,
+            @RequestParam(required = false, defaultValue = "S") String size,
             @RequestParam(defaultValue = "1") Integer quantity,
             @RequestParam(defaultValue = "DINE_IN") OrderType orderType,
             @RequestParam(required = false) String customerIdentifier,
@@ -499,6 +514,13 @@ public class AdminDashboardController {
 
         com.utecoffe.dto.request.OrderCreateRequest.OrderItemRequest itemReq = new com.utecoffe.dto.request.OrderCreateRequest.OrderItemRequest();
         itemReq.setProductId(productId);
+        if (productSizeRepository != null && size != null && !size.isBlank()) {
+            String sizeKey = size.trim().toUpperCase();
+            productSizeRepository.findByProductId(productId).stream()
+                    .filter(ps -> ps.getSizeName() != null && ps.getSizeName().trim().equalsIgnoreCase(sizeKey))
+                    .findFirst()
+                    .ifPresent(ps -> itemReq.setProductSizeId(ps.getId()));
+        }
         itemReq.setQuantity(quantity);
         req.setItems(List.of(itemReq));
 
@@ -1224,9 +1246,15 @@ public class AdminDashboardController {
 
     @GetMapping("/refunds")
     public String refunds(Model model) {
-        model.addAttribute("refunds", refundRepository.findAll().stream()
+        List<Refund> allRefunds = refundRepository.findAll().stream()
                 .sorted(Comparator.comparing(Refund::getId).reversed())
-                .toList());
+                .toList();
+        long completedCnt = allRefunds.stream()
+                .filter(r -> "REFUNDED".equalsIgnoreCase(r.getStatus()) || "REJECTED".equalsIgnoreCase(r.getStatus()))
+                .count();
+        model.addAttribute("refunds", allRefunds);
+        model.addAttribute("refundCompletedCount", completedCnt);
+        model.addAttribute("refundPendingCount", allRefunds.size() - completedCnt);
         return "admin/refunds";
     }
 

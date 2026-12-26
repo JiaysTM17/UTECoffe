@@ -440,6 +440,9 @@
                                 finalTotalText.textContent = formatCurrency(data.finalAmount);
                             }
                             updateFreeShippingProgress(data.totalAmount, data.shippingFee);
+                            if (voucherFeedback && voucherFeedback.classList.contains('text-danger')) {
+                                voucherFeedback.classList.add('d-none');
+                            }
                         }
                     })
                     .catch(e => console.warn('Quantity update error:', e));
@@ -623,6 +626,9 @@
                                             <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25 mt-2">
                                                 <span class="text-gold fw-bold font-monospace small">
                                                     <c:choose>
+                                                        <c:when test="${fn:startsWith(uc.coupon.code, 'FREESHIP')}">
+                                                            Miễn Phí Vận Chuyển (tới 15.000₫)
+                                                        </c:when>
                                                         <c:when test="${uc.coupon.discountType == 'PERCENTAGE'}">
                                                             Giảm ${uc.coupon.discountValue}%
                                                         </c:when>
@@ -679,5 +685,18 @@
                 }
             });
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const voucherModal = document.getElementById('userVoucherModal');
+            if (voucherModal) {
+                voucherModal.addEventListener('show.bs.modal', function () {
+                    const modalSearch = document.getElementById('voucherModalSearch');
+                    if (modalSearch) {
+                        modalSearch.value = '';
+                        filterVoucherModal();
+                    }
+                });
+            }
+        });
     </script>
 </body>

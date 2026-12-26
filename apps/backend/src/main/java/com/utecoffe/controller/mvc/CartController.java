@@ -649,9 +649,10 @@ public class CartController {
                 return ResponseEntity.ok(Map.of("success", false, "message", "Mã ưu đãi '" + cleanCode + "' đã hết lượt sử dụng."));
             }
             if (coupon.getMinOrderValue() != null && currentSubtotal.compareTo(coupon.getMinOrderValue()) < 0) {
+                java.text.NumberFormat vnFmt = java.text.NumberFormat.getInstance(java.util.Locale.forLanguageTag("vi-VN"));
                 return ResponseEntity.ok(Map.of(
                         "success", false,
-                        "message", "Đơn hàng tối thiểu từ " + coupon.getMinOrderValue().toBigInteger() + "đ để áp dụng mã '" + cleanCode + "'."
+                        "message", "Đơn hàng tối thiểu từ " + vnFmt.format(coupon.getMinOrderValue()) + "đ để áp dụng mã '" + cleanCode + "'."
                 ));
             }
         } else if ("FREESHIP".equals(cleanCode) && currentSubtotal.compareTo(BigDecimal.valueOf(50000)) < 0) {
@@ -661,7 +662,7 @@ public class CartController {
         if (cleanCode.startsWith("FREESHIP") && currentSubtotal.compareTo(BigDecimal.valueOf(150000)) >= 0) {
             return ResponseEntity.ok(Map.of(
                     "success", false,
-                    "message", "Đơn hàng từ 150.000₫ đã được miễn phí vận chuyển tự động! Bạn có thể chọn mã giảm giá trực tiếp như UTE2026 hoặc DIAMOND15."
+                    "message", "Đơn hàng từ 150.000₫ đã được miễn phí vận chuyển tự động! Hãy chọn ưu đãi giảm trực tiếp khác trong Ví Voucher của bạn."
             ));
         }
 

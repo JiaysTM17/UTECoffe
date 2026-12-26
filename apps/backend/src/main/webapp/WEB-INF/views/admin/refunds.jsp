@@ -23,7 +23,7 @@
             <div class="card-luxury p-3 border-gold shadow-sm d-flex align-items-center justify-content-between">
                 <div>
                     <span class="text-secondary fw-semibold small" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em;">Hồ sơ đã xử lý</span>
-                    <div class="fw-bold text-success mb-0" style="font-family: var(--font-sans); font-size: 1.35rem; font-variant-numeric: tabular-nums;">100% Hoàn Tất</div>
+                    <div class="fw-bold text-success mb-0" style="font-family: var(--font-sans); font-size: 1.35rem; font-variant-numeric: tabular-nums;">${refundCompletedCount != null ? refundCompletedCount : refunds.size()} / ${refunds.size()} Đã Xử Lý</div>
                 </div>
                 <div class="d-flex align-items-center justify-content-center rounded-2" style="width: 32px; height: 32px; background: rgba(25, 135, 84, 0.12); color: #198754;">
                     <i class="fa-solid fa-circle-check" style="font-size: 0.88rem;"></i>
@@ -33,8 +33,8 @@
         <div class="col-md-4">
             <div class="card-luxury p-3 border-gold shadow-sm d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="small text-secondary font-accent text-uppercase">Tỷ Lệ Giữ Chân Khách</span>
-                    <h4 class="font-serif fw-bold text-gold mb-0">96.8% Hài Lòng</h4>
+                    <span class="small text-secondary font-accent text-uppercase">Chờ Xác Minh</span>
+                    <h4 class="font-serif fw-bold text-gold mb-0">${refundPendingCount != null ? refundPendingCount : 0} hồ sơ</h4>
                 </div>
                 <div class="p-2 rounded-circle bg-dark-roast border border-gold text-gold"><i class="fa-solid fa-hand-holding-heart"></i></div>
             </div>
