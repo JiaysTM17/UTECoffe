@@ -124,7 +124,11 @@ export async function GET() {
         const data = await res.json();
         if (data && data.keepAlive) {
           if (statusEl) statusEl.textContent = 'Máy chủ đã sẵn sàng! Đang vào trang...';
-          window.location.reload();
+          if (window.location.pathname === '/waking') {
+            window.location.replace('/');
+          } else {
+            window.location.reload();
+          }
           return;
         }
         if (statusEl) {
