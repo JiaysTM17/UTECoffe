@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'https://utecoffe-platform.onrender.com';
+import { checkBackend } from './lib/backend.mjs';
 
 export async function middleware(request) {
   if (request.method !== 'GET') {
@@ -27,23 +27,8 @@ export async function middleware(request) {
     return NextResponse.next();
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4500);
-  try {
-    const pingRes = await fetch(`${BACKEND_URL}/ping`, {
-      method: 'GET',
-      cache: 'no-store',
-      signal: controller.signal,
-      headers: { 'User-Agent': 'Vercel-Edge-WakeGuard/1.0' },
-    });
-    if (pingRes.ok) {
-      return NextResponse.next();
-    }
-  } catch (_) {
-    // Backend is cold-booting or momentarily unreachable; fall through to waking page
-  } finally {
-    clearTimeout(timer);
-  }
+  const { ready } = await checkBackend(4500, 'Vercel-Edge-WakeGuard/1.0');
+  if (ready) return NextResponse.next();
 
   return NextResponse.rewrite(new URL('/waking', request.url));
 }

@@ -1,5 +1,7 @@
+import { backendUrl } from './lib/backend.mjs';
+
 /** @type {import('next').NextConfig} */
-const BACKEND_URL = process.env.BACKEND_URL || 'https://utecoffe-platform.onrender.com';
+const BACKEND_URL = backendUrl();
 
 const nextConfig = {
   reactStrictMode: true,
