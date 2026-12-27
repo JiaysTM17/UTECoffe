@@ -58,3 +58,11 @@ for (const [path, expected] of [['/waking', '/'], ['/menu', 'reload']]) {
     assert.equal(p.timers.size, 0);
   });
 }
+
+test('automatic retries honor the server delay', async () => {
+  const p = page('/menu', async () => ({
+    ok: true, json: async () => ({ keepAlive: false, retryAfterSeconds: 45 }),
+  }));
+  await p.timers.keys().next().value();
+  assert.deepEqual([...p.timers.values()], [45000]);
+});

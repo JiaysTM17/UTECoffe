@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "test": "node --test tests/backend.test.mjs tests/waking.test.mjs",
+    "prebuild": "npm test",
     "build": "next build",
     "start": "next start"
   },
