@@ -8,7 +8,7 @@ export async function GET() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đang Khởi Động Máy Chủ - UTECoffe Artisanal Roastery</title>
+  <title>Đang kết nối - UTECoffe Artisanal Roastery</title>
   <link rel="icon" type="image/png" href="/assets/images/favicon.png">
   <style>
     :root {
@@ -93,25 +93,30 @@ export async function GET() {
     }
     .btn:hover { background: var(--gold); color: #141210; }
     .meta { margin-top: 16px; font-size: 0.78rem; color: #7C7469; }
+    .btn:disabled { cursor: wait; opacity: .7; }
+    .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) {
+      .progress-bar { animation: none; width: 100%; }
+    }
   </style>
 </head>
 <body>
   <div class="card">
     <img src="/assets/images/logo_dark.svg" alt="UTECoffe" class="logo">
-    <h1>Đang Đánh Thức Máy Chủ</h1>
+    <h1>Đang kết nối với UTECoffe</h1>
     <p>
-      Máy chủ backend vừa thức dậy sau thời gian nghỉ (Render Free Tier).
-      Trang sẽ <strong>tự động chuyển vào ngay</strong> khi hệ thống sẵn sàng, bạn không cần tải lại thủ công.
+      Bạn có thể giữ trang này mở. Khi kết nối thành công, hệ thống sẽ tự đưa bạn trở lại trang đã chọn.
     </p>
-    <div class="progress-track"><div class="progress-bar"></div></div>
-    <div class="status" id="wakeStatus">Đang kiểm tra kết nối backend... (<span id="elapsedSec">0</span>s)</div>
-    <button type="button" class="btn" onclick="checkNow()">Thử kết nối ngay</button>
-    <div class="meta">Thông thường quá trình khởi động mất khoảng 30 – 90 giây.</div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-bar"></div></div>
+    <div class="status" id="wakeStatus" role="status">Đang kiểm tra kết nối…</div>
+    <button type="button" class="btn" id="retry">Thử kết nối ngay</button>
+    <div class="meta">Nếu chờ lâu, hãy kiểm tra kết nối Internet của bạn.</div>
   </div>
   <script>
     const startedAt = Date.now();
     const statusEl = document.getElementById('wakeStatus');
-    const retry = document.querySelector('button.btn');
+    const retry = document.getElementById('retry');
+    retry.addEventListener('click', checkNow);
     let checking = false;
     let done = false;
     let delay = 3500;
