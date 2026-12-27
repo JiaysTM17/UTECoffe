@@ -142,18 +142,35 @@
                     <thead>
                         <tr>
                             <th>Thời Gian</th>
+                            <th>Chi Nhánh</th>
+                            <th>Nguyên Liệu</th>
                             <th>Hành Động</th>
-                            <th>Số Lượng</th>
+                            <th class="text-end">Số Lượng</th>
                             <th>Lý Do</th>
                         </tr>
                     </thead>
                     <tbody>
                         <c:forEach var="l" items="${logs}">
                             <tr>
-                                <td class="text-secondary">${l.createdAt}</td>
-                                <td><span class="badge bg-dark-roast border border-gold text-gold">${l.actionType}</span></td>
-                                <td class="text-primary fw-bold">${l.quantity}</td>
-                                <td class="text-secondary">${l.reason}</td>
+                                <td class="text-secondary text-nowrap font-monospace">${l.formattedCreatedAt}</td>
+                                <td class="text-primary">${l.store != null ? l.store.name : 'Toàn hệ thống'}</td>
+                                <td class="fw-semibold text-primary">${l.ingredient != null ? l.ingredient.name : '—'}</td>
+                                <td>
+                                    <span class="badge ${l.transactionType == 'IMPORT' ? 'bg-success-subtle text-success border border-success' : (l.transactionType == 'EXPORT_WASTE' ? 'bg-danger-subtle text-danger border border-danger' : 'bg-dark-roast border border-gold text-gold')}">
+                                        <c:choose>
+                                            <c:when test="${l.transactionType == 'IMPORT'}">Nhập Kho</c:when>
+                                            <c:when test="${l.transactionType == 'EXPORT_ORDER'}">Xuất Pha Chế</c:when>
+                                            <c:when test="${l.transactionType == 'EXPORT_WASTE'}">Hao Hụt</c:when>
+                                            <c:when test="${l.transactionType == 'ADJUSTMENT'}">Kiểm Kê</c:when>
+                                            <c:otherwise>${l.transactionType}</c:otherwise>
+                                        </c:choose>
+                                    </span>
+                                </td>
+                                <td class="text-end font-monospace fw-bold ${l.quantityChange != null && l.quantityChange.signum() < 0 ? 'text-danger' : 'text-success'}">
+                                    ${l.quantityChange != null && l.quantityChange.signum() > 0 ? '+' : ''}<fmt:formatNumber value="${l.quantityChange != null ? l.quantityChange : 0}" pattern="#,##0.##"/>
+                                    <c:if test="${l.ingredient != null && not empty l.ingredient.unit}"> ${l.ingredient.unit}</c:if>
+                                </td>
+                                <td class="text-secondary"><c:out value="${not empty l.note ? l.note : 'Cập nhật tồn kho'}"/></td>
                             </tr>
                         </c:forEach>
                     </tbody>

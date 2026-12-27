@@ -33,7 +33,17 @@
                     <span class="small text-secondary text-uppercase font-accent" style="letter-spacing: 0.08em; font-size: 0.72rem;" data-i18n="track.status_label">Trạng Thái Hiện Tại</span>
                     <h5 class="font-serif fw-bold text-gold mb-0 mt-1 d-flex align-items-center gap-2" style="font-size: 1.05rem;">
                         <span class="spinner-grow spinner-grow-sm text-gold" role="status"></span>
-                        <span id="currentStatusText">${order.status}</span>
+                        <span id="currentStatusText">
+                            <c:choose>
+                                <c:when test="${order.status == 'PENDING'}">Chờ Xử Lý</c:when>
+                                <c:when test="${order.status == 'CONFIRMED'}">Đã Xác Nhận</c:when>
+                                <c:when test="${order.status == 'PREPARING'}">Đang Pha Chế</c:when>
+                                <c:when test="${order.status == 'READY' || order.status == 'SHIPPING' || order.status == 'DELIVERING'}">${order.orderType == 'DELIVERY' ? 'Đang Giao Hàng' : 'Sẵn Sàng Tại Quầy'}</c:when>
+                                <c:when test="${order.status == 'COMPLETED'}">Hoàn Tất</c:when>
+                                <c:when test="${order.status == 'CANCELLED'}">Đã Hủy</c:when>
+                                <c:otherwise>${order.status}</c:otherwise>
+                            </c:choose>
+                        </span>
                     </h5>
                 </div>
                 <div class="text-md-end d-flex flex-column align-items-md-end gap-2">
@@ -156,7 +166,18 @@
                                         <td>
                                             <div class="fw-bold font-serif text-primary" style="font-size: 0.88rem;">${item.product.name}</div>
                                             <small class="text-gold d-block" style="font-size: 0.72rem;">
-                                                Size: ${not empty item.productSize ? item.productSize.name : 'M'} • ${not empty item.sugarLevel ? item.sugarLevel : 100}% Đường • ${not empty item.iceLevel ? item.iceLevel : 100}% Đá
+                                                <c:choose>
+                                                    <c:when test="${item.product != null && item.product.category != null && item.product.category.id == 3}">
+                                                        <c:choose>
+                                                            <c:when test="${item.productSize != null && item.productSize.name == '2'}">Quy cách: Hộp Quà 2 Chiếc</c:when>
+                                                            <c:when test="${item.productSize != null && item.productSize.name == '4'}">Quy cách: Hộp 4 Chiếc</c:when>
+                                                            <c:otherwise>Quy cách: 1 Chiếc (Tiêu chuẩn)</c:otherwise>
+                                                        </c:choose>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        Size: ${not empty item.productSize ? item.productSize.name : 'M'} • ${not empty item.sugarLevel ? item.sugarLevel : 100}% Đường • ${not empty item.iceLevel ? item.iceLevel : 100}% Đá
+                                                    </c:otherwise>
+                                                </c:choose>
                                             </small>
                                             <c:if test="${not empty item.toppings}">
                                                 <div class="d-flex flex-wrap gap-1 mt-1">
@@ -174,8 +195,8 @@
                                             </c:if>
                                         </td>
                                         <td class="text-center font-monospace fw-bold" style="font-size: 0.85rem;">${item.quantity}</td>
-                                        <td class="text-end fw-bold text-gold font-monospace" style="font-size: 0.85rem;">
-                                            <fmt:formatNumber value="${item.subtotal}" pattern="#,##0"/> VNĐ
+                                        <td class="text-end fw-bold text-gold font-monospace text-nowrap" style="font-size: 0.85rem;">
+                                            <fmt:formatNumber value="${item.subtotal}" pattern="#,##0"/>₫
                                         </td>
                                     </tr>
                                 </c:forEach>
@@ -186,7 +207,7 @@
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
                         <span class="fw-bold" style="font-size: 0.9rem;" data-i18n="track.total_paid">Tổng Thanh Toán:</span>
                         <span class="price-gold fs-5 fw-bold font-monospace">
-                            <fmt:formatNumber value="${order.finalAmount}" pattern="#,##0"/> VNĐ
+                            <fmt:formatNumber value="${order.finalAmount}" pattern="#,##0"/>₫
                         </span>
                     </div>
                 </div>
@@ -244,13 +265,13 @@
                                 <!-- Bank / Wallet Segmented Control -->
                                 <div class="text-center mb-3">
                                     <div class="bank-segment-wrap">
-                                        <button type="button" class="bank-segment-btn active qr-tab-btn" onclick="selectQrTab('ICB', 'VietinBank', '108820269999', this)">
+                                        <button type="button" class="bank-segment-btn active qr-tab-btn" onclick="selectQrTab('ICB', 'VietinBank (Chi nhánh Thủ Đức)', '108868686868', this)">
                                             VietinBank
                                         </button>
-                                        <button type="button" class="bank-segment-btn qr-tab-btn" onclick="selectQrTab('TCB', 'Techcombank', '190368202699', this)">
+                                        <button type="button" class="bank-segment-btn qr-tab-btn" onclick="selectQrTab('TCB', 'Techcombank (Chi nhánh TP.HCM)', '190368202699', this)">
                                             Techcombank
                                         </button>
-                                        <button type="button" class="bank-segment-btn qr-tab-btn" onclick="selectQrTab('970415', 'Ví MoMo / VNPay-QR', '108820269999', this)">
+                                        <button type="button" class="bank-segment-btn qr-tab-btn" onclick="selectQrTab('970415', 'Ví MoMo / VNPay-QR', '108868686868', this)">
                                             MoMo / VNPay
                                         </button>
                                     </div>
@@ -280,7 +301,7 @@
                                         <span class="text-secondary small">Số Tài Khoản:</span>
                                         <div class="d-flex align-items-center gap-2">
                                             <strong class="text-gold font-monospace fs-5" id="qrAccNo">108868686868</strong>
-                                            <button type="button" class="btn btn-outline-gold btn-sm py-1 px-2 rounded-pill font-accent d-flex align-items-center gap-1" style="font-size: 0.72rem;" onclick="copyToClipboard('108868686868', this)">
+                                            <button type="button" id="qrCopyAccBtn" class="btn btn-outline-gold btn-sm py-1 px-2 rounded-pill font-accent d-flex align-items-center gap-1" style="font-size: 0.72rem;" data-copy="108868686868" onclick="copyToClipboard(this.getAttribute('data-copy') || '108868686868', this)">
                                                 <i class="fa-regular fa-copy"></i> <span>Sao Chép</span>
                                             </button>
                                         </div>
@@ -292,7 +313,7 @@
                                     <div class="d-flex justify-content-between align-items-center py-2 transfer-line">
                                         <span class="text-secondary small">Số Tiền Cần Chuyển:</span>
                                         <strong class="price-gold fs-5 font-monospace">
-                                            <fmt:formatNumber value="${order.finalAmount}" pattern="#,##0"/> VNĐ
+                                            <fmt:formatNumber value="${order.finalAmount}" pattern="#,##0"/>₫
                                         </strong>
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center py-2">
@@ -335,9 +356,11 @@
                                 const qrImg = document.getElementById('dynamicQrImage');
                                 const bankNameEl = document.getElementById('qrBankName');
                                 const accNoEl = document.getElementById('qrAccNo');
+                                const copyAccBtn = document.getElementById('qrCopyAccBtn');
 
                                 if (bankNameEl) bankNameEl.textContent = bankName;
                                 if (accNoEl) accNoEl.textContent = accNo;
+                                if (copyAccBtn) copyAccBtn.setAttribute('data-copy', accNo);
 
                                 if (qrImg) {
                                     const amount = '${order.finalAmount}';
@@ -418,17 +441,20 @@
                                             <div class="d-inline-flex p-3 rounded-circle bg-success bg-opacity-25 border border-success mb-3 shadow-lg">
                                                 <i class="fa-solid fa-circle-check text-success display-4"></i>
                                             </div>
-                                            <h5 class="font-serif fw-bold text-gold mb-2">Thanh Toán Thành Công!</h5>
-                                            <p class="small text-primary mb-3">Khoản thanh toán đã được ghi nhận. Lệnh pha chế đã được chuyển tới quầy Barista.</p>
-                                            <span class="badge bg-espresso border border-gold text-gold font-monospace px-3 py-1 rounded-pill">
-                                                <i class="fa-solid fa-mug-hot me-2 text-warning fa-bounce"></i> Barista đang bắt đầu pha chế
+                                            <h5 class="font-serif fw-bold text-primary mb-2">Thanh Toán Thành Công!</h5>
+                                            <p class="small text-secondary mb-3">Khoản thanh toán đã được ghi nhận. Lệnh pha chế đã được chuyển tới quầy Barista.</p>
+                                            <span class="badge bg-gold-subtle border border-gold text-gold font-monospace px-3 py-1 rounded-pill">
+                                                <i class="fa-solid fa-mug-hot me-2 fa-bounce"></i> Barista đang bắt đầu pha chế
                                             </span>
                                         </div>
                                     `;
                                 }
 
                                 const statusText = document.getElementById('currentStatusText');
-                                if (statusText) statusText.textContent = 'PREPARING (Đang Pha Chế)';
+                                if (statusText) statusText.textContent = 'Đang Pha Chế';
+
+                                const cancelBtn = document.getElementById('cancelOrderBtn');
+                                if (cancelBtn) cancelBtn.classList.add('d-none');
 
                                 const progressBar = document.getElementById('stepperProgressBar');
                                 if (progressBar) progressBar.style.width = '50%';
@@ -549,8 +575,21 @@
                 const stepCompleted = document.getElementById('step-COMPLETED');
                 const progressBar = document.getElementById('stepperProgressBar');
                 const statusBadge = document.getElementById('currentStatusText');
-
-                if (statusBadge) statusBadge.innerText = status;
+                const statusLabels = {
+                    'PENDING': 'Chờ Xử Lý',
+                    'CONFIRMED': 'Đã Xác Nhận',
+                    'PREPARING': 'Đang Pha Chế',
+                    'READY': 'Sẵn Sàng Tại Quầy',
+                    'SHIPPING': 'Đang Giao Hàng',
+                    'DELIVERING': 'Đang Giao Hàng',
+                    'COMPLETED': 'Hoàn Tất',
+                    'CANCELLED': 'Đã Hủy'
+                };
+                if (statusBadge) statusBadge.innerText = statusLabels[status] || status;
+                if (status && status !== 'PENDING') {
+                    const cancelBtn = document.getElementById('cancelOrderBtn');
+                    if (cancelBtn) cancelBtn.classList.add('d-none');
+                }
 
                 function setStepState(stepEl, state) {
                     if (!stepEl) return;

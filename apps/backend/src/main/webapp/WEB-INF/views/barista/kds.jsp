@@ -237,11 +237,22 @@
                                             <li class="py-2 border-bottom border-secondary border-opacity-25">
                                                 <div class="d-flex justify-content-between align-items-start">
                                                     <span class="fw-bold text-primary">${item.quantity}x ${item.product.name}</span>
-                                                    <span class="badge bg-espresso border border-gold-subtle text-gold small">${item.productSize != null ? item.productSize.name : 'Tiêu chuẩn'}</span>
+                                                    <span class="badge bg-espresso border border-gold-subtle text-gold small">
+                                                        <c:choose>
+                                                            <c:when test="${item.product != null && item.product.category != null && item.product.category.id == 3}">
+                                                                ${item.productSize != null && item.productSize.name == '2' ? 'Hộp 2 Chiếc' : (item.productSize != null && item.productSize.name == '4' ? 'Hộp 4 Chiếc' : '1 Chiếc')}
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                ${item.productSize != null ? item.productSize.name : 'Tiêu chuẩn'}
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </span>
                                                 </div>
                                                 <div class="text-secondary small mt-1 d-flex flex-wrap gap-1">
-                                                    <span class="badge bg-dark text-gold-subtle border border-dark-subtle font-monospace">${item.sugarLevel != null ? item.sugarLevel : 100}% Đường</span>
-                                                    <span class="badge bg-dark text-info-subtle border border-dark-subtle font-monospace">${item.iceLevel != null ? item.iceLevel : 100}% Đá</span>
+                                                    <c:if test="${item.product == null || item.product.category == null || item.product.category.id != 3}">
+                                                        <span class="badge bg-dark text-gold-subtle border border-dark-subtle font-monospace">${item.sugarLevel != null ? item.sugarLevel : 100}% Đường</span>
+                                                        <span class="badge bg-dark text-info-subtle border border-dark-subtle font-monospace">${item.iceLevel != null ? item.iceLevel : 100}% Đá</span>
+                                                    </c:if>
                                                     <c:forEach var="oit" items="${item.toppings}">
                                                         <span class="badge bg-gold-subtle border border-gold text-gold font-accent">
                                                             + ${oit.topping != null ? oit.topping.name : 'Topping'}
@@ -266,8 +277,8 @@
                                             </a>
                                         </c:when>
                                         <c:otherwise>
-                                            <button type="button" class="btn btn-outline-warning btn-sm flex-grow-1 font-accent fw-bold btn-prepare-${ord.id}" 
-                                                    onclick="markPreparing(${ord.id})" ${ord.status == 'PREPARING' ? 'disabled' : ''}>
+                                            <button type="button" class="btn btn-outline-warning btn-sm flex-grow-1 font-accent fw-bold btn-prepare-${ord.id} ${ord.status == 'PREPARING' ? 'd-none' : ''}" 
+                                                    onclick="markPreparing(${ord.id})">
                                                 <i class="fa-solid fa-fire me-1"></i> Nhận Pha
                                             </button>
                                             <button type="button" class="btn btn-gold btn-sm flex-grow-1 font-accent fw-bold btn-complete-${ord.id}" 
@@ -404,7 +415,7 @@
                         badge.textContent = 'Đang Pha';
                     }
                     const btn = ticket.querySelector('.btn-prepare-' + orderId);
-                    if (btn) btn.disabled = true;
+                    if (btn) btn.classList.add('d-none');
                     const doneBtn = ticket.querySelector('.btn-complete-' + orderId);
                     if (doneBtn) doneBtn.disabled = false;
                 }
@@ -420,10 +431,10 @@
             if (existing) existing.remove();
             const toast = document.createElement('div');
             toast.id = 'kdsToastNotice';
-            toast.className = 'position-fixed bottom-0 end-0 m-3 p-3 rounded-3 shadow-lg border bg-espresso '
+            toast.className = 'position-fixed top-0 start-50 translate-middle-x mt-3 p-3 rounded-3 shadow-lg border bg-espresso '
                 + (type === 'warning' ? 'border-warning text-warning' : 'border-gold text-gold');
             toast.style.zIndex = '9999';
-            toast.style.maxWidth = '380px';
+            toast.style.maxWidth = 'min(420px, calc(100vw - 24px))';
             toast.innerHTML = '<div class="d-flex align-items-center gap-2 small fw-semibold"><i class="fa-solid fa-circle-info"></i><span></span></div>';
             toast.querySelector('span').textContent = message;
             document.body.appendChild(toast);

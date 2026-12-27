@@ -1681,6 +1681,37 @@ body {
     border-radius: 8px !important;
 }
 
+[data-theme="light"] .topping-pill-check .form-check-input {
+    border: 1.5px solid rgba(138, 100, 0, 0.55) !important;
+    background-color: #FFFFFF !important;
+}
+
+[data-theme="light"] .topping-pill-check .form-check-input:checked {
+    background-color: var(--gold-400) !important;
+    border-color: var(--gold-400) !important;
+}
+
+[data-theme="light"] .bank-segment-wrap {
+    background: #EFEAE1 !important;
+    border-color: var(--border-gold) !important;
+}
+
+[data-theme="light"] .bank-segment-btn {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .transfer-slate {
+    background: #FAF7F2 !important;
+    border-color: var(--border-gold) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+[data-theme="light"] .bg-espresso.rounded-3,
+[data-theme="light"] #vietQrPaymentBox {
+    background-color: #FAF7F2 !important;
+    color: var(--text-primary) !important;
+}
+
 [data-theme="light"] .topping-pill-check:hover {
     background: #E8E2D6 !important;
     color: var(--text-primary) !important;
@@ -2004,6 +2035,10 @@ html, body, .hero-luxury, main, footer {
     .table-cart-compact .cart-product-title {
         font-size: 0.84rem;
     }
+}
+
+.modal-content {
+    background-color: var(--bg-secondary);
 }
 
 

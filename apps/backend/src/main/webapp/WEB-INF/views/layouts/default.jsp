@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     
     <!-- UTECoffe Luxury Design System -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261227q1">
     
     <!-- Instant Theme Detection Script (Prevents Flickering) -->
     <script>
@@ -201,10 +201,10 @@
                         UTECOFFE là thương hiệu chuỗi cà phê &amp; trà đặc sản thượng hạng. Chúng tôi tận tâm tuyển chọn từng mẻ quả chín mọng từ độ cao 1.600m Cầu Đất, kết hợp kỹ thuật rang mộc thủ công để mang đến trải nghiệm hương vị đỉnh cao.
                     </p>
                     <div class="d-flex gap-2 mt-3">
-                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh Facebook Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Facebook UTECoffe" aria-label="Facebook UTECoffe"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh Instagram Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Instagram UTECoffe" aria-label="Instagram UTECoffe"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh TikTok Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="TikTok UTECoffe" aria-label="TikTok UTECoffe"><i class="fa-brands fa-tiktok"></i></a>
-                        <a href="javascript:void(0)" onclick="showUnderDevelopment('Kênh YouTube Roastery')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="YouTube UTECoffe" aria-label="YouTube UTECoffe"><i class="fa-brands fa-youtube"></i></a>
+                        <button type="button" onclick="showUnderDevelopment('Kênh Facebook Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Facebook UTECoffe" aria-label="Facebook UTECoffe"><i class="fa-brands fa-facebook-f"></i></button>
+                        <button type="button" onclick="showUnderDevelopment('Kênh Instagram Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Instagram UTECoffe" aria-label="Instagram UTECoffe"><i class="fa-brands fa-instagram"></i></button>
+                        <button type="button" onclick="showUnderDevelopment('Kênh TikTok Official')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="TikTok UTECoffe" aria-label="TikTok UTECoffe"><i class="fa-brands fa-tiktok"></i></button>
+                        <button type="button" onclick="showUnderDevelopment('Kênh YouTube Roastery')" class="btn btn-outline-gold btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="YouTube UTECoffe" aria-label="YouTube UTECoffe"><i class="fa-brands fa-youtube"></i></button>
                     </div>
                 </div>
 
@@ -298,7 +298,7 @@
 
     <!-- Bootstrap 5 JS Bundle & UTECoffe Luxury Interaction Engine -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="${pageContext.request.contextPath}/assets/js/luxury.js?v=20261226q2"></script>
+    <script src="${pageContext.request.contextPath}/assets/js/luxury.js?v=20261227q1"></script>
     <script>
         function showUnderDevelopment(featureName, customMessage) {
             const isEn = (localStorage.getItem('utecoffe_lang') === 'en');

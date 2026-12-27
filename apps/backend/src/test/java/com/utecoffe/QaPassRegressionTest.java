@@ -10,6 +10,7 @@ import com.utecoffe.dto.cart.CartViewDto;
 import com.utecoffe.dto.request.OrderCreateRequest;
 import com.utecoffe.entity.*;
 import com.utecoffe.enums.DiscountType;
+import com.utecoffe.enums.InventoryTransactionType;
 import com.utecoffe.enums.OrderStatus;
 import com.utecoffe.enums.OrderType;
 import com.utecoffe.enums.PaymentMethod;
@@ -327,5 +328,48 @@ class QaPassRegressionTest {
         String menuView = menuCtrl.menu(null, "ca-phe-dac-san", menuModel);
         assertEquals("customer/menu", menuView);
         assertEquals(1L, menuModel.getAttribute("selectedCategoryId"));
+    }
+
+    @Test
+    @DisplayName("Admin inventory loads StoreInventory and InventoryLog with formatted timestamps safely")
+    void testAdminInventoryWithNonEmptyLogsAndFormattedCreatedAt() {
+        AdminDashboardController admin = new AdminDashboardController();
+        StoreInventoryRepository invRepo = mock(StoreInventoryRepository.class);
+        InventoryLogRepository logRepo = mock(InventoryLogRepository.class);
+        IngredientRepository ingRepo = mock(IngredientRepository.class);
+        StoreRepository storeRepo = mock(StoreRepository.class);
+        RecipeRepository recipeRepo = mock(RecipeRepository.class);
+
+        ReflectionTestUtils.setField(admin, "storeInventoryRepository", invRepo);
+        ReflectionTestUtils.setField(admin, "inventoryLogRepository", logRepo);
+        ReflectionTestUtils.setField(admin, "ingredientRepository", ingRepo);
+        ReflectionTestUtils.setField(admin, "storeRepository", storeRepo);
+        ReflectionTestUtils.setField(admin, "recipeRepository", recipeRepo);
+
+        Store st = Store.builder().id(1L).name("UTECoffe Flagship Thu Duc").build();
+        Ingredient ing = Ingredient.builder().id(10L).name("Hat Arabica Cau Dat").unit("g").build();
+        StoreInventory si = StoreInventory.builder()
+                .id(100L).store(st).ingredient(ing)
+                .currentStock(BigDecimal.valueOf(80000))
+                .safetyStock(BigDecimal.valueOf(5000))
+                .build();
+        InventoryLog log = InventoryLog.builder()
+                .id(501L).store(st).ingredient(ing)
+                .transactionType(InventoryTransactionType.EXPORT_ORDER)
+                .quantityChange(BigDecimal.valueOf(-30))
+                .note("Xuat nguyen lieu don #ORD-1001")
+                .createdAt(LocalDateTime.of(2026, 12, 27, 14, 30))
+                .build();
+
+        when(invRepo.findAllWithStoreAndIngredient()).thenReturn(List.of(si));
+        when(logRepo.findRecentWithDetails(any())).thenReturn(List.of(log));
+        when(ingRepo.findAll()).thenReturn(List.of(ing));
+        when(storeRepo.findAll()).thenReturn(List.of(st));
+
+        ExtendedModelMap model = new ExtendedModelMap();
+        String view = admin.inventory(model);
+        assertEquals("admin/inventory", view);
+        assertEquals(List.of(log), model.getAttribute("logs"));
+        assertEquals("27/12/2026 14:30", log.getFormattedCreatedAt());
     }
 }

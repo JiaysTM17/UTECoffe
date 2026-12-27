@@ -182,7 +182,7 @@
     <!-- Add Store Modal -->
     <div class="modal fade" id="addStoreModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content bg-espresso border border-gold shadow-lg">
+            <div class="modal-content card-luxury bg-espresso border border-gold shadow-lg" style="background-color: var(--bg-secondary) !important;">
                 <div class="modal-header border-bottom border-gold-subtle">
                     <h5 class="modal-title font-serif fw-bold text-gold">
                         <i class="fa-solid fa-store me-2"></i>Thêm Chi Nhánh Mới
@@ -239,7 +239,7 @@
     <!-- Edit Store Modal -->
     <div class="modal fade" id="editStoreModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content bg-espresso border border-gold shadow-lg">
+            <div class="modal-content card-luxury bg-espresso border border-gold shadow-lg" style="background-color: var(--bg-secondary) !important;">
                 <div class="modal-header border-bottom border-gold-subtle">
                     <h5 class="modal-title font-serif fw-bold text-gold">
                         <i class="fa-solid fa-pen-to-square me-2"></i>Cập Nhật Chi Nhánh

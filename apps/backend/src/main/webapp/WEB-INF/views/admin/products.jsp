@@ -92,8 +92,8 @@
                                 <span class="badge bg-dark-roast border border-secondary text-secondary small">${p.category.name}</span>
                             </td>
                             <td>
-                                <span class="text-gold fw-bold">
-                                    <fmt:formatNumber value="${p.basePrice}" pattern="#,##0"/> VNĐ
+                                <span class="text-gold fw-bold text-nowrap">
+                                    <fmt:formatNumber value="${p.basePrice}" pattern="#,##0"/>₫
                                 </span>
                             </td>
                             <td>
@@ -106,8 +106,8 @@
                                     ${p.isAvailable ? 'Đang Bán' : 'Tạm Hết Hàng'}
                                 </span>
                             </td>
-                            <td class="text-end text-nowrap">
-                                <div class="d-inline-flex gap-1 align-items-center">
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 align-items-center flex-wrap justify-content-end">
                                     <button type="button" class="btn btn-outline-gold btn-sm px-2.5 py-1"
                                             data-id="${p.id}"
                                             data-name="<c:out value='${p.name}'/>"

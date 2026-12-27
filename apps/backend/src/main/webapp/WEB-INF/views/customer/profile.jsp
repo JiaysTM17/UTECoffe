@@ -245,8 +245,8 @@
                                                                 ${ord.orderType == 'TAKE_AWAY' ? 'Lấy Tại Quán' : (ord.orderType == 'DINE_IN' ? 'Tại Quán' : 'Giao Tận Nơi')}
                                                             </span>
                                                         </td>
-                                                        <td class="text-gold fw-bold font-monospace">
-                                                            <fmt:formatNumber value="${ord.finalAmount}" pattern="#,##0"/> VNĐ
+                                                        <td class="text-gold fw-bold font-monospace text-nowrap">
+                                                            <fmt:formatNumber value="${ord.finalAmount}" pattern="#,##0"/>₫
                                                         </td>
                                                         <td>
                                                             <span class="badge ${ord.status == 'COMPLETED' ? 'bg-success-subtle text-success border border-success-subtle' : (ord.status == 'CANCELLED' ? 'bg-danger-subtle text-danger border border-danger-subtle' : (ord.status == 'PREPARING' ? 'bg-warning-subtle text-warning border border-warning-subtle' : 'bg-gold-subtle text-gold border border-gold-subtle'))} small">
@@ -313,7 +313,14 @@
                                                         <td class="small text-muted font-monospace">${not empty tx.formattedCreatedAt ? tx.formattedCreatedAt : tx.createdAt}</td>
                                                         <td class="small text-primary">${tx.description}</td>
                                                         <td>
-                                                            <span class="badge bg-espresso border border-gold-subtle text-gold small">${tx.transactionType}</span>
+                                                            <span class="badge ${tx.transactionType == 'EARN' ? 'bg-success-subtle text-success border border-success-subtle' : (tx.transactionType == 'REVERSE' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-espresso border border-gold-subtle text-gold')} small">
+                                                                <c:choose>
+                                                                    <c:when test="${tx.transactionType == 'EARN'}">Tích Điểm</c:when>
+                                                                    <c:when test="${tx.transactionType == 'REDEEM'}">Đổi Ưu Đãi</c:when>
+                                                                    <c:when test="${tx.transactionType == 'REVERSE'}">Hoàn Điểm</c:when>
+                                                                    <c:otherwise>${tx.transactionType}</c:otherwise>
+                                                                </c:choose>
+                                                            </span>
                                                         </td>
                                                         <td class="text-end fw-bold font-monospace ${tx.pointsChange >= 0 ? 'text-success' : 'text-danger'}">
                                                             ${tx.pointsChange >= 0 ? '+' : ''}${tx.pointsChange} Điểm

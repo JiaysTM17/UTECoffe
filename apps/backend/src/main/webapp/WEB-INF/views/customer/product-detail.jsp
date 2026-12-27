@@ -882,7 +882,7 @@
 
             <div class="row g-4 mb-4">
                 <div class="col-md-4 text-center border-end border-gold">
-                    <h1 class="display-3 fw-bold text-gold mb-0">${not empty avgRating ? avgRating : '4.9'}</h1>
+                    <div class="display-3 fw-bold text-gold mb-0">${not empty avgRating ? avgRating : '4.9'}</div>
                     <div class="text-gold mb-2 fs-5">
                         <i class="fa-solid fa-star"></i>
                         <i class="fa-solid fa-star"></i>
@@ -921,65 +921,59 @@
 
             <!-- List of Reviews -->
             <div class="border-top border-gold pt-4">
-                <c:choose>
-                    <c:when test="${not empty reviews}">
-                        <div class="d-flex flex-column gap-3">
-                            <c:forEach var="rev" items="${reviews}">
-                                <div class="p-3 rounded-3 bg-espresso border border-gold">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="fa-solid fa-circle-user text-gold fa-lg"></i>
-                                            <strong class="text-gold font-accent">${not empty rev.user and not empty rev.user.fullName ? rev.user.fullName : 'Khách Hàng UTECoffe'}</strong>
-                                            <span class="badge bg-gold-subtle text-gold small border border-gold" data-i18n="detail.badge_verified">Khách Đã Mua</span>
-                                        </div>
-                                        <div class="text-gold small">
-                                            <c:forEach begin="1" end="${not empty rev.rating and rev.rating >= 1 ? rev.rating : 5}"><i class="fa-solid fa-star"></i></c:forEach>
-                                        </div>
-                                    </div>
-                                    <p class="text-secondary small mb-0">${rev.comment}</p>
-                                    <c:if test="${not empty rev.adminReply}">
-                                        <div class="mt-2 p-2 rounded-2 bg-dark-roast border-start border-2 border-gold small">
-                                            <span class="text-gold fw-bold"><i class="fa-solid fa-reply me-1"></i> Phản hồi từ UTECoffe CSKH:</span>
-                                            <span class="text-primary ms-1">${rev.adminReply}</span>
-                                        </div>
-                                    </c:if>
+                <div class="d-flex flex-column gap-3" id="reviewsListWrap">
+                    <c:forEach var="rev" items="${reviews}">
+                        <div class="p-3 rounded-3 bg-espresso border border-gold">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-circle-user text-gold fa-lg"></i>
+                                    <strong class="text-gold font-accent">${not empty rev.user and not empty rev.user.fullName ? rev.user.fullName : 'Khách Hàng UTECoffe'}</strong>
+                                    <span class="badge bg-gold-subtle text-gold small border border-gold" data-i18n="detail.badge_verified">Khách Đã Mua</span>
                                 </div>
-                            </c:forEach>
-                        </div>
-                    </c:when>
-                    <c:otherwise>
-                        <!-- Seeded Curated Reviews if empty -->
-                        <div class="d-flex flex-column gap-3">
-                            <div class="p-3 rounded-3 bg-espresso border border-gold">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <i class="fa-solid fa-circle-user text-gold fa-lg"></i>
-                                        <strong class="text-gold font-accent">Trần Minh Quân (SCA Certified Taster)</strong>
-                                        <span class="badge bg-gold-subtle text-gold small border border-gold" data-i18n="detail.badge_expert">Chuyên Gia Cà Phê</span>
-                                    </div>
-                                    <div class="text-gold small">
-                                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                                    </div>
+                                <div class="text-gold small">
+                                    <c:forEach begin="1" end="${not empty rev.rating and rev.rating >= 1 ? rev.rating : 5}"><i class="fa-solid fa-star"></i></c:forEach>
                                 </div>
-                                <p class="text-secondary small mb-0">Hương thơm hoa cam bùng nổ ngay từ ngụm đầu tiên. Vị chua thanh sáng rất êm của vùng Cầu Đất, hậu vị kéo dài ngọt ngào như mật ong rừng.</p>
                             </div>
+                            <p class="text-secondary small mb-0">${rev.comment}</p>
+                            <c:if test="${not empty rev.adminReply}">
+                                <div class="mt-2 p-2 rounded-2 bg-dark-roast border-start border-2 border-gold small">
+                                    <span class="text-gold fw-bold"><i class="fa-solid fa-reply me-1"></i> Phản hồi từ UTECoffe CSKH:</span>
+                                    <span class="text-primary ms-1">${rev.adminReply}</span>
+                                </div>
+                            </c:if>
+                        </div>
+                    </c:forEach>
+                    <c:if test="${empty reviews}">
+                        <!-- Seeded Curated Reviews when no user reviews yet -->
+                        <div class="p-3 rounded-3 bg-espresso border border-gold curated-review-card">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-circle-user text-gold fa-lg"></i>
+                                    <strong class="text-gold font-accent">Trần Minh Quân (SCA Certified Taster)</strong>
+                                    <span class="badge bg-gold-subtle text-gold small border border-gold" data-i18n="detail.badge_expert">Chuyên Gia Cà Phê</span>
+                                </div>
+                                <div class="text-gold small">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                </div>
+                            </div>
+                            <p class="text-secondary small mb-0">Hương thơm hoa cam bùng nổ ngay từ ngụm đầu tiên. Vị chua thanh sáng rất êm của vùng Cầu Đất, hậu vị kéo dài ngọt ngào như mật ong rừng.</p>
+                        </div>
 
-                            <div class="p-3 rounded-3 bg-espresso border border-gold">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <i class="fa-solid fa-circle-user text-gold fa-lg"></i>
-                                        <strong class="text-gold font-accent">Lê Hoàng Yến</strong>
-                                        <span class="badge bg-gold-subtle text-gold small border border-gold" data-i18n="detail.badge_diamond">Hội Viên Kim Cương</span>
-                                    </div>
-                                    <div class="text-gold small">
-                                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                                    </div>
+                        <div class="p-3 rounded-3 bg-espresso border border-gold curated-review-card">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-circle-user text-gold fa-lg"></i>
+                                    <strong class="text-gold font-accent">Lê Hoàng Yến</strong>
+                                    <span class="badge bg-gold-subtle text-gold small border border-gold" data-i18n="detail.badge_diamond">Hội Viên Kim Cương</span>
                                 </div>
-                                <p class="text-secondary small mb-0">Món ruột của mình mỗi buổi chiều. Pha chế rất đúng gu ít ngọt, đóng gói ly giấy thân thiện môi trường và giữ lạnh cực tốt!</p>
+                                <div class="text-gold small">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                </div>
                             </div>
+                            <p class="text-secondary small mb-0">Món ruột của mình mỗi buổi chiều. Pha chế rất đúng gu ít ngọt, đóng gói ly giấy thân thiện môi trường và giữ lạnh cực tốt!</p>
                         </div>
-                    </c:otherwise>
-                </c:choose>
+                    </c:if>
+                </div>
             </div>
         </div>
     </div>
@@ -1016,8 +1010,8 @@
                 const label = val === '1' 
                     ? (isEn ? '1 Piece (Standard)' : '1 Chiếc (Tiêu Chuẩn)') 
                     : val === '2' 
-                        ? (isEn ? 'Gift Box 2 Pieces (+35,000 VND)' : 'Hộp Quà 2 Chiếc (+35.000 VNĐ)') 
-                        : (isEn ? 'Luxury Box 4 Pieces (+90,000 VND)' : 'Hộp Sang Trọng 4 Chiếc (+90.000 VNĐ)');
+                        ? (isEn ? 'Gift Box 2 Pieces (+$1.43)' : 'Hộp Quà 2 Chiếc (+35.000₫)') 
+                        : (isEn ? 'Luxury Box 4 Pieces (+$3.67)' : 'Hộp Sang Trọng 4 Chiếc (+90.000₫)');
                 const el = document.getElementById('selectedPastryPackLabel');
                 if (el) el.innerText = label;
             } else if (type === 'pastry-serve') {
@@ -1243,19 +1237,55 @@
             .then(res => res.json().then(body => ({ status: res.status, ok: res.ok, body })))
             .then(({ status, ok, body }) => {
                 if (status === 401) {
-                    alert(isEn ? 'Please sign in to submit a product review.' : 'Vui lòng đăng nhập tài khoản UTECoffe để gửi đánh giá.');
                     window.location.href = '${pageContext.request.contextPath}/auth/login';
                     return;
                 }
                 if (!ok || !body || body.success === false) {
                     throw new Error((body && body.message) ? body.message : (isEn ? 'Could not submit review.' : 'Không thể gửi đánh giá lúc này.'));
                 }
-                alert(body.message || (isEn ? 'Thank you for your tasting review!' : 'Cảm ơn bạn đã chia sẻ cảm nhận hương vị!'));
+                const listWrap = document.getElementById('reviewsListWrap');
+                if (listWrap) {
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-3 bg-espresso border border-gold';
+                    let starsHtml = '';
+                    for (let i = 0; i < Math.max(1, Math.min(5, ratingVal)); i++) {
+                        starsHtml += '<i class="fa-solid fa-star"></i>';
+                    }
+                    card.innerHTML =
+                        '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                            '<div class="d-flex align-items-center gap-2">' +
+                                '<i class="fa-solid fa-circle-user text-gold fa-lg"></i>' +
+                                '<strong class="text-gold font-accent"></strong>' +
+                                '<span class="badge bg-gold-subtle text-gold small border border-gold">' + (isEn ? 'Just Posted' : 'Vừa Đánh Giá') + '</span>' +
+                            '</div>' +
+                            '<div class="text-gold small">' + starsHtml + '</div>' +
+                        '</div>' +
+                        '<p class="text-secondary small mb-0"></p>';
+                    card.querySelector('strong').textContent = (body.reviewerName || (isEn ? 'UTECoffe Member' : 'Thành Viên UTECoffe'));
+                    card.querySelector('p').textContent = commentVal;
+                    listWrap.insertBefore(card, listWrap.firstChild);
+                }
                 if (commentEl) commentEl.value = '';
-                window.location.reload();
+                const toast = document.createElement('div');
+                toast.className = 'position-fixed p-3 bg-espresso border border-gold rounded-3 shadow-lg text-gold d-flex align-items-center gap-3';
+                toast.style.zIndex = '9999';
+                toast.style.bottom = '24px';
+                toast.style.right = '24px';
+                toast.innerHTML = '<i class="fa-solid fa-circle-check fs-4"></i> <div><strong>' + (isEn ? 'Review Published' : 'Đã Đăng Đánh Giá') + '</strong><div class="small text-secondary"></div></div>';
+                toast.querySelector('.small').textContent = body.message || (isEn ? 'Thank you for your tasting review!' : 'Cảm ơn bạn đã chia sẻ cảm nhận hương vị!');
+                document.body.appendChild(toast);
+                setTimeout(() => { toast.remove(); }, 3500);
             })
             .catch(err => {
-                alert((err && err.message) ? err.message : (isEn ? 'Unable to submit review.' : 'Không thể kết nối máy chủ đánh giá.'));
+                const toast = document.createElement('div');
+                toast.className = 'position-fixed p-3 bg-espresso border border-danger rounded-3 shadow-lg text-danger d-flex align-items-center gap-3';
+                toast.style.zIndex = '9999';
+                toast.style.bottom = '24px';
+                toast.style.right = '24px';
+                toast.innerHTML = '<i class="fa-solid fa-circle-exclamation fs-4"></i> <div><strong>' + (isEn ? 'Review Error' : 'Không Thể Gửi Đánh Giá') + '</strong><div class="small text-secondary"></div></div>';
+                toast.querySelector('.small').textContent = (err && err.message) ? err.message : (isEn ? 'Unable to submit review.' : 'Không thể kết nối máy chủ đánh giá.');
+                document.body.appendChild(toast);
+                setTimeout(() => { toast.remove(); }, 3500);
             })
             .finally(() => {
                 if (submitBtn) {
