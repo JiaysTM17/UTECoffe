@@ -77,18 +77,18 @@
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.name_label">Họ và Tên Quý Khách:</label>
-                                <input type="text" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientName" value="${not empty currentUser ? currentUser.fullName : ''}" placeholder="Ví dụ: Nguyễn Văn An" data-i18n-placeholder="checkout.placeholder_name" required>
+                                <input type="text" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientName" autocomplete="shipping name" value="${not empty currentUser ? currentUser.fullName : ''}" placeholder="Ví dụ: Nguyễn Văn An" data-i18n-placeholder="checkout.placeholder_name" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.phone_label">Số Điện Thoại Nhận Hàng:</label>
-                                <input type="tel" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientPhone" value="${not empty currentUser ? currentUser.phoneNumber : ''}" placeholder="Ví dụ: 0901234567" data-i18n-placeholder="checkout.placeholder_phone" required>
+                                <input type="tel" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="recipientPhone" autocomplete="shipping tel" value="${not empty currentUser ? currentUser.phoneNumber : ''}" placeholder="Ví dụ: 0901234567" data-i18n-placeholder="checkout.placeholder_phone" required>
                             </div>
                         </div>
 
                         <!-- Delivery Address Group -->
                         <div class="mb-3" id="deliveryAddressGroup">
                             <label class="form-label small text-gold fw-bold mb-1" style="font-size: 0.78rem;" data-i18n="checkout.addr_label">Địa Chỉ Giao Tận Tay:</label>
-                            <input type="text" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="deliveryAddress" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." data-i18n-placeholder="checkout.placeholder_addr">
+                            <input type="text" class="form-control form-control-luxury" style="font-size: 0.84rem;" name="deliveryAddress" autocomplete="shipping street-address" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." data-i18n-placeholder="checkout.placeholder_addr">
                             <small class="text-secondary" style="font-size: 0.72rem;">
                                 <i class="fa-solid fa-circle-info text-gold me-1"></i> <span data-i18n="checkout.shipper_hint">Shipper sẽ gọi điện trước khi giao 5 - 10 phút.</span>
                             </small>
@@ -450,8 +450,14 @@
 
             // Double-Submit Protection (Idempotency UI Shield)
             let isSubmitting = false;
+            window.addEventListener('pageshow', event => {
+                if (!event.persisted || !isSubmitting) return;
+                // A previous submission may have changed the cart. Refresh before another order.
+                window.location.reload();
+            });
             if (checkoutForm) {
                 checkoutForm.addEventListener('submit', function (e) {
+                    if (e.defaultPrevented) return;
                     if (isSubmitting) {
                         e.preventDefault();
                         return false;
