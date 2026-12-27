@@ -214,8 +214,28 @@
                                             <div class="text-truncate">
                                                 <div class="text-primary fw-bold text-truncate product-title-text" data-slug="${item.product.slug}" style="font-size: 0.86rem;">${item.product.name}</div>
                                                 <small class="text-gold d-block" style="font-size: 0.72rem;">
-                                                    Size: ${item.productSize.name} • Qty: ${item.quantity}
+                                                    <c:choose>
+                                                        <c:when test="${item.product != null && item.product.category != null && item.product.category.id == 3}">
+                                                            <c:choose>
+                                                                <c:when test="${item.productSize != null && item.productSize.name == '2'}">Hộp Quà 2 Chiếc</c:when>
+                                                                <c:when test="${item.productSize != null && item.productSize.name == '4'}">Hộp 4 Chiếc</c:when>
+                                                                <c:otherwise>1 Chiếc</c:otherwise>
+                                                            </c:choose>
+                                                        </c:when>
+                                                        <c:otherwise>Size ${item.productSize.name} • ${item.sugarLevel}%Đ/${item.iceLevel}%Đá</c:otherwise>
+                                                    </c:choose>
+                                                    • x${item.quantity}
                                                 </small>
+                                                <c:if test="${not empty item.toppingNames}">
+                                                    <small class="text-secondary d-block text-truncate" style="font-size: 0.7rem;">
+                                                        + <c:forEach var="tName" items="${item.toppingNames}" varStatus="tLoop">${tName}${!tLoop.last ? ', ' : ''}</c:forEach>
+                                                    </small>
+                                                </c:if>
+                                                <c:if test="${not empty item.note}">
+                                                    <small class="text-secondary d-block text-truncate" style="font-size: 0.7rem;">
+                                                        <i class="fa-regular fa-note-sticky text-gold me-1"></i>${item.note}
+                                                    </small>
+                                                </c:if>
                                             </div>
                                         </div>
                                         <div class="price-gold font-monospace fw-bold text-end flex-shrink-0 ps-2 product-price-val" data-raw-price="${item.subtotal}" data-vnd="${item.subtotal}" style="font-size: 0.84rem;">

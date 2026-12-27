@@ -17,7 +17,7 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261226q3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/luxury.css?v=20261227q1">
     
     <!-- Instant Theme Detection Script -->
     <script>
@@ -216,15 +216,15 @@
                         <i class="fa-solid fa-bars"></i>
                     </button>
                     <div class="min-w-0">
-                        <h5 class="mb-0 fw-semibold text-primary text-truncate" style="font-family: var(--font-sans); font-size: 1.05rem; letter-spacing: -0.01em;"><sitemesh:write property='title'/></h5>
+                        <h5 class="mb-0 fw-semibold text-primary text-truncate" style="font-family: var(--font-sans); font-size: clamp(0.92rem, 2.5vw, 1.05rem); letter-spacing: -0.01em;"><sitemesh:write property='title'/></h5>
                         <small class="text-secondary d-none d-sm-block" style="font-size: 0.75rem;">Hệ thống quản trị chuỗi cà phê đặc sản UTECoffe</small>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-2.5 flex-shrink-0">
-                    <span class="badge bg-dark-roast border border-gold-subtle text-gold py-1.5 px-2.5 text-nowrap font-sans" style="font-size: 0.75rem; border-radius: 9999px;">
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <span class="badge bg-dark-roast border border-gold-subtle text-gold py-1.5 px-2.5 text-nowrap font-sans d-none d-md-inline-flex align-items-center" style="font-size: 0.75rem; border-radius: 9999px;">
                         <i class="fa-solid fa-circle-dot me-1 text-success"></i> Hệ thống trực tuyến
                     </span>
-                    <span class="text-secondary small text-nowrap" style="font-size: 0.78rem;">
+                    <span class="text-secondary small text-nowrap d-none d-sm-inline" style="font-size: 0.78rem;">
                         <i class="fa-solid fa-user-shield text-gold me-1"></i> <sec:authentication property="name"/>
                     </span>
                 </div>

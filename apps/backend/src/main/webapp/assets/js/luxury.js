@@ -1827,6 +1827,16 @@
             document.title = document.documentElement.getAttribute('data-vi-title') || document.title;
         }
 
+        // Update Counter Formatting by Language
+        document.querySelectorAll('.counter-metric[data-counter-format="comma"]').forEach(el => {
+            const rawVal = parseFloat(el.getAttribute('data-counter'));
+            if (!Number.isNaN(rawVal) && el.dataset.counted === '1') {
+                const prefix = el.getAttribute('data-counter-prefix') || '';
+                const suffix = el.getAttribute('data-counter-suffix') || '';
+                el.textContent = prefix + rawVal.toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN') + suffix;
+            }
+        });
+
         // Notify page-specific listeners
         window.dispatchEvent(new CustomEvent('utecoffe:langchange', { detail: { lang } }));
     }
@@ -1906,9 +1916,10 @@
         const startTime = performance.now();
 
         function formatCounterVal(val, final) {
-            let formatted = isDecimal ? val.toFixed(1) : (final ? val : Math.floor(val));
+            const currentLang = localStorage.getItem('utecoffe_lang') || 'vi';
+            let formatted = isDecimal ? Number(val.toFixed(1)) : (final ? Math.round(val) : Math.floor(val));
             if (hasCommaFormat) {
-                formatted = formatted.toLocaleString('vi-VN');
+                formatted = formatted.toLocaleString(currentLang === 'en' ? 'en-US' : 'vi-VN');
             } else if (padLength > 0) {
                 formatted = String(formatted).padStart(padLength, '0');
             }

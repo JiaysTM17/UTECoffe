@@ -47,7 +47,7 @@
                 </div>
 
                 <!-- Fuzzy Search Suggestions Dropdown -->
-                <div id="fuzzySuggestionsBox" class="position-absolute w-100 bg-card-dark border border-gold rounded-3 shadow-lg mt-1 p-2 text-start d-none" style="z-index: 1060; max-height: 320px; overflow-y: auto;">
+                <div id="fuzzySuggestionsBox" class="position-absolute w-100 bg-card-dark border border-gold rounded-3 shadow-lg mt-1 p-2 text-start d-none" style="z-index: 1060; max-height: 320px; overflow-y: auto; background-color: var(--bg-secondary) !important; backdrop-filter: blur(12px);">
                     <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom border-gold-subtle mb-1">
                         <small class="text-gold font-accent"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> <span data-i18n="menu.fuzzy_header">Gợi ý tìm kiếm phù hợp</span></small>
                         <span class="badge bg-gold-subtle text-gold small" data-i18n="menu.fuzzy_badge">Gợi ý</span>
@@ -575,6 +575,11 @@
                             btnMatch.disabled = false;
                             alert(isEn ? 'Unable to reach sensory match server.' : 'Không thể kết nối đến máy chủ tính toán ma trận cảm quan.');
                         });
+                });
+                window.addEventListener('utecoffe:langchange', function() {
+                    if (resultsArea && !resultsArea.classList.contains('d-none') && btnMatch && !btnMatch.disabled) {
+                        btnMatch.click();
+                    }
                 });
             }
         });

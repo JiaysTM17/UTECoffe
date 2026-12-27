@@ -111,8 +111,8 @@
                                     </c:choose>
                                 </span>
                             </td>
-                            <td class="text-gold fw-bold" style="font-variant-numeric: tabular-nums;">
-                                <fmt:formatNumber value="${ord.finalAmount}" pattern="#,##0"/> VNĐ
+                            <td class="text-gold fw-bold text-nowrap" style="font-variant-numeric: tabular-nums;">
+                                <fmt:formatNumber value="${ord.finalAmount}" pattern="#,##0"/>₫
                             </td>
                             <td>
                                 <span class="badge ${ord.status == 'COMPLETED' ? 'bg-success-subtle text-success border border-success-subtle' : (ord.status == 'CANCELLED' ? 'bg-danger-subtle text-danger border border-danger-subtle' : (ord.status == 'PREPARING' ? 'bg-warning-subtle text-warning border border-warning-subtle' : 'bg-secondary text-primary'))} px-2 py-1 row-status-badge-${ord.id}" style="font-size: 0.75rem;">
@@ -184,9 +184,9 @@
                         <div class="row g-2">
                             <div class="col-md-6">
                                 <label class="form-label small text-gold fw-bold">Món Thức Uống / Bánh *</label>
-                                <select name="productId" class="form-select form-control-luxury" required>
+                                <select name="productId" class="form-select form-control-luxury text-truncate" required>
                                     <c:forEach var="p" items="${products}">
-                                        <option value="${p.id}">${p.name} (<fmt:formatNumber value="${p.basePrice}" pattern="#,##0"/>đ)</option>
+                                        <option value="${p.id}">${p.name} (<fmt:formatNumber value="${p.basePrice}" pattern="#,##0"/>₫)</option>
                                     </c:forEach>
                                 </select>
                             </div>
