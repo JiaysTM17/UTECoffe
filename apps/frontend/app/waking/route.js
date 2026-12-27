@@ -110,43 +110,58 @@ export async function GET() {
   </div>
   <script>
     const startedAt = Date.now();
+    const statusEl = document.getElementById('wakeStatus');
+    const retry = document.querySelector('button.btn');
     let checking = false;
-    function updateElapsed() {
-      const el = document.getElementById('elapsedSec');
-      if (el) el.textContent = String(Math.floor((Date.now() - startedAt) / 1000));
+    let done = false;
+    let delay = 3500;
+    let timer;
+
+    function schedule(ms) {
+      clearTimeout(timer);
+      if (!done && !document.hidden) timer = setTimeout(checkNow, ms);
     }
+
     async function checkNow() {
-      if (checking) return;
+      if (checking || done || document.hidden) return;
+      clearTimeout(timer);
       checking = true;
-      const statusEl = document.getElementById('wakeStatus');
+      retry.disabled = true;
+      const controller = new AbortController();
+      const deadline = setTimeout(() => controller.abort(), 10000);
       try {
-        const res = await fetch('/api/keep-alive?t=' + Date.now(), { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.keepAlive) {
-          if (statusEl) statusEl.textContent = 'Máy chủ đã sẵn sàng! Đang vào trang...';
-          if (window.location.pathname === '/waking') {
-            window.location.replace('/');
-          } else {
-            window.location.reload();
-          }
+        const response = await fetch('/api/keep-alive', {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (response.ok && (await response.json()).keepAlive === true) {
+          done = true;
+          statusEl.textContent = 'Đã kết nối. Đang mở trang…';
+          if (window.location.pathname === '/waking') window.location.replace('/');
+          else window.location.reload();
           return;
         }
-        if (statusEl) {
-          statusEl.innerHTML = 'Máy chủ đang khởi động... (<span id="elapsedSec">' +
-            Math.floor((Date.now() - startedAt) / 1000) + '</span>s)';
-        }
-      } catch (e) {
-        if (statusEl) {
-          statusEl.innerHTML = 'Đang chờ máy chủ phản hồi... (<span id="elapsedSec">' +
-            Math.floor((Date.now() - startedAt) / 1000) + '</span>s)';
-        }
+      } catch {
+        // Network interruptions and invalid responses use the same retry path.
       } finally {
+        clearTimeout(deadline);
         checking = false;
+        retry.disabled = done;
       }
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      statusEl.textContent = elapsed >= 90
+        ? 'Máy chủ chưa phản hồi. Bạn có thể thử lại sau.'
+        : 'Đang kết nối lại… (' + elapsed + ' giây)';
+      schedule(delay);
+      delay = Math.min(15000, Math.round(delay * 1.5));
     }
-    setInterval(updateElapsed, 1000);
-    setInterval(checkNow, 3500);
-    setTimeout(checkNow, 1200);
+
+    document.addEventListener('visibilitychange', () => schedule(0));
+    window.addEventListener('online', () => schedule(0));
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) schedule(0);
+    });
+    schedule(1200);
   </script>
 </body>
 </html>`;
