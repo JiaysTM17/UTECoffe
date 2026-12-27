@@ -233,14 +233,8 @@ public class CartController {
 
     private boolean hasCompletedOrActiveOrders(Long userId) {
         if (userId == null) return false;
-        if (orderRepository.existsByUserIdAndStatusNotAndSubtotalGreaterThan(
-                userId, com.utecoffe.enums.OrderStatus.CANCELLED, BigDecimal.ZERO)) {
-            return true;
-        }
-        List<Order> orders = orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        return orders != null && orders.stream()
-                .anyMatch(o -> o.getStatus() != com.utecoffe.enums.OrderStatus.CANCELLED
-                        && o.getSubtotal() != null && o.getSubtotal().signum() > 0);
+        return orderRepository.existsByUserIdAndStatusNotAndSubtotalGreaterThan(
+                userId, com.utecoffe.enums.OrderStatus.CANCELLED, BigDecimal.ZERO);
     }
 
     @GetMapping("/cart")
