@@ -38,3 +38,12 @@ test('bounds the wait for a stalled response body', async () => {
   }));
   assert.deepEqual(result, { ready: false, error: 'timeout' });
 });
+
+for (const [status, hint, expected] of [[429, 'bad', 30], [429, '2', 15], [503, '45', 45], [429, '999', 120]]) {
+  test('retry delay for ' + status + ' with hint ' + hint, async () => {
+    const result = await checkBackend(1000, 'test', async () =>
+      new Response('', { status, headers: { 'Retry-After': hint } }));
+    assert.equal(result.ready, false);
+    assert.equal(result.retryAfterSeconds, expected);
+  });
+}

@@ -139,7 +139,11 @@ export async function GET() {
           cache: 'no-store',
           signal: controller.signal,
         });
-        if (response.ok && (await response.json()).keepAlive === true) {
+        const result = response.ok ? await response.json() : {};
+        if (Number.isFinite(result.retryAfterSeconds)) {
+          delay = Math.max(delay, result.retryAfterSeconds * 1000);
+        }
+        if (result.keepAlive === true) {
           done = true;
           statusEl.textContent = 'Đã kết nối. Đang mở trang…';
           if (window.location.pathname === '/waking') window.location.replace('/');
