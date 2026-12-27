@@ -381,7 +381,18 @@
                 if (discountText) discountText.textContent = '-' + formatCurrency(disc);
             });
 
-            // Quantity increment & decrement handlers
+            // Each update returns totals for the entire cart. Serialize updates across rows.
+            let quantityPending = false;
+            function refreshQuantityButtons() {
+                document.querySelectorAll('.cart-item-row').forEach(item => {
+                    const value = Number(item.querySelector('.item-qty-input')?.value);
+                    const plus = item.querySelector('.btn-qty-plus');
+                    const minus = item.querySelector('.btn-qty-minus');
+                    if (plus) plus.disabled = quantityPending || value >= 50;
+                    if (minus) minus.disabled = quantityPending;
+                });
+            }
+            refreshQuantityButtons();
             document.querySelectorAll('.cart-item-row').forEach(row => {
                 const itemId = row.getAttribute('data-item-id');
                 const unitPrice = parseFloat(row.getAttribute('data-unit-price')) || 0;
@@ -391,6 +402,9 @@
                 const btnMinus = row.querySelector('.btn-qty-minus');
 
                 function updateItemQuantity(newQty) {
+                    if (quantityPending || newQty > 50 || newQty < 0) return;
+                    quantityPending = true;
+                    refreshQuantityButtons();
                     const formData = new URLSearchParams();
                     formData.append('itemId', itemId);
                     formData.append('quantity', newQty);
@@ -445,7 +459,13 @@
                             }
                         }
                     })
-                    .catch(e => console.warn('Quantity update error:', e));
+                    .catch(() => {
+                        window.alert('Không thể xác nhận số lượng. Vui lòng tải lại giỏ hàng.');
+                    })
+                    .finally(() => {
+                        quantityPending = false;
+                        refreshQuantityButtons();
+                    });
                 }
 
                 if (btnPlus) {
