@@ -93,7 +93,7 @@
             <div class="row align-items-center g-5 flex-lg-row-reverse">
                 <div class="col-lg-6">
                     <div class="position-relative">
-                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1518832553480-cd0e625ed3e6?auto=format&fit=crop&w=800&q=80" 
+                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1518832553480-cd0e625ed3e6?auto=format&fit=crop&w=800&q=80"
                              alt="Artisanal Roasting" class="img-fluid rounded-4 shadow-lg border border-gold">
                         <span class="badge bg-gold text-obsidian fw-bold font-monospace position-absolute top-0 end-0 m-3 px-3 py-2 rounded-2">
                             GIESEN ROASTER
@@ -120,7 +120,7 @@
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <div class="position-relative">
-                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80" 
+                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80"
                              alt="Slow Bar Extraction" class="img-fluid rounded-4 shadow-lg border border-gold">
                         <span class="badge bg-gold text-obsidian fw-bold font-monospace position-absolute top-0 start-0 m-3 px-3 py-2 rounded-2">
                             SLOW BAR V60 &amp; ESPRESSO

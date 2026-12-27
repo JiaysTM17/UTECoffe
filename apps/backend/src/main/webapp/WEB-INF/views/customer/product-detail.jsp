@@ -843,7 +843,7 @@
                         <div class="col-md-4">
                             <div class="card card-luxury h-100 p-3 border-gold-subtle bg-espresso product-hover-lift d-flex flex-column">
                                 <div class="position-relative overflow-hidden rounded-3 mb-3" style="aspect-ratio: 16/10;">
-                                    <img loading="lazy" decoding="async" src="${not empty pair.recommendedProduct.imageUrl ? pair.recommendedProduct.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80'}" 
+                                    <img loading="lazy" decoding="async" src="${not empty pair.recommendedProduct.imageUrl ? pair.recommendedProduct.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80'}"
                                          alt="${pair.recommendedProduct.name}" 
                                          class="w-100 h-100 object-fit-cover">
                                     <span class="badge bg-gold text-obsidian position-absolute top-0 end-0 m-2 px-2 py-1 rounded-2 small fw-bold">
