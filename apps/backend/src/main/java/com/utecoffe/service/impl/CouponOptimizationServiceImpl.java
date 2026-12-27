@@ -3,7 +3,6 @@ package com.utecoffe.service.impl;
 import com.utecoffe.dto.response.CouponKnapsackResultDto;
 import com.utecoffe.entity.Coupon;
 import com.utecoffe.entity.LoyaltyCard;
-import com.utecoffe.entity.Order;
 import com.utecoffe.enums.LoyaltyTier;
 import com.utecoffe.enums.OrderStatus;
 import com.utecoffe.repository.CouponRepository;
@@ -253,12 +252,10 @@ public class CouponOptimizationServiceImpl implements CouponOptimizationService 
 
         String upper = c.getCode() != null ? c.getCode().toUpperCase(Locale.ROOT) : "";
         if (userId != null) {
-            if ("UTE2026".equals(upper) && orderRepository != null) {
-                List<Order> prior = orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
-                boolean hasRealOrder = prior != null && prior.stream()
-                        .anyMatch(o -> o.getStatus() != OrderStatus.CANCELLED
-                                && o.getSubtotal() != null && o.getSubtotal().signum() > 0);
-                if (hasRealOrder) return false;
+            if ("UTE2026".equals(upper) && orderRepository != null
+                    && orderRepository.existsByUserIdAndStatusNotAndSubtotalGreaterThan(
+                            userId, OrderStatus.CANCELLED, BigDecimal.ZERO)) {
+                return false;
             }
             if (userCouponRepository != null && c.getId() != null) {
                 if (userCouponRepository.countByUserIdAndCouponIdAndIsUsedTrue(userId, c.getId()) >= 1) {

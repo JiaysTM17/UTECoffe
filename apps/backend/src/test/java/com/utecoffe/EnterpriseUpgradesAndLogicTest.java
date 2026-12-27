@@ -280,9 +280,8 @@ class EnterpriseUpgradesAndLogicTest {
         when(couponRepo.findByCode("UTE2026")).thenReturn(Optional.of(newbie));
 
         // Returning customer already has 1 completed order -> UTE2026 must be excluded!
-        when(orderRepo.findByUserIdOrderByCreatedAtDesc(77L)).thenReturn(List.of(
-                Order.builder().id(9L).status(OrderStatus.COMPLETED).subtotal(BigDecimal.valueOf(90000)).build()
-        ));
+        when(orderRepo.existsByUserIdAndStatusNotAndSubtotalGreaterThan(
+                77L, OrderStatus.CANCELLED, BigDecimal.ZERO)).thenReturn(true);
 
         CouponOptimizationServiceImpl svc = new CouponOptimizationServiceImpl(couponRepo);
         ReflectionTestUtils.setField(svc, "orderRepository", orderRepo);
