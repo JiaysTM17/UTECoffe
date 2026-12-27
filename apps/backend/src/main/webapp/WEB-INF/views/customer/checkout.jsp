@@ -207,7 +207,7 @@
                                 <c:forEach var="item" items="${cart.items}">
                                     <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-gold-subtle">
                                         <div class="d-flex align-items-center gap-2 overflow-hidden">
-                                            <img src="${not empty item.product.imageUrl ? item.product.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
+                                            <img loading="lazy" decoding="async" src="${not empty item.product.imageUrl ? item.product.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
                                                  class="rounded-2 border border-gold-subtle object-fit-cover flex-shrink-0" 
                                                  style="width: 44px; height: 44px;" 
                                                  alt="${item.product.name}">

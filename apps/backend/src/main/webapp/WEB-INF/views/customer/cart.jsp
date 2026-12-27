@@ -72,7 +72,7 @@
                                                 <td>
                                                     <div class="d-flex align-items-center">
                                                         <div class="flex-shrink-0 me-2 me-sm-3 position-relative" style="width: 48px; height: 48px;">
-                                                            <img src="${not empty item.product.imageUrl ? item.product.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
+                                                            <img loading="lazy" decoding="async" src="${not empty item.product.imageUrl ? item.product.imageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
                                                                  class="rounded-3 border border-gold-subtle object-fit-cover shadow-sm w-100 h-100" 
                                                                  alt="${item.product.name}">
                                                         </div>
@@ -153,7 +153,7 @@
                                         <div class="col-sm-4">
                                             <div class="cart-rec-item p-2 h-100 d-flex flex-column justify-content-between">
                                                 <div class="d-flex align-items-center gap-2 mb-2">
-                                                    <img src="${not empty rec.targetImageUrl ? rec.targetImageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
+                                                    <img loading="lazy" decoding="async" src="${not empty rec.targetImageUrl ? rec.targetImageUrl : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=200&q=80'}" 
                                                          class="rounded-2 border border-gold-subtle object-fit-cover flex-shrink-0" 
                                                          style="width: 44px; height: 44px;" 
                                                          alt="${rec.targetProductName}">
