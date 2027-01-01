@@ -30,6 +30,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Locale;
 import java.util.Map;
 
+import com.utecoffe.service.PasswordResetService;
+import jakarta.servlet.http.HttpSession;
+
 @Controller
 @RequestMapping("/auth")
 public class AuthMvcController {
@@ -47,6 +50,9 @@ public class AuthMvcController {
 
     @Autowired(required = false)
     private UserDetailsService userDetailsService;
+    
+    @Autowired
+    private PasswordResetService passwordResetService;
 
     @Value("${app.quick-login.enabled:true}")
     private boolean quickLoginEnabled = true;
@@ -126,6 +132,173 @@ public class AuthMvcController {
         } catch (IllegalArgumentException | IllegalStateException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             return "customer/register";
+        }
+    }
+    
+
+    private static final String RESET_EMAIL_SESSION = "passwordResetEmail";
+    private static final String RESET_OTP_ID_SESSION = "passwordResetOtpId";
+
+    @GetMapping("/forgot-password")
+    public String forgotPassword() {
+        return "customer/forgot-password";
+    }
+
+    @PostMapping("/send-otp")
+    public String sendOtp(
+            @RequestParam("email") String email,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        if (email == null || email.isBlank()) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Vui lòng nhập địa chỉ email."
+            );
+            return "redirect:/auth/forgot-password";
+        }
+
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+
+        if (normalizedEmail.length() > 254
+                || !normalizedEmail.matches(
+                        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Địa chỉ email không hợp lệ."
+            );
+            return "redirect:/auth/forgot-password";
+        }
+
+        try {
+            passwordResetService.sendOtp(normalizedEmail);
+
+            session.removeAttribute(RESET_OTP_ID_SESSION);
+            session.setAttribute(RESET_EMAIL_SESSION, normalizedEmail);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Nếu email tồn tại trong hệ thống, mã OTP sẽ được gửi đến hộp thư của bạn."
+            );
+
+            return "redirect:/auth/verify-otp";
+
+        } catch (IllegalStateException ex) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Không thể gửi mã OTP lúc này. Vui lòng thử lại sau."
+            );
+
+            return "redirect:/auth/forgot-password";
+        }
+    }
+
+    @GetMapping("/verify-otp")
+    public String verifyOtpPage(HttpSession session) {
+
+        if (session.getAttribute(RESET_EMAIL_SESSION) == null) {
+            return "redirect:/auth/forgot-password";
+        }
+
+        return "customer/verify-otp";
+    }
+
+    @PostMapping("/verify-otp")
+    public String verifyOtp(
+            @RequestParam("otp") String otp,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        String email = (String) session.getAttribute(RESET_EMAIL_SESSION);
+
+        if (email == null) {
+            return "redirect:/auth/forgot-password";
+        }
+
+        if (otp == null || !otp.matches("\\d{6}")) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Vui lòng nhập mã OTP gồm 6 chữ số."
+            );
+            return "redirect:/auth/verify-otp";
+        }
+
+        try {
+            Long otpId = passwordResetService.verifyOtp(email, otp);
+
+            session.setAttribute(RESET_OTP_ID_SESSION, otpId);
+
+            return "redirect:/auth/reset-password";
+
+        } catch (IllegalArgumentException ex) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", ex.getMessage()
+            );
+
+            return "redirect:/auth/verify-otp";
+        }
+    }
+
+    @GetMapping("/reset-password")
+    public String resetPasswordPage(HttpSession session) {
+
+        if (session.getAttribute(RESET_OTP_ID_SESSION) == null) {
+            return "redirect:/auth/forgot-password";
+        }
+
+        return "customer/reset-password";
+    }
+
+    @PostMapping("/reset-password")
+    public String resetPassword(
+            @RequestParam("newPassword") String newPassword,
+            @RequestParam("confirmPassword") String confirmPassword,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        Long otpId = (Long) session.getAttribute(RESET_OTP_ID_SESSION);
+
+        if (otpId == null) {
+            return "redirect:/auth/forgot-password";
+        }
+
+        if (newPassword == null || newPassword.length() < 6) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Mật khẩu phải có ít nhất 6 ký tự."
+            );
+            return "redirect:/auth/reset-password";
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Mật khẩu xác nhận không khớp."
+            );
+            return "redirect:/auth/reset-password";
+        }
+
+        try {
+            passwordResetService.resetPassword(otpId, newPassword);
+
+            session.removeAttribute(RESET_OTP_ID_SESSION);
+            session.removeAttribute(RESET_EMAIL_SESSION);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại."
+            );
+
+            return "redirect:/auth/login";
+
+        } catch (IllegalArgumentException ex) {
+
+            session.removeAttribute(RESET_OTP_ID_SESSION);
+            session.removeAttribute(RESET_EMAIL_SESSION);
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", ex.getMessage()
+            );
+
+            return "redirect:/auth/forgot-password";
         }
     }
 }

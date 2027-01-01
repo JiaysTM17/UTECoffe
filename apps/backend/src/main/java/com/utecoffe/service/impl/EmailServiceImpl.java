@@ -138,6 +138,102 @@ public class EmailServiceImpl implements EmailService {
             log.warn("Notice: Could not dispatch reservation confirmation email: {}", ex.getMessage());
         }
     }
+    
+    @Override
+    public void sendPasswordResetOtp(String recipientEmail, String otp) {
+
+        if (mailSender == null) {
+            throw new IllegalStateException(
+                    "Email service chưa được cấu hình."
+            );
+        }
+
+        if (recipientEmail == null || recipientEmail.isBlank()
+                || otp == null || !otp.matches("\\d{6}")) {
+            throw new IllegalArgumentException(
+                    "Thông tin gửi OTP không hợp lệ."
+            );
+        }
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper =
+                    new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(fromEmail, "UTECOFFE Specialty Roastery");
+            helper.setTo(recipientEmail);
+            helper.setSubject("[UTECOFFE] Mã xác thực đặt lại mật khẩu");
+
+            String htmlContent =
+                    "<div style='font-family: Arial, sans-serif; "
+                    + "max-width: 600px; margin: auto; padding: 30px; "
+                    + "background-color: #1A1715; color: #F5F0E8; "
+                    + "border: 1px solid #D4AF37; border-radius: 10px;'>"
+
+                    + "<div style='text-align: center; margin-bottom: 25px;'>"
+                    + "<h2 style='color: #F5F0E8; margin: 0;'>"
+                    + "UTE<span style='color: #D4AF37;'>COFFE</span>"
+                    + "</h2>"
+                    + "<p style='color: #A89F91; font-size: 12px;'>"
+                    + "SPECIALTY TEA & COFFEE ROASTERY"
+                    + "</p>"
+                    + "</div>"
+
+                    + "<h3 style='color: #D4AF37; text-align: center;'>"
+                    + "ĐẶT LẠI MẬT KHẨU"
+                    + "</h3>"
+
+                    + "<p>Xin chào,</p>"
+                    + "<p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu "
+                    + "cho tài khoản UTECoffe của bạn.</p>"
+
+                    + "<p style='text-align: center; margin: 30px 0 10px;'>"
+                    + "Mã xác thực OTP của bạn là:"
+                    + "</p>"
+
+                    + "<div style='text-align: center; padding: 20px; "
+                    + "background-color: #292522; border-radius: 8px; "
+                    + "border: 1px dashed #D4AF37;'>"
+                    + "<span style='font-size: 32px; font-weight: bold; "
+                    + "letter-spacing: 8px; color: #D4AF37;'>"
+                    + otp
+                    + "</span>"
+                    + "</div>"
+
+                    + "<p style='text-align: center; margin-top: 20px;'>"
+                    + "Mã OTP có hiệu lực trong <strong>5 phút</strong>."
+                    + "</p>"
+
+                    + "<p style='color: #A89F91; font-size: 13px;'>"
+                    + "Lưu ý: Không chia sẻ mã OTP này với bất kỳ ai. "
+                    + "Nếu bạn không thực hiện yêu cầu này, "
+                    + "hãy bỏ qua email."
+                    + "</p>"
+
+                    + "<hr style='border: none; border-top: 1px solid #51483B; "
+                    + "margin: 25px 0;'>"
+
+                    + "<p style='text-align: center; color: #A89F91; "
+                    + "font-size: 12px;'>"
+                    + "UTECOFFE Specialty Roastery<br>"
+                    + "Hotline: 1900 2026"
+                    + "</p>"
+
+                    + "</div>";
+
+            helper.setText(htmlContent, true);
+
+            mailSender.send(message);
+
+        } catch (Exception ex) {
+            log.error("Could not dispatch password reset OTP email: {}",
+                    ex.getMessage());
+
+            throw new IllegalStateException(
+                    "Không thể gửi email xác thực OTP.", ex
+            );
+        }
+    }
 
     public static String sanitizeSubjectToken(String input) {
         if (input == null) return "";
